@@ -1,0 +1,140 @@
+"""Read-only CLI for Polymarket wallet eligibility, leaderboard, and orderbook audits."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from typing import Any
+
+from . import __version__
+from .client import PolymarketAuditClient
+from .eligibility import score_wallet_eligibility
+from .orderbook import evaluate_copy_execution
+
+
+def _utc_now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _pick_wallet(row: dict[str, Any]) -> str:
+    for key in ("user_id", "proxy_wallet", "proxyWallet", "user"):
+        value = row.get(key)
+        if value:
+            return str(value).strip().lower()
+    return ""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="polyedge-audit",
+        description=(
+            "Read-only Polymarket auditor: wallet copy-eligibility screening, "
+            "leaderboard arbitration/market-maker noise filtering, and CLOB L2 "
+            "$500/$2,000 VWAP slippage plus CLOB V2 dynamic taker fees."
+        ),
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_wallet = sub.add_parser("audit-wallet", help="Audit one wallet via Data API v2 activity")
+    p_wallet.add_argument("--wallet", required=True, help="0x wallet address")
+    p_wallet.add_argument("--limit", type=int, default=100, help="Activity sample size")
+
+    p_lb = sub.add_parser("audit-leaderboard", help="Audit Top-N 30d PnL leaderboard wallets")
+    p_lb.add_argument("--limit", type=int, default=5, help="Number of top wallets to audit")
+    p_lb.add_argument(
+        "--activity-limit",
+        type=int,
+        default=100,
+        help="Activity events fetched per wallet",
+    )
+
+    p_book = sub.add_parser(
+        "probe-book", help="Walk live CLOB L2 /book for $500 & $2,000 VWAP and fees"
+    )
+    p_book.add_argument("--token-id", required=True, help="Outcome token decimal ID")
+    p_book.add_argument("--side", default="BUY", choices=["BUY", "SELL"])
+    p_book.add_argument("--whale-price", type=float, default=None)
+
+    return parser
+
+
+def _run_audit_wallet(args: argparse.Namespace, client: PolymarketAuditClient) -> dict[str, Any]:
+    activity, latency_ms = client.fetch_wallet_activity(args.wallet, limit=args.limit)
+    report = score_wallet_eligibility(args.wallet, activity)
+    return {
+        "sampled_at_utc": _utc_now(),
+        "http_latency_ms": latency_ms,
+        "report": report.to_dict(),
+    }
+
+
+def _run_audit_leaderboard(
+    args: argparse.Namespace, client: PolymarketAuditClient
+) -> dict[str, Any]:
+    lb_rows, lb_ms = client.fetch_leaderboard(limit=args.limit)
+    reports = []
+    for row in lb_rows[: args.limit]:
+        wallet = _pick_wallet(row)
+        if not wallet:
+            continue
+        activity, _ = client.fetch_wallet_activity(wallet, limit=args.activity_limit)
+        reports.append(
+            score_wallet_eligibility(wallet, activity, leaderboard_row=row).to_dict()
+        )
+    eligible = sum(1 for report in reports if report["copy_eligible"])
+    return {
+        "sampled_at_utc": _utc_now(),
+        "leaderboard_http_ms": lb_ms,
+        "audited_count": len(reports),
+        "copy_eligible_count": eligible,
+        "disqualified_count": len(reports) - eligible,
+        "reports": reports,
+    }
+
+
+def _run_probe_book(args: argparse.Namespace, client: PolymarketAuditClient) -> dict[str, Any]:
+    snapshot, book_ms = client.fetch_clob_book(args.token_id)
+    meta, gamma_ms = client.fetch_market_fee_metadata(args.token_id)
+    _, exec_map = evaluate_copy_execution(
+        raw_book=snapshot,
+        side=args.side,
+        whale_fill_price=args.whale_price,
+        meta=meta,
+        notionals_usd=(500.0, 2000.0),
+    )
+    return {
+        "sampled_at_utc": _utc_now(),
+        "clob_latency_ms": book_ms,
+        "gamma_latency_ms": gamma_ms,
+        "market_slug": meta.market_slug,
+        "token_id": args.token_id,
+        "book": snapshot.to_dict(),
+        "vwap_500": exec_map[500.0].to_dict(),
+        "vwap_2000": exec_map[2000.0].to_dict(),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    client = PolymarketAuditClient()
+
+    if args.cmd == "audit-wallet":
+        result = _run_audit_wallet(args, client)
+    elif args.cmd == "audit-leaderboard":
+        result = _run_audit_leaderboard(args, client)
+    elif args.cmd == "probe-book":
+        result = _run_probe_book(args, client)
+    else:
+        parser.error(f"Unknown command: {args.cmd}")
+        return 2
+
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
