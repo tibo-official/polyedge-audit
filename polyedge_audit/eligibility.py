@@ -10,6 +10,16 @@ from typing import Any
 
 from .models import WalletEligibilityReport
 
+REWARD_EVENT_TYPES: frozenset[str] = frozenset(
+    {
+        "REWARD",
+        "MAKER_REBATE",
+        "TAKER_REBATE",
+        "YIELD",
+        "REFERRAL_REWARD",
+    }
+)
+
 
 @dataclass(frozen=True, slots=True)
 class EligibilityThresholds:
@@ -18,6 +28,7 @@ class EligibilityThresholds:
     min_median_hold_seconds: float = 180.0
     mm_flip_window_seconds: float = 14_400.0
     min_directional_trades: int = 5
+    min_closed_positions_for_estimate: int = 10
     min_historical_edge_pct: float = 0.5
 
 
@@ -99,7 +110,7 @@ def score_wallet_eligibility(
     ).strip().lower()
 
     user_name = _pick(lb, "user_name", "userName", "pseudonym", "name")
-    rank_raw = _pick(lb, "rank")
+    rank_raw = _pick(lb, "rank", "rank_pnl", "rankPnl")
     rank = (
         int(rank_raw)
         if rank_raw is not None
@@ -108,7 +119,6 @@ def score_wallet_eligibility(
         else None
     )
     reported_pnl = _safe_float(_pick(lb, "pnl", "profit"), 0.0)
-    reported_vol = max(0.0, _safe_float(_pick(lb, "vol", "volume"), 0.0))
 
     total_events = len(rows)
     trade_events = 0
@@ -116,6 +126,7 @@ def score_wallet_eligibility(
     merge_events = 0
     conversion_events = 0
     redeem_events = 0
+    reward_events = 0
     other_events = 0
 
     conditions: dict[str, dict[str, Any]] = {}
@@ -135,6 +146,9 @@ def score_wallet_eligibility(
             conversion_events += 1
         elif ev_type == "REDEEM":
             redeem_events += 1
+        elif ev_type in REWARD_EVENT_TYPES:
+            reward_events += 1
+            continue
         else:
             other_events += 1
 
@@ -149,6 +163,7 @@ def score_wallet_eligibility(
                 "buy_ts": [],
                 "sell_ts": [],
                 "redeem_ts": [],
+                "redeem_count": 0,
                 "buy_usd": 0.0,
                 "buy_shares": 0.0,
                 "sell_usd": 0.0,
@@ -189,6 +204,7 @@ def score_wallet_eligibility(
                 c["sell_usd"] += max(0.0, usdc_size)
                 c["sell_shares"] += max(0.0, size)
         elif ev_type == "REDEEM":
+            c["redeem_count"] += 1
             if ts is not None:
                 c["redeem_ts"].append(ts)
             redeem_val = _safe_float(
@@ -196,8 +212,13 @@ def score_wallet_eligibility(
             )
             c["redeem_usd"] += max(0.0, redeem_val)
 
+    trading_activity_events = total_events - reward_events
     arb_noise_events = split_events + merge_events + conversion_events
-    arb_noise_ratio = (arb_noise_events / total_events) if total_events > 0 else 0.0
+    arb_noise_ratio = (
+        (arb_noise_events / trading_activity_events)
+        if trading_activity_events > 0
+        else 0.0
+    )
 
     traded_conds = {
         cid: c
@@ -251,12 +272,12 @@ def score_wallet_eligibility(
         if (
             not is_mm_churn
             and c["buy_usd"] > 1.0
-            and (c["sell_usd"] > 0.0 or c["redeem_usd"] > 0.0)
+            and (c["sell_usd"] > 0.0 or c["redeem_usd"] > 0.0 or c["redeem_count"] > 0)
         ):
             realized_out = c["sell_usd"] + c["redeem_usd"]
             closed_fraction = 1.0
             if (
-                c["redeem_usd"] == 0.0
+                c["redeem_count"] == 0
                 and c["buy_shares"] > 0.0
                 and c["sell_shares"] > 0.0
             ):
@@ -281,40 +302,30 @@ def score_wallet_eligibility(
         else None
     )
 
-    sample_traded_usd = sum(
-        c["buy_usd"] + c["sell_usd"] for c in traded_conds.values()
-    )
-    if condition_rois:
-        n_res = len(condition_rois)
+    closed_positions_n = resolved_conditions
+    min_closed = max(1, cfg.min_closed_positions_for_estimate)
+    if closed_positions_n >= min_closed and len(condition_rois) == closed_positions_n:
         raw_mean_edge = statistics.mean(condition_rois)
-        shrunk_edge = raw_mean_edge * (n_res / (n_res + 3.0))
-        win_rate = (winning_conditions + 1.0) / (resolved_conditions + 2.0)
-    elif reported_pnl != 0.0 and (reported_vol > 0.0 or sample_traded_usd > 0.0):
-        denom_vol = (
-            reported_vol
-            if reported_vol > 0.0
-            else max(sample_traded_usd * 4.0, abs(reported_pnl) * 5.0)
-        )
-        shrunk_edge = (reported_pnl / denom_vol) * 100.0
-        win_rate = 0.58 if shrunk_edge > 0.0 else 0.45
-    elif (
-        reported_pnl > 0.0
-        and trade_events >= cfg.min_directional_trades
-        and arb_noise_ratio <= cfg.max_arb_noise_ratio
-    ):
-        shrunk_edge = min(12.0, 2.5 + math.log10(max(10.0, reported_pnl)) * 1.1)
-        win_rate = 0.57
+        shrunk_edge = raw_mean_edge * (closed_positions_n / (closed_positions_n + 3.0))
+        raw_win_rate = winning_conditions / closed_positions_n
+        if math.isfinite(shrunk_edge) and math.isfinite(raw_win_rate):
+            edge_capped = shrunk_edge < -25.0 or shrunk_edge > 25.0
+            historical_edge_pct: float | None = round(max(-25.0, min(25.0, shrunk_edge)), 3)
+            estimated_win_rate: float | None = round(max(0.0, min(1.0, raw_win_rate)), 4)
+            estimate_status = "observed"
+            edge_source = "closed_conditions"
+        else:
+            edge_capped = False
+            historical_edge_pct = None
+            estimated_win_rate = None
+            estimate_status = "insufficient_sample"
+            edge_source = "none"
     else:
-        shrunk_edge = 0.0
-        win_rate = 0.0
-
-    if not math.isfinite(shrunk_edge):
-        shrunk_edge = 0.0
-    if not math.isfinite(win_rate):
-        win_rate = 0.0
-
-    historical_edge_pct = round(max(-25.0, min(25.0, shrunk_edge)), 3)
-    estimated_win_rate = round(max(0.0, min(1.0, win_rate)), 4)
+        edge_capped = False
+        historical_edge_pct = None
+        estimated_win_rate = None
+        estimate_status = "insufficient_sample"
+        edge_source = "none"
 
     reasons: list[str] = []
     if total_events == 0:
@@ -335,7 +346,11 @@ def score_wallet_eligibility(
         reasons.append(
             f"HFT_SCALPER_HOLD_UNDER_180S ({median_hold_sec:.1f}s < {cfg.min_median_hold_seconds:.1f}s)"
         )
-    if historical_edge_pct < cfg.min_historical_edge_pct:
+    if historical_edge_pct is None:
+        reasons.append(
+            f"INSUFFICIENT_CLOSED_POSITIONS_FOR_EDGE ({closed_positions_n} < {min_closed})"
+        )
+    elif historical_edge_pct < cfg.min_historical_edge_pct:
         reasons.append(
             f"INSUFFICIENT_HISTORICAL_EDGE ({historical_edge_pct:.2f}% < {cfg.min_historical_edge_pct:.2f}%)"
         )
@@ -351,15 +366,20 @@ def score_wallet_eligibility(
         merge_events=merge_events,
         conversion_events=conversion_events,
         redeem_events=redeem_events,
+        reward_events=reward_events,
         other_events=other_events,
         arb_noise_events=arb_noise_events,
         arb_noise_ratio=round(arb_noise_ratio, 4),
         unique_traded_conditions=unique_traded_conditions,
         two_sided_conditions=two_sided_conditions,
         two_sided_condition_ratio=round(two_sided_ratio, 4),
+        closed_positions_n=closed_positions_n,
         median_hold_seconds=median_hold_sec,
+        estimate_status=estimate_status,
         estimated_directional_win_rate=estimated_win_rate,
         historical_directional_edge_pct=historical_edge_pct,
+        edge_capped=edge_capped,
+        edge_source=edge_source,
         copy_eligible=(len(reasons) == 0),
         disqualification_reasons=tuple(reasons),
     )

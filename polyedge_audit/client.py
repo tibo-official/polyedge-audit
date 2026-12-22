@@ -6,6 +6,7 @@ import json
 import math
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import OrderedDict
@@ -14,7 +15,7 @@ from typing import Any
 from .models import MarketFeeMetadata, OrderBookSnapshot
 from .orderbook import normalize_clob_book
 
-USER_AGENT = "polyedge-audit/0.1.0 (read-only public API client)"
+USER_AGENT = "polyedge-audit/0.1.1 (read-only public API client)"
 
 
 class PolymarketAuditClient:
@@ -65,6 +66,33 @@ class PolymarketAuditClient:
         payload, ms = self._get_json(f"https://data-api.polymarket.com/v2/leaderboard?{qs}")
         rows = payload.get("data", []) if isinstance(payload, dict) else payload
         return (rows if isinstance(rows, list) else []), ms
+
+    def fetch_wallet_leaderboard(
+        self,
+        wallet: str,
+        time_period: str = "month",
+    ) -> tuple[dict[str, Any] | None, float]:
+        qs = urllib.parse.urlencode(
+            {"user": wallet.strip().lower(), "time_period": time_period}
+        )
+        try:
+            payload, ms = self._get_json(
+                f"https://data-api.polymarket.com/v2/leaderboard?{qs}"
+            )
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                exc.close()
+                return None, 0.0
+            raise
+        norm = wallet.strip().lower()
+        data = payload.get("data") if isinstance(payload, dict) else payload
+        for row in ([data] if isinstance(data, dict) else (data if isinstance(data, list) else [])):
+            if isinstance(row, dict) and norm and any(
+                isinstance(row.get(k), str) and row[k].strip().lower() == norm
+                for k in ("user_id", "proxyWallet", "proxy_wallet", "wallet", "address", "user")
+            ):
+                return row, ms
+        return None, ms
 
     def fetch_wallet_activity(self, wallet: str, limit: int = 100) -> tuple[Any, float]:
         qs = urllib.parse.urlencode({"user": wallet, "limit": limit})

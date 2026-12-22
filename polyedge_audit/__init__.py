@@ -1,7 +1,12 @@
 """Read-only Polymarket wallet eligibility and CLOB L2 orderbook audit toolkit."""
 
 from .client import PolymarketAuditClient
-from .eligibility import EligibilityThresholds, extract_v2_rows, score_wallet_eligibility
+from .eligibility import (
+    REWARD_EVENT_TYPES,
+    EligibilityThresholds,
+    extract_v2_rows,
+    score_wallet_eligibility,
+)
 from .models import (
     FeeCalculation,
     MarketFeeMetadata,
@@ -18,7 +23,7 @@ from .orderbook import (
     walk_orderbook_vwap,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "EligibilityThresholds",
@@ -27,6 +32,7 @@ __all__ = [
     "OrderBookLevel",
     "OrderBookSnapshot",
     "PolymarketAuditClient",
+    "REWARD_EVENT_TYPES",
     "VwapExecutionResult",
     "WalletEligibilityReport",
     "__version__",

@@ -43,17 +43,18 @@ All commands print JSON and include a `sampled_at_utc` field. The two orderbook 
 
 ### Wallet eligibility screen
 
-`score_wallet_eligibility` reads up to the requested number of recent activity events and takes an optional leaderboard row. A wallet is marked `copy_eligible = true` only if it passes all of these checks:
+`score_wallet_eligibility` reads up to the requested number of recent activity events and takes an optional 30-day leaderboard row (fetched automatically by both `audit-wallet` and `audit-leaderboard`). Non-trading reward/rebate/yield events (`REWARD`, `MAKER_REBATE`, `TAKER_REBATE`, `YIELD`, `REFERRAL_REWARD`) are tracked in `reward_events` and excluded from the `arb_noise_ratio` denominator. A wallet is marked `copy_eligible = true` only if it passes all of these checks:
 
 | Check | Default threshold |
 |---|---|
 | Directional `TRADE` events | at least 5 |
-| `(SPLIT + MERGE + CONVERSION) / total events` | at most 10% |
+| `(SPLIT + MERGE + CONVERSION) / non-reward events` | at most 10% |
 | Two-sided condition ratio | below 25% |
 | Median hold time | at least 180 seconds |
-| Estimated historical directional edge | at least 0.5% |
+| Closed non-MM positions (`closed_positions_n`) | at least 10 |
+| Observed directional edge (`historical_directional_edge_pct`) | at least 0.5% |
 
-A condition is counted as two-sided when it trades more than one outcome token or both buys and sells within a 4-hour window. The reported directional edge is a heuristic estimate from closed condition ROI or leaderboard PnL/volume, shrunk toward zero, and clamped to `[-25%, +25%]`. It is a screening heuristic, not a prediction of future returns.
+A condition is counted as two-sided when it trades more than one outcome token or both buys and sells within a 4-hour window. `estimated_directional_win_rate` and `historical_directional_edge_pct` are computed only from observed closed non-MM conditions (`SELL` or `REDEEM` exits) when `closed_positions_n >= 10` (`estimate_status = "observed"`), with edge shrunk toward zero and clamped to `[-25%, +25%]` (`edge_capped = true` when the clamp is hit). When `closed_positions_n < 10`, both fields are `null` (`estimate_status = "insufficient_sample"`), no prior or leaderboard fallback is fabricated, and the wallet fails closed (`copy_eligible = false`).
 
 ### Orderbook normalization, VWAP, and fees
 
@@ -73,22 +74,22 @@ These are point-in-time results from the public APIs on 2026-12-16 (UTC). Live o
 
 ### Leaderboard audit
 
-Sampled `2026-12-16T15:00:43Z` to `2026-12-16T15:01:11Z` UTC. Leaderboard endpoint latency: `1046.0 ms`. Top 10 by 30-day PnL:
+Sampled `2026-12-16T15:00:43Z` to `2026-12-16T15:01:11Z` UTC (100 recent activity events per wallet). Leaderboard endpoint latency: `1046.0 ms`. Raw observable counts from that historical snapshot are preserved below without re-running or fabricating `closed_positions_n`; note that `Arb noise` in this 2026-12-16 snapshot used all 100 sampled events as the denominator (prior to reward-event exclusion and prior to the `closed_positions_n >= 10` fail-closed gate). Top 10 by 30-day PnL:
 
-| Rank | Wallet | Name | 30d PnL (USD) | TRADE | SPLIT / MERGE / CONVERSION | Arb noise | Two-sided | Eligible |
-|---:|---|---|---:|---:|---|---:|---:|---|
-| 1 | `0xad5353afe30c2da57709e2704ef3ccdcf67eef24` | xtxpleasecallme | 5,227,479.24 | 74 | 0 / 25 / 0 | 25.0% | 7.84% | no |
-| 2 | `0xeaab5847277e54bac3b3c63d4306f08208fdb786` | `0xEaab...-1795660926723` | 3,007,755.26 | 0 | 0 / 86 / 13 | 99.0% | 0.0% | no |
-| 3 | `0x2c335066fe58fe9237c3d3dc7b275c2a034a0563` | `0x2c33...-1759935795465` | 2,901,041.92 | 86 | 0 / 0 / 0 | 0.0% | 8.33% | yes |
-| 4 | `0x6ac5bb06a9eb05641fd5e82640268b92f3ab4b6e` | Robloxlegend2008 | 2,753,782.13 | 68 | 6 / 2 / 0 | 8.0% | 0.0% | yes |
-| 5 | `0x629c2844d5c0e36774a67fe10dcd43ca31a76c01` | CoffeeDespiser | 1,922,864.38 | 74 | 0 / 0 / 1 | 1.0% | 23.08% | yes |
-| 6 | `0xcb8deb73fbdd20b366d51c91e6e2c80365368d08` | pleaseletmealone | 1,620,430.53 | 86 | 7 / 0 / 7 | 14.0% | 0.0% | no |
-| 7 | `0xe40ecff63ec661d218a86c048186ac83389a9770` | lllllllIlll | 1,378,268.11 | 96 | 0 / 0 / 0 | 0.0% | 0.0% | yes |
-| 8 | `0x58b3380f71bd6c706dd398a5e60bde55fa3a653c` | timetowander | 1,308,164.28 | 94 | 0 / 0 / 0 | 0.0% | 4.0% | yes |
-| 9 | `0x1a5c09d9a082aaf2a543b1fc7bce36c41dd8a375` | `0x1a5c...-1774116788380` | 1,271,086.15 | 89 | 0 / 0 / 0 | 0.0% | 33.33% | no |
-| 10 | `0x56280cd4cf8f902b3971338ddb04038e9dbfabbc` | Po1yamory | 1,238,742.82 | 5 | 0 / 0 / 0 | 0.0% | 0.0% | yes |
+| Rank | Wallet | Name | 30d PnL (USD) | TRADE | SPLIT / MERGE / CONVERSION | Arb noise | Two-sided |
+|---:|---|---|---:|---:|---|---:|---:|
+| 1 | `0xad5353afe30c2da57709e2704ef3ccdcf67eef24` | xtxpleasecallme | 5,227,479.24 | 74 | 0 / 25 / 0 | 25.0% | 7.84% |
+| 2 | `0xeaab5847277e54bac3b3c63d4306f08208fdb786` | `0xEaab...-1795660926723` | 3,007,755.26 | 0 | 0 / 86 / 13 | 99.0% | 0.0% |
+| 3 | `0x2c335066fe58fe9237c3d3dc7b275c2a034a0563` | `0x2c33...-1759935795465` | 2,901,041.92 | 86 | 0 / 0 / 0 | 0.0% | 8.33% |
+| 4 | `0x6ac5bb06a9eb05641fd5e82640268b92f3ab4b6e` | Robloxlegend2008 | 2,753,782.13 | 68 | 6 / 2 / 0 | 8.0% | 0.0% |
+| 5 | `0x629c2844d5c0e36774a67fe10dcd43ca31a76c01` | CoffeeDespiser | 1,922,864.38 | 74 | 0 / 0 / 1 | 1.0% | 23.08% |
+| 6 | `0xcb8deb73fbdd20b366d51c91e6e2c80365368d08` | pleaseletmealone | 1,620,430.53 | 86 | 7 / 0 / 7 | 14.0% | 0.0% |
+| 7 | `0xe40ecff63ec661d218a86c048186ac83389a9770` | lllllllIlll | 1,378,268.11 | 96 | 0 / 0 / 0 | 0.0% | 0.0% |
+| 8 | `0x58b3380f71bd6c706dd398a5e60bde55fa3a653c` | timetowander | 1,308,164.28 | 94 | 0 / 0 / 0 | 0.0% | 4.0% |
+| 9 | `0x1a5c09d9a082aaf2a543b1fc7bce36c41dd8a375` | `0x1a5c...-1774116788380` | 1,271,086.15 | 89 | 0 / 0 / 0 | 0.0% | 33.33% |
+| 10 | `0x56280cd4cf8f902b3971338ddb04038e9dbfabbc` | Po1yamory | 1,238,742.82 | 5 | 0 / 0 / 0 | 0.0% | 0.0% |
 
-Summary: 4 of 10 wallets were rejected by the screen (2 for arb noise, 1 for arb noise plus too few trades, 1 for two-sided market-making). The other 6 passed the rule set; passing only means the sample does not trip these specific heuristics.
+In that raw snapshot, 4 of the top 10 wallets tripped structural noise rules (2 for arb noise, 1 for arb noise plus zero directional trades, 1 for two-sided market-making). Under the current CLI, wallets must also show at least 10 closed non-MM positions (`closed_positions_n >= 10`) in the sampled window before win rate or edge is reported.
 
 ### Orderbook probes
 
@@ -144,11 +145,17 @@ The suite is offline and uses only the standard library; it does not call Polyma
 
 ## Limitations
 
-- These are heuristic screens over a limited activity window, not complete wallet histories or investment advice.
+- Each wallet audit inspects only the most recent 100 activity events by default (`--limit` / `--activity-limit`). This tool is a screening filter, not a backtest, complete wallet history, or investment advice.
+- `estimated_directional_win_rate` and `historical_directional_edge_pct` output `null` (`estimate_status: "insufficient_sample"`) whenever `closed_positions_n < 10`, and the wallet fails closed (`copy_eligible: false`).
+- When `closed_positions_n >= 10`, `historical_directional_edge_pct` uses realized `SELL`/`REDEEM` payouts and is capped at `±25%` (`edge_capped: true` when triggered). Unredeemed open losing positions are not marked-to-market in this CLI.
 - Orderbook results are a snapshot of a live book and can change between the HTTP request and any actual order.
-- Fee metadata comes from Gamma responses; if metadata is missing the CLI falls back to category defaults. Always verify current fees on the platform.
-- Public endpoints may rate-limit or change schemas; the CLI does not use authenticated keys or retries.
+- Fee metadata comes from Gamma responses; if metadata is missing the CLI falls back to category defaults. Public endpoints may rate-limit or change schemas without notice.
 
 ## License
 
 MIT. See `LICENSE`.
+
+## Custom Read-Only Audits
+
+Custom read-only Polymarket wallet/orderbook audits and tailored data scripts are available, settled in USDC on Polygon or Base.
+Open a GitHub issue to discuss scope and requirements.

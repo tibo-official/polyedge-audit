@@ -62,11 +62,21 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _run_audit_wallet(args: argparse.Namespace, client: PolymarketAuditClient) -> dict[str, Any]:
-    activity, latency_ms = client.fetch_wallet_activity(args.wallet, limit=args.limit)
-    report = score_wallet_eligibility(args.wallet, activity)
+    activity, activity_ms = client.fetch_wallet_activity(args.wallet, limit=args.limit)
+    try:
+        leaderboard_row, lb_ms = client.fetch_wallet_leaderboard(args.wallet)
+        lb_status = "ok" if leaderboard_row is not None else "not_found"
+    except Exception:
+        leaderboard_row, lb_ms, lb_status = None, 0.0, "error"
+    report = score_wallet_eligibility(
+        args.wallet, activity, leaderboard_row=leaderboard_row
+    )
     return {
         "sampled_at_utc": _utc_now(),
-        "http_latency_ms": latency_ms,
+        "http_latency_ms": round(activity_ms + lb_ms, 2),
+        "activity_http_ms": activity_ms,
+        "leaderboard_http_ms": lb_ms,
+        "leaderboard_lookup_status": lb_status,
         "report": report.to_dict(),
     }
 

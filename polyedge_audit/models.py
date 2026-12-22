@@ -117,15 +117,20 @@ class WalletEligibilityReport:
     merge_events: int
     conversion_events: int
     redeem_events: int
+    reward_events: int                     # REWARD, MAKER_REBATE, TAKER_REBATE, YIELD, REFERRAL_REWARD
     other_events: int
     arb_noise_events: int                  # SPLIT + MERGE + CONVERSION
-    arb_noise_ratio: float                 # (SPLIT + MERGE + CONVERSION) / total_events
+    arb_noise_ratio: float                 # (SPLIT + MERGE + CONVERSION) / (total_events - reward_events)
     unique_traded_conditions: int
     two_sided_conditions: int
     two_sided_condition_ratio: float       # two_sided_conditions / unique_traded_conditions
+    closed_positions_n: int                # Non-MM directional conditions with realized SELL/REDEEM exit
     median_hold_seconds: float | None      # None if only single-fill entries observed
-    estimated_directional_win_rate: float
-    historical_directional_edge_pct: float # Estimated pre-copy directional edge (%)
+    estimate_status: str                   # "observed" or "insufficient_sample"
+    estimated_directional_win_rate: float | None   # Observed win rate when closed_positions_n >= threshold; else None
+    historical_directional_edge_pct: float | None  # Observed shrunk edge (%) when closed_positions_n >= threshold; else None
+    edge_capped: bool                      # True if observed edge hit the +/-25% bound
+    edge_source: str                       # "closed_conditions" or "none"
     copy_eligible: bool
     disqualification_reasons: tuple[str, ...] = field(default_factory=tuple)
 
