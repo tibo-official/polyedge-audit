@@ -4,18 +4,44 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
+import urllib.parse
 from contextlib import redirect_stdout
+from pathlib import Path
+from typing import Any, Dict, List
 from unittest.mock import patch
 
 from polyedge_audit import __version__
 from polyedge_audit.cli import main
-from polyedge_audit.client import PolymarketAuditClient
-from polyedge_audit.models import MarketFeeMetadata, OrderBookSnapshot, OrderBookLevel
+from polyedge_audit.client import USER_AGENT, PolymarketAuditClient
+from polyedge_audit.models import MarketFeeMetadata, OrderBookLevel, OrderBookSnapshot
 
 
 class _StubClient:
-    def fetch_leaderboard(self, time_period: str = "month", sort_by: str = "PNL", limit: int = 20):
+    calls: List[Dict[str, Any]] = []
+
+    def __init__(self) -> None:
+        self.__class__.calls = []
+
+    def fetch_leaderboard(
+        self,
+        time_period: str = "month",
+        sort_by: str = "PNL",
+        limit: int = 20,
+        max_pages: int = 10,
+    ):
+        self.__class__.calls.append(
+            {
+                "method": "fetch_leaderboard",
+                "time_period": time_period,
+                "sort_by": sort_by,
+                "limit": limit,
+                "max_pages": max_pages,
+            }
+        )
         rows = [
             {"rank": 1, "user_id": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "user_name": "arb", "pnl": 100000.0, "volume": 500000.0},
             {"rank": 2, "user_id": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "user_name": "trader", "pnl": 50000.0, "volume": 400000.0},
@@ -24,6 +50,13 @@ class _StubClient:
         return rows[:limit], 12.5
 
     def fetch_wallet_leaderboard(self, wallet: str, time_period: str = "month"):
+        self.__class__.calls.append(
+            {
+                "method": "fetch_wallet_leaderboard",
+                "wallet": wallet,
+                "time_period": time_period,
+            }
+        )
         norm = wallet.strip().lower()
         if norm.startswith("0xcccc"):
             return {
@@ -43,7 +76,15 @@ class _StubClient:
             }, 5.0
         return None, 4.0
 
-    def fetch_wallet_activity(self, wallet: str, limit: int = 100):
+    def fetch_wallet_activity(self, wallet: str, limit: int = 100, max_pages: int = 10):
+        self.__class__.calls.append(
+            {
+                "method": "fetch_wallet_activity",
+                "wallet": wallet,
+                "limit": limit,
+                "max_pages": max_pages,
+            }
+        )
         if wallet.startswith("0xaaaa"):
             events = [
                 {"type": "MERGE", "condition_id": f"c{i}", "timestamp": 1796000000 + i}
@@ -222,6 +263,232 @@ class TestCli(unittest.TestCase):
             with patch("polyedge_audit.cli.PolymarketAuditClient", cls), redirect_stdout(buf):
                 self.assertEqual(main(["audit-wallet", "--wallet", wallet]), 0)
             self.assertEqual(json.loads(buf.getvalue())["leaderboard_lookup_status"], expected)
+
+    def test_version_and_user_agent_are_0_2_0(self) -> None:
+        self.assertEqual(__version__, "0.2.0")
+        self.assertIn("polyedge-audit/0.2.0", USER_AGENT)
+
+    def test_fetch_leaderboard_cursor_pagination_and_validation(self) -> None:
+        client = PolymarketAuditClient()
+        requested_urls: List[str] = []
+
+        def fake_get_json(url: str):
+            requested_urls.append(url)
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            cursor = qs.get("cursor", [None])[0]
+            if cursor is None:
+                rows = [{"rank": i + 1, "user_id": f"0x{i:040x}"} for i in range(200)]
+                return (
+                    {"data": rows, "pagination": {"has_more": True, "next_cursor": "cur_page_2"}},
+                    10.0,
+                )
+            if cursor == "cur_page_2":
+                rows = [{"rank": 200 + i + 1, "user_id": f"0x{200 + i:040x}"} for i in range(50)]
+                return (
+                    {"data": rows, "pagination": {"has_more": True, "next_cursor": "cur_page_3"}},
+                    15.5,
+                )
+            raise AssertionError(f"Unexpected cursor: {cursor}")
+
+        with patch.object(client, "_get_json", side_effect=fake_get_json):
+            rows, ms = client.fetch_leaderboard(
+                time_period="week", sort_by="VOL", limit=250, max_pages=5
+            )
+
+        self.assertEqual(len(rows), 250)
+        self.assertAlmostEqual(ms, 25.5, places=2)
+        self.assertEqual(len(requested_urls), 2)
+        for url in requested_urls:
+            self.assertNotIn("offset=", url)
+            self.assertIn("time_period=week", url)
+            self.assertIn("sort_by=VOLUME", url)
+        self.assertIn("limit=200", requested_urls[0])
+        self.assertNotIn("cursor=", requested_urls[0])
+        self.assertIn("limit=50", requested_urls[1])
+        self.assertIn("cursor=cur_page_2", requested_urls[1])
+
+        # Repeated cursor must terminate cleanly without looping forever.
+        repeat_urls: List[str] = []
+
+        def fake_repeat(url: str):
+            repeat_urls.append(url)
+            return (
+                {"data": [{"rank": 1, "user_id": "0x1"}], "pagination": {"has_more": True, "next_cursor": "same"}},
+                3.0,
+            )
+
+        with patch.object(client, "_get_json", side_effect=fake_repeat):
+            rep_rows, _ = client.fetch_leaderboard(time_period="day", sort_by="PNL", limit=50, max_pages=10)
+        self.assertEqual(len(repeat_urls), 2)
+        self.assertEqual(len(rep_rows), 2)
+        for url in repeat_urls:
+            self.assertNotIn("offset=", url)
+
+        # Validation rejects unsupported time_period and sort_by.
+        with self.assertRaises(ValueError):
+            client.fetch_leaderboard(time_period="year")
+        with self.assertRaises(ValueError):
+            client.fetch_leaderboard(sort_by="INVALID")
+
+    def test_fetch_wallet_activity_cursor_pagination_and_bare_list(self) -> None:
+        client = PolymarketAuditClient()
+        requested_urls: List[str] = []
+
+        def fake_get_json(url: str):
+            requested_urls.append(url)
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+            cursor = qs.get("cursor", [None])[0]
+            if cursor is None:
+                events = [{"type": "TRADE", "id": i} for i in range(500)]
+                return (
+                    {"data": events, "pagination": {"has_more": True, "next_cursor": "act_cur_2"}},
+                    11.0,
+                )
+            if cursor == "act_cur_2":
+                events = [{"type": "TRADE", "id": 500 + i} for i in range(150)]
+                return (
+                    {"data": events, "pagination": {"has_more": False, "next_cursor": None}},
+                    9.25,
+                )
+            raise AssertionError(f"Unexpected cursor: {cursor}")
+
+        with patch.object(client, "_get_json", side_effect=fake_get_json):
+            payload, ms = client.fetch_wallet_activity("0xabc", limit=600, max_pages=5)
+
+        self.assertIsInstance(payload, dict)
+        self.assertEqual(len(payload["data"]), 600)
+        self.assertAlmostEqual(ms, 20.25, places=2)
+        self.assertEqual(len(requested_urls), 2)
+        for url in requested_urls:
+            self.assertNotIn("offset=", url)
+        self.assertIn("limit=500", requested_urls[0])
+        self.assertNotIn("cursor=", requested_urls[0])
+        self.assertIn("limit=100", requested_urls[1])
+        self.assertIn("cursor=act_cur_2", requested_urls[1])
+
+        # Bare list payload returns sliced up to limit without cursor requests.
+        bare_events = [{"type": "TRADE", "id": i} for i in range(25)]
+        with patch.object(client, "_get_json", return_value=(bare_events, 4.0)):
+            bare_payload, bare_ms = client.fetch_wallet_activity("0xabc", limit=10, max_pages=5)
+        self.assertIsInstance(bare_payload, list)
+        self.assertEqual(len(bare_payload), 10)
+        self.assertAlmostEqual(bare_ms, 4.0, places=2)
+
+    def test_cli_multiboard_flags_and_anonymize_handles(self) -> None:
+        buf = io.StringIO()
+        with patch("polyedge_audit.cli.PolymarketAuditClient", _StubClient), redirect_stdout(buf):
+            rc = main(
+                [
+                    "audit-leaderboard",
+                    "--time-period",
+                    "week",
+                    "--sort-by",
+                    "VOLUME",
+                    "--limit",
+                    "3",
+                    "--max-pages",
+                    "4",
+                    "--anonymize-handles",
+                ]
+            )
+        self.assertEqual(rc, 0)
+        out = json.loads(buf.getvalue())
+        self.assertEqual(out["time_period"], "week")
+        self.assertEqual(out["sort_by"], "VOLUME")
+        self.assertEqual(
+            [r["user_name"] for r in out["reports"]],
+            ["trader_001", "trader_002", "trader_003"],
+        )
+        lb_call = _StubClient.calls[0]
+        self.assertEqual(lb_call["time_period"], "week")
+        self.assertEqual(lb_call["sort_by"], "VOLUME")
+        self.assertEqual(lb_call["max_pages"], 4)
+
+        # CLI alias VOL normalizes to VOLUME.
+        buf_vol = io.StringIO()
+        with patch("polyedge_audit.cli.PolymarketAuditClient", _StubClient), redirect_stdout(buf_vol):
+            rc_vol = main(["audit-leaderboard", "--sort-by", "VOL", "--limit", "1"])
+        self.assertEqual(rc_vol, 0)
+        out_vol = json.loads(buf_vol.getvalue())
+        self.assertEqual(out_vol["sort_by"], "VOLUME")
+        self.assertEqual(_StubClient.calls[0]["sort_by"], "VOLUME")
+
+        # audit-wallet supports --time-period, --max-pages, and --anonymize-handles.
+        buf_w = io.StringIO()
+        with patch("polyedge_audit.cli.PolymarketAuditClient", _StubClient), redirect_stdout(buf_w):
+            rc_w = main(
+                [
+                    "audit-wallet",
+                    "--wallet",
+                    "0xcccccccccccccccccccccccccccccccccccccccc",
+                    "--time-period",
+                    "day",
+                    "--max-pages",
+                    "3",
+                    "--anonymize-handles",
+                ]
+            )
+        self.assertEqual(rc_w, 0)
+        out_w = json.loads(buf_w.getvalue())
+        self.assertEqual(out_w["time_period"], "day")
+        self.assertEqual(out_w["report"]["user_name"], "trader_001")
+        act_call = next(c for c in _StubClient.calls if c["method"] == "fetch_wallet_activity")
+        wlb_call = next(c for c in _StubClient.calls if c["method"] == "fetch_wallet_leaderboard")
+        self.assertEqual(act_call["max_pages"], 3)
+        self.assertEqual(wlb_call["time_period"], "day")
+
+    def test_verify_report_default_all_and_failure(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        script = repo_root / "verify_report.py"
+        self.assertTrue(script.is_file())
+
+        proc = subprocess.run(
+            [sys.executable, "-I", "-B", str(script)],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(len(data["verified_bundles"]), 1)
+        self.assertEqual(data["verified_bundles"][0]["report"], "polymarket-top200-audit")
+        self.assertTrue(data["verified_bundles"][0]["sha256_ok"])
+        self.assertEqual(data["verified_bundles"][0]["diff_count"], 0)
+
+        proc_all = subprocess.run(
+            [sys.executable, "-I", "-B", str(script), "--all"],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_all.returncode, 0, msg=proc_all.stderr or proc_all.stdout)
+        data_all = json.loads(proc_all.stdout)
+        self.assertTrue(data_all["ok"])
+        self.assertGreaterEqual(len(data_all["verified_bundles"]), 2)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bad_bundle = Path(tmpdir) / "bad-bundle"
+            bad_bundle.mkdir()
+            (bad_bundle / "recompute.py").write_text(
+                'import json, sys\n'
+                'print(json.dumps({"ok": True, "sha256_ok": True, "diff_count": 2, "report": "bad"}))\n'
+                'sys.exit(0)\n',
+                encoding="utf-8",
+            )
+            proc_bad = subprocess.run(
+                [sys.executable, "-I", "-B", str(script), "--bundle", str(bad_bundle)],
+                cwd=str(repo_root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_bad.returncode, 0)
+            data_bad = json.loads(proc_bad.stdout)
+            self.assertFalse(data_bad["ok"])
+            self.assertFalse(data_bad["verified_bundles"][0]["ok"])
 
 
 if __name__ == "__main__":

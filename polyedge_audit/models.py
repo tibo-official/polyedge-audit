@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class OrderBookLevel:
     price: float
     size: float
@@ -16,7 +16,7 @@ class OrderBookLevel:
         return self.price * self.size
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class OrderBookSnapshot:
     """Normalized CLOB L2 orderbook with ascending asks and descending bids."""
 
@@ -48,7 +48,7 @@ class OrderBookSnapshot:
         }
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class MarketFeeMetadata:
     """Gamma market metadata used to compute the CLOB V2 dynamic taker fee."""
 
@@ -65,7 +65,7 @@ class MarketFeeMetadata:
     legacy_base_fee_flag: int | None = None  # Deprecated GET /fee-rate flag; ignored for bps
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class FeeCalculation:
     """CLOB V2 dynamic taker fee result: feeRate * ((1 - price) ** exponent)."""
 
@@ -79,7 +79,7 @@ class FeeCalculation:
     fee_source: str            # "gamma_schedule", "category_fallback", or "fees_disabled"
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class VwapExecutionResult:
     """Simulated market-order L2 book sweep result for a target USD notional."""
 
@@ -103,7 +103,7 @@ class VwapExecutionResult:
         return asdict(self)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class WalletEligibilityReport:
     """Wallet smart-money eligibility and arb/market-maker noise audit."""
 

@@ -21,7 +21,7 @@ REWARD_EVENT_TYPES: frozenset[str] = frozenset(
 )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class EligibilityThresholds:
     max_arb_noise_ratio: float = 0.10
     max_two_sided_condition_ratio: float = 0.25

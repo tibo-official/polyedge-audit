@@ -14,54 +14,32 @@ from .models import (
     VwapExecutionResult,
 )
 
-HIGH_FEE_EXACT_TOKENS: frozenset[str] = frozenset(
-    {
-        "sport",
-        "sports",
-        "nfl",
-        "nba",
-        "mlb",
-        "nhl",
-        "ucl",
-        "soccer",
-        "football",
-        "tennis",
-        "ufc",
-        "finance",
-        "financial",
-        "stock",
-        "stocks",
-        "earnings",
-        "tech",
-        "technology",
-        "ai",
-        "election",
-        "elections",
-        "presidential",
-        "nomination",
-        "senate",
-        "governor",
-        "5m",
-        "15m",
-    }
+_HIGH_FEE_SPORTS_LEAGUES: frozenset[str] = frozenset({"nfl", "nba", "mlb", "nhl", "ucl", "ufc"})
+_HIGH_FEE_SPORTS_TERMS: frozenset[str] = frozenset({"sport", "sports", "soccer", "football", "tennis"})
+_HIGH_FEE_FINANCE_TECH: frozenset[str] = frozenset(
+    {"finance", "financial", "stock", "stocks", "earnings", "tech", "technology", "ai"}
+)
+_HIGH_FEE_ELECTIONS: frozenset[str] = frozenset(
+    {"election", "elections", "presidential", "nomination", "senate", "governor"}
+)
+_HIGH_FEE_SHORT_HORIZON: frozenset[str] = frozenset({"5m", "15m"})
+
+HIGH_FEE_EXACT_TOKENS: frozenset[str] = (
+    _HIGH_FEE_SPORTS_LEAGUES
+    | _HIGH_FEE_SPORTS_TERMS
+    | _HIGH_FEE_FINANCE_TECH
+    | _HIGH_FEE_ELECTIONS
+    | _HIGH_FEE_SHORT_HORIZON
 )
 
-ZERO_FEE_EXACT_TOKENS: frozenset[str] = frozenset(
-    {
-        "geopolitic",
-        "geopolitics",
-        "geopolitical",
-        "war",
-        "wars",
-        "ceasefire",
-        "strike",
-        "strikes",
-        "invasion",
-        "nato",
-        "military",
-        "nuclear",
-    }
+_ZERO_FEE_GEOPOLITICS: frozenset[str] = frozenset(
+    {"geopolitic", "geopolitics", "geopolitical", "ceasefire", "nato", "nuclear"}
 )
+_ZERO_FEE_CONFLICT: frozenset[str] = frozenset(
+    {"war", "wars", "strike", "strikes", "invasion", "military"}
+)
+
+ZERO_FEE_EXACT_TOKENS: frozenset[str] = _ZERO_FEE_GEOPOLITICS | _ZERO_FEE_CONFLICT
 
 _TOKEN_SPLIT_RE = re.compile(r"[a-z0-9]+")
 

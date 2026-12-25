@@ -6,11 +6,11 @@ A small, read-only Python CLI for auditing public Polymarket data:
 - Walk a live CLOB L2 orderbook for `$500` and `$2,000` notional to compute VWAP, depth slippage, and the CLOB V2 dynamic taker fee.
 - Print machine-readable JSON so results can be checked or fed into your own research scripts.
 
-It is read-only by design. It never signs transactions, places orders, requests API keys, or touches private keys. All data comes from unauthenticated public `GET` requests to Polymarket's Data API v2, CLOB `/book`, and Gamma market metadata endpoints.
+It is read-only by design. It never signs transactions, places orders, or requests authentication tokens or credentials. All data comes from unauthenticated public HTTPS `GET` endpoints on Polymarket's Data API v2, CLOB `/book`, and Gamma market metadata APIs.
 
 ## Installation
 
-Requires Python 3.10+.
+Requires Python 3.9+ (standard library only, zero external dependencies).
 
 ```bash
 pip install .
@@ -19,7 +19,7 @@ pip install .
 Or run directly from the repository without installing:
 
 ```bash
-python -m polyedge_audit.cli --help
+python3 -m polyedge_audit.cli --help
 ```
 
 ## Commands
@@ -27,17 +27,43 @@ python -m polyedge_audit.cli --help
 ```bash
 polyedge-audit --help
 
-# Audit one wallet's recent activity
-polyedge-audit audit-wallet --wallet 0xad5353afe30c2da57709e2704ef3ccdcf67eef24 --limit 100
+# Audit one wallet's recent activity (cursor-paginated via Data API v2)
+polyedge-audit audit-wallet \
+  --wallet 0xad5353afe30c2da57709e2704ef3ccdcf67eef24 \
+  --limit 100 \
+  --time-period month \
+  --max-pages 10 \
+  --anonymize-handles
 
-# Audit the current 30-day PnL leaderboard
-polyedge-audit audit-leaderboard --limit 10
+# Audit any Data API v2 leaderboard board (day/week/month/all x PNL/VOLUME)
+polyedge-audit audit-leaderboard \
+  --time-period month \
+  --sort-by PNL \
+  --limit 10 \
+  --activity-limit 100 \
+  --max-pages 10 \
+  --anonymize-handles
+
+# Audit volume leaders over the past week (VOL is also accepted as a CLI alias for VOLUME)
+polyedge-audit audit-leaderboard --time-period week --sort-by VOLUME --limit 25 --max-pages 10
 
 # Walk a live CLOB orderbook for $500 and $2,000 notional
 polyedge-audit probe-book --token-id 671823201227746892826170778506691485442439428322156528097239570937112690689 --side BUY
+
+# Offline deterministic bundle verification (clean-room isolated mode, Python 3.9+ stdlib only)
+python3 -I verify_report.py
+python3 -I verify_report.py --all
+python3 -I verify_report.py --bundle reports/polymarket-top200-audit
 ```
 
-All commands print JSON and include a `sampled_at_utc` field. The two orderbook probes use `vwap_500` and `vwap_2000` keys.
+### v0.2.0 Multi-board & Data API v2 cursor pagination flags
+
+- `--time-period {day,week,month,all}` (default `month`): selects the Data API v2 leaderboard window on `audit-leaderboard` and `audit-wallet`.
+- `--sort-by {PNL,VOLUME}` (default `PNL`): selects the Data API v2 leaderboard ranking metric on `audit-leaderboard` (`VOL` is accepted as a CLI alias and normalized to `VOLUME` on the wire).
+- `--max-pages` (default `10`): bounds Data API v2 cursor pagination (`next_cursor` while `pagination.has_more` is true; `offset=` is never sent).
+- `--anonymize-handles`: replaces reported `user_name` fields with sequential `trader_001`, `trader_002`, ... labels in rank order (`trader_001` on `audit-wallet`).
+
+All commands print JSON and include a `sampled_at_utc` field (`audit-leaderboard` also reports `time_period` and `sort_by`). The two orderbook probes use `vwap_500` and `vwap_2000` keys.
 
 ## What the checks mean
 
@@ -78,16 +104,16 @@ Sampled `2026-12-16T15:00:43Z` to `2026-12-16T15:01:11Z` UTC (100 recent activit
 
 | Rank | Wallet | Name | 30d PnL (USD) | TRADE | SPLIT / MERGE / CONVERSION | Arb noise | Two-sided |
 |---:|---|---|---:|---:|---|---:|---:|
-| 1 | `0xad5353afe30c2da57709e2704ef3ccdcf67eef24` | xtxpleasecallme | 5,227,479.24 | 74 | 0 / 25 / 0 | 25.0% | 7.84% |
-| 2 | `0xeaab5847277e54bac3b3c63d4306f08208fdb786` | `0xEaab...-1795660926723` | 3,007,755.26 | 0 | 0 / 86 / 13 | 99.0% | 0.0% |
-| 3 | `0x2c335066fe58fe9237c3d3dc7b275c2a034a0563` | `0x2c33...-1759935795465` | 2,901,041.92 | 86 | 0 / 0 / 0 | 0.0% | 8.33% |
-| 4 | `0x6ac5bb06a9eb05641fd5e82640268b92f3ab4b6e` | Robloxlegend2008 | 2,753,782.13 | 68 | 6 / 2 / 0 | 8.0% | 0.0% |
-| 5 | `0x629c2844d5c0e36774a67fe10dcd43ca31a76c01` | CoffeeDespiser | 1,922,864.38 | 74 | 0 / 0 / 1 | 1.0% | 23.08% |
-| 6 | `0xcb8deb73fbdd20b366d51c91e6e2c80365368d08` | pleaseletmealone | 1,620,430.53 | 86 | 7 / 0 / 7 | 14.0% | 0.0% |
-| 7 | `0xe40ecff63ec661d218a86c048186ac83389a9770` | lllllllIlll | 1,378,268.11 | 96 | 0 / 0 / 0 | 0.0% | 0.0% |
-| 8 | `0x58b3380f71bd6c706dd398a5e60bde55fa3a653c` | timetowander | 1,308,164.28 | 94 | 0 / 0 / 0 | 0.0% | 4.0% |
-| 9 | `0x1a5c09d9a082aaf2a543b1fc7bce36c41dd8a375` | `0x1a5c...-1774116788380` | 1,271,086.15 | 89 | 0 / 0 / 0 | 0.0% | 33.33% |
-| 10 | `0x56280cd4cf8f902b3971338ddb04038e9dbfabbc` | Po1yamory | 1,238,742.82 | 5 | 0 / 0 / 0 | 0.0% | 0.0% |
+| 1 | `0xad5353afe30c2da57709e2704ef3ccdcf67eef24` | `trader_001` | 5,227,479.24 | 74 | 0 / 25 / 0 | 25.0% | 7.84% |
+| 2 | `0xeaab5847277e54bac3b3c63d4306f08208fdb786` | `trader_002` | 3,007,755.26 | 0 | 0 / 86 / 13 | 99.0% | 0.0% |
+| 3 | `0x2c335066fe58fe9237c3d3dc7b275c2a034a0563` | `trader_003` | 2,901,041.92 | 86 | 0 / 0 / 0 | 0.0% | 8.33% |
+| 4 | `0x6ac5bb06a9eb05641fd5e82640268b92f3ab4b6e` | `trader_004` | 2,753,782.13 | 68 | 6 / 2 / 0 | 8.0% | 0.0% |
+| 5 | `0x629c2844d5c0e36774a67fe10dcd43ca31a76c01` | `trader_005` | 1,922,864.38 | 74 | 0 / 0 / 1 | 1.0% | 23.08% |
+| 6 | `0xcb8deb73fbdd20b366d51c91e6e2c80365368d08` | `trader_006` | 1,620,430.53 | 86 | 7 / 0 / 7 | 14.0% | 0.0% |
+| 7 | `0xe40ecff63ec661d218a86c048186ac83389a9770` | `trader_007` | 1,378,268.11 | 96 | 0 / 0 / 0 | 0.0% | 0.0% |
+| 8 | `0x58b3380f71bd6c706dd398a5e60bde55fa3a653c` | `trader_008` | 1,308,164.28 | 94 | 0 / 0 / 0 | 0.0% | 4.0% |
+| 9 | `0x1a5c09d9a082aaf2a543b1fc7bce36c41dd8a375` | `trader_009` | 1,271,086.15 | 89 | 0 / 0 / 0 | 0.0% | 33.33% |
+| 10 | `0x56280cd4cf8f902b3971338ddb04038e9dbfabbc` | `trader_010` | 1,238,742.82 | 5 | 0 / 0 / 0 | 0.0% | 0.0% |
 
 In that raw snapshot, 4 of the top 10 wallets tripped structural noise rules (2 for arb noise, 1 for arb noise plus zero directional trades, 1 for two-sided market-making). Under the current CLI, wallets must also show at least 10 closed non-MM positions (`closed_positions_n >= 10`) in the sampled window before win rate or edge is reported.
 
@@ -135,10 +161,31 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 }
 ```
 
+## Multi-board cross-section: 2026-12-26 (1,020 distinct wallets)
+
+On `2026-12-26` (UTC), we audited **1,020** distinct wallets across all 8 Data API v2 leaderboard boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
+
+- **89 / 1,020 (8.73%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
+- **23 / 1,020 (2.25%)** passed all 6 directional copy-eligibility checks.
+
+Per-board breakdown (wallets can appear on more than one board):
+
+| Board (`time_period:sort_by`) | Wallets audited | Conservation clean | Copy-eligible |
+|---|---:|---:|---:|
+| `day:PNL` | 350 | 24 | 6 |
+| `day:VOLUME` | 357 | 42 | 9 |
+| `week:PNL` | 344 | 26 | 14 |
+| `week:VOLUME` | 374 | 51 | 11 |
+| `month:PNL` | 352 | 25 | 11 |
+| `month:VOLUME` | 385 | 45 | 10 |
+| `all:PNL` | 305 | 21 | 6 |
+| `all:VOLUME` | 319 | 29 | 6 |
+
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
+python3 -I verify_report.py
 ```
 
 The suite is offline and uses only the standard library; it does not call Polymarket endpoints.

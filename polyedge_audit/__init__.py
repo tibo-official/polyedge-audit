@@ -23,7 +23,7 @@ from .orderbook import (
     walk_orderbook_vwap,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 __all__ = [
     "EligibilityThresholds",
