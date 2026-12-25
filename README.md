@@ -159,3 +159,22 @@ MIT. See `LICENSE`.
 
 Custom read-only Polymarket wallet/orderbook audits and tailored data scripts are available, settled in USDC on Polygon or Base.
 Open a GitHub issue to discuss scope and requirements.
+
+<!-- PUBLIC-REPORTS-START -->
+## Public reports (zero-dependency recompute bundles)
+
+| Report | Live page | Bundle in this repo |
+|---|---|---|
+| `polymarket-top200-audit` | https://tibo-official.github.io/reports/polymarket-top200-audit/ | [`reports/polymarket-top200-audit/`](reports/polymarket-top200-audit/) |
+| `ai-saas-signals-2026q4` | https://tibo-official.github.io/reports/ai-saas-signals-2026q4/ | [`reports/ai-saas-signals-2026q4/`](reports/ai-saas-signals-2026q4/) |
+
+Verify offline with the Python 3.9+ standard library only (no network, no `pip install`):
+
+```bash
+cd reports/polymarket-top200-audit && python3 -I recompute.py
+cd ../ai-saas-signals-2026q4 && python3 -I recompute.py
+```
+
+Each run checks every file against `SHA256SUMS.txt`, recomputes the expected CSV/JSON outputs from the raw
+snapshots and prints `{"ok": true, "diff_count": 0, ...}`; changing any single byte of any file exits non-zero.
+<!-- PUBLIC-REPORTS-END -->
