@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 import urllib.parse
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import Any, Dict, List
 from unittest.mock import patch
@@ -489,6 +489,156 @@ class TestCli(unittest.TestCase):
             data_bad = json.loads(proc_bad.stdout)
             self.assertFalse(data_bad["ok"])
             self.assertFalse(data_bad["verified_bundles"][0]["ok"])
+
+
+class _FeeIllusionStubClient(_StubClient):
+    """Stub whose 0xdddd wallet scalps a thin pre-fee margin on a 5% fee schedule."""
+
+    def fetch_wallet_activity(self, wallet: str, limit: int = 100, max_pages: int = 10):
+        if not wallet.startswith("0xdddd"):
+            return super().fetch_wallet_activity(wallet, limit=limit, max_pages=max_pages)
+        events = []
+        for i in range(10):
+            ts = 1796000000 + i * 10000
+            events.append({"type": "TRADE", "side": "BUY", "token_id": f"t{i}", "price": 0.30,
+                           "size": 1000.0, "condition_id": f"f{i}", "timestamp": ts, "fee_rate": 0.05})
+            events.append({"type": "TRADE", "side": "SELL", "token_id": f"t{i}", "price": 0.305,
+                           "size": 1000.0, "condition_id": f"f{i}", "timestamp": ts + 86400, "fee_rate": 0.05})
+        return {"data": events}, 3.0
+
+
+class TestCliCopyDecay(unittest.TestCase):
+    WALLET = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+    def _run(self, argv: List[str], client: Any = _StubClient) -> str:
+        buf = io.StringIO()
+        with patch("polyedge_audit.cli.PolymarketAuditClient", client), redirect_stdout(buf):
+            self.assertEqual(main(argv), 0)
+        return buf.getvalue()
+
+    def _assert_argparse_error(self, argv: List[str]) -> None:
+        with patch("polyedge_audit.cli.PolymarketAuditClient", _StubClient), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                main(argv)
+        self.assertEqual(cm.exception.code, 2)
+
+    def test_default_output_has_no_copy_decay(self) -> None:
+        wallet_out = json.loads(self._run(["audit-wallet", "--wallet", self.WALLET]))
+        self.assertNotIn("copy_decay", wallet_out)
+        lb_out = json.loads(self._run(["audit-leaderboard", "--limit", "3"]))
+        self.assertNotIn("copy_decay_summary", lb_out)
+        for report in lb_out["reports"]:
+            self.assertNotIn("copy_decay", report)
+        # Explicit --json is identical to the default JSON shape.
+        explicit = json.loads(self._run(["audit-wallet", "--wallet", self.WALLET, "--json"]))
+        self.assertEqual(set(explicit), set(wallet_out))
+        self.assertEqual(explicit["report"], wallet_out["report"])
+
+    def test_audit_wallet_with_copy_decay_json(self) -> None:
+        out = json.loads(
+            self._run(["audit-wallet", "--wallet", self.WALLET, "--with-copy-decay", "--json"])
+        )
+        decay = out["copy_decay"]
+        curve = decay["copy_decay_curve"]
+        self.assertEqual(decay["sample_status"], "observed")
+        self.assertEqual(decay["closed_conditions_n"], 10)
+        self.assertEqual(decay["headline_pre_fee_pnl_usd"], 1000.0)
+        self.assertEqual(decay["post_fee_net_pnl_usd"], 995.0)
+        self.assertFalse(decay["fee_illusion_flag"])
+        self.assertFalse(decay["maker_rebate_dependent"])
+        self.assertGreaterEqual(curve["copy_pnl_100ms_usd"], curve["copy_pnl_500ms_usd"])
+        self.assertGreaterEqual(curve["copy_pnl_500ms_usd"], curve["copy_pnl_2000ms_usd"])
+        self.assertTrue(curve["survives_500ms"])
+        self.assertTrue(curve["survives_2000ms"])
+        self.assertIn("edge_half_life_ms", curve)
+        # The eligibility report itself is unchanged by the flag.
+        plain = json.loads(self._run(["audit-wallet", "--wallet", self.WALLET]))
+        self.assertEqual(out["report"], plain["report"])
+
+    def test_copy_slippage_bps_lowers_copy_pnl(self) -> None:
+        base = json.loads(self._run(["audit-wallet", "--wallet", self.WALLET, "--with-copy-decay"]))
+        slipped = json.loads(
+            self._run(["audit-wallet", "--wallet", self.WALLET, "--with-copy-decay", "--copy-slippage-bps", "100"])
+        )
+        self.assertEqual(slipped["copy_decay"]["orderbook_slippage_bps"], 100.0)
+        self.assertAlmostEqual(
+            base["copy_decay"]["copy_decay_curve"]["copy_pnl_500ms_usd"]
+            - slipped["copy_decay"]["copy_decay_curve"]["copy_pnl_500ms_usd"],
+            10.0,
+            places=3,
+        )
+
+    def test_audit_wallet_with_copy_decay_text_block(self) -> None:
+        text = self._run(["audit-wallet", "--wallet", self.WALLET, "--with-copy-decay", "--text"])
+        with self.assertRaises(ValueError):
+            json.loads(text)
+        self.assertIn("Copy-Latency & Post-Fee Survival (100ms / 500ms / 2s)", text)
+        for label in ("Post-fee net PnL:", "Fee illusion:", "Maker-rebate dependency:",
+                      "Copy PnL 100ms:", "Copy PnL 500ms:", "Copy PnL 2s:", "Edge half-life:",
+                      "Survives 500ms / 2s:"):
+            self.assertIn(label, text)
+        self.assertIn("$995.00", text)
+        plain_text = self._run(["audit-wallet", "--wallet", self.WALLET, "--text"])
+        self.assertIn("Copy-eligible: YES", plain_text)
+        self.assertNotIn("Copy-Latency", plain_text)
+
+    def test_fee_illusion_wallet_flagged_in_json_and_text(self) -> None:
+        wallet = "0xdddddddddddddddddddddddddddddddddddddddd"
+        out = json.loads(
+            self._run(["audit-wallet", "--wallet", wallet, "--with-copy-decay"], _FeeIllusionStubClient)
+        )
+        decay = out["copy_decay"]
+        self.assertEqual(decay["headline_pre_fee_pnl_usd"], 50.0)
+        self.assertLess(decay["post_fee_net_pnl_usd"], 0.0)
+        self.assertTrue(decay["fee_illusion_flag"])
+        self.assertEqual(decay["copy_decay_curve"]["edge_half_life_ms"], 0)
+        self.assertFalse(decay["copy_decay_curve"]["survives_500ms"])
+        text = self._run(
+            ["audit-wallet", "--wallet", wallet, "--with-copy-decay", "--text"], _FeeIllusionStubClient
+        )
+        self.assertIn("Fee illusion:            YES", text)
+        self.assertIn("Survives 500ms / 2s:     no / no", text)
+
+    def test_audit_leaderboard_with_copy_decay_json_and_text(self) -> None:
+        out = json.loads(
+            self._run(["audit-leaderboard", "--limit", "3", "--with-copy-decay", "--anonymize-handles"])
+        )
+        self.assertEqual(out["audited_count"], 3)
+        self.assertEqual(out["copy_eligible_count"], 1)
+        self.assertEqual([r["user_name"] for r in out["reports"]], ["trader_001", "trader_002", "trader_003"])
+        decays = [r["copy_decay"] for r in out["reports"]]
+        self.assertEqual(decays[0]["excluded_arb_conditions_n"], 20)
+        self.assertEqual(decays[0]["sample_status"], "insufficient_sample")
+        self.assertEqual(decays[2]["open_conditions_n"], 5)
+        self.assertEqual(
+            out["copy_decay_summary"],
+            {
+                "fee_illusion_count": 0,
+                "maker_rebate_dependent_count": 0,
+                "survives_500ms_count": 1,
+                "survives_2000ms_count": 1,
+            },
+        )
+        text = self._run(["audit-leaderboard", "--limit", "3", "--with-copy-decay", "--text"])
+        self.assertEqual(text.count("Copy-Latency & Post-Fee Survival (100ms / 500ms / 2s)"), 3)
+        self.assertIn("Copy-decay summary:", text)
+
+    def test_probe_book_text_mode(self) -> None:
+        text = self._run(["probe-book", "--token-id", "12345", "--text"])
+        self.assertIn("market=stub-market", text)
+        self.assertIn("$500: VWAP 0.5", text)
+        self.assertIn("$2,000: VWAP 0.5", text)
+
+    def test_invalid_flags_rejected(self) -> None:
+        self._assert_argparse_error(
+            ["audit-wallet", "--wallet", self.WALLET, "--with-copy-decay", "--copy-slippage-bps", "-5"]
+        )
+        self._assert_argparse_error(
+            ["audit-wallet", "--wallet", self.WALLET, "--copy-slippage-bps", "nan"]
+        )
+        self._assert_argparse_error(["audit-wallet", "--wallet", self.WALLET, "--json", "--text"])
+        self._assert_argparse_error(["probe-book", "--token-id", "1", "--with-copy-decay"])
 
 
 if __name__ == "__main__":

@@ -63,7 +63,37 @@ python3 -I verify_report.py --bundle reports/polymarket-top200-audit
 - `--max-pages` (default `10`): bounds Data API v2 cursor pagination (`next_cursor` while `pagination.has_more` is true; `offset=` is never sent).
 - `--anonymize-handles`: replaces reported `user_name` fields with sequential `trader_001`, `trader_002`, ... labels in rank order (`trader_001` on `audit-wallet`).
 
-All commands print JSON and include a `sampled_at_utc` field (`audit-leaderboard` also reports `time_period` and `sort_by`). The two orderbook probes use `vwap_500` and `vwap_2000` keys.
+All commands print JSON by default (`--json`, explicit) or a human-readable summary with `--text`, and include a `sampled_at_utc` field (`audit-leaderboard` also reports `time_period` and `sort_by`). The two orderbook probes use `vwap_500` and `vwap_2000` keys.
+
+### `--with-copy-decay`: post-fee net edge, rebate dependency & 100ms / 500ms / 2s copy latency
+
+Optional on `audit-wallet` and `audit-leaderboard`. Without the flag, output is unchanged.
+
+```bash
+# JSON: attaches "copy_decay" (audit-wallet) or reports[i].copy_decay + copy_decay_summary (audit-leaderboard)
+polyedge-audit audit-wallet --wallet <0x-wallet> --with-copy-decay --json
+
+# Human-readable "Copy-Latency & Post-Fee Survival (100ms / 500ms / 2s)" block;
+# optionally feed a live book's depth slippage (probe-book depth_slippage_pct x 100) as bps
+polyedge-audit audit-wallet --wallet <0x-wallet> --with-copy-decay --text --copy-slippage-bps 30
+```
+
+Computed by `polyedge_audit/latency_decay.py` (stdlib only, exact `Decimal` math, `allow_nan=False` JSON) on the **realized basis** (closed conditions only; open positions are counted, never marked to market; `SPLIT`/`MERGE`/`CONVERSION` conditions are excluded):
+
+| Field | Meaning |
+|---|---|
+| `headline_pre_fee_pnl_usd` | Realized trading PnL + reward/rebate income, before fees |
+| `post_fee_net_pnl_usd`, `post_fee_roi_pct` | Headline minus CLOB V2 taker-fee drag `rate * (1 - price) ** exponent` (fills labelled `MAKER` pay 0) |
+| `fee_illusion_flag` | `true` when headline PnL `> 0` but post-fee PnL `<= 0` |
+| `taker_alpha_net_pnl_usd` | Post-fee PnL with all rebates/rewards stripped (what a copier can actually capture) |
+| `maker_rebate_dependency_score` / `maker_rebate_dependent` | `0.7 x` maker-rebate share of positive income `+ 0.3 x` maker-fill share (or two-sided condition ratio when fills are unlabelled), in `[0, 1]`; dependent at `>= 0.5`. Separates rebate/MM farmers from directional takers |
+| `copy_decay_curve.copy_pnl_{100,500,2000}ms_usd` | Follower replicates every closed BUY as a taker, entering at `price * (1 + (slippage_bps + k * sqrt(delay_ms / 1000)) / 10_000)`; rebates are not copyable. Always `100ms >= 500ms >= 2000ms` |
+| `edge_half_life_ms` | Smallest delay at which copy PnL falls to half its 0 ms value (`0` = no copyable edge, `null` = not reached within 1 h) |
+| `survives_500ms`, `survives_2000ms` | Copy PnL still `> 0` at that delay |
+
+`k` (bps per sqrt-second) is the median positive same-token BUY refill drift observed in the wallet's own tape when at least 5 refills within 60 s exist (`drift_source: "observed_same_token_refills"`), otherwise a documented `15` bps prior (`"default_prior"`). Fees are held at the whale's reference price so the curve isolates latency cost. This is a screening model, not a fill simulator.
+
+**Need this for thousands of wallets?** Precomputed multi-thousand-wallet batch packs (post-fee net edge, maker-rebate vs taker alpha, 100ms/500ms/2s decay) ship as `POLY-AUDIT-50` — `$49` flat, settled in USDC/USDT on 5 chains (Base, Polygon, Arbitrum, Solana, Tron). Request a free 15-row preview and locked quote via the [1-click Sample & Quote Issue Form](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml), or browse the [live static explorer](https://tibo-official.github.io/#explorer).
 
 ## What the checks mean
 
@@ -187,8 +217,8 @@ Per-board breakdown (wallets can appear on more than one board):
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 -I verify_report.py
+python3 -W error -m unittest discover -s tests -v
+python3 -I verify_report.py --all
 ```
 
 The suite is offline and uses only the standard library; it does not call Polymarket endpoints.
