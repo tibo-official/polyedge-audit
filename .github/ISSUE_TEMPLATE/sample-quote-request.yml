@@ -1,66 +1,100 @@
-name: "Request Free 15-Row Sample & Flat USDC/USDT Data Pack Quote"
-description: "Get an instant sanitized 15-row CSV preview and locked flat-rate quote ($39 / $49 / $59) for your target wallets or domains."
+name: "Sample & Quote Request"
+description: "Request a sanitized 10-20 row sample and fixed-scope USDC/USDT quote (public Issue — use email for private scopes)."
 title: "[Sample & Quote]: "
-labels: ["sample-request"]
+labels:
+  - "sample-quote"
 body:
   - type: markdown
     attributes:
       value: |
-        Submit your target scope below to receive a **validated 15-row sanitized CSV preview** directly on this issue plus a locked flat-rate quote (`$39` / `$49` / `$59`).
-        - **Zero-input Instant Preview Explorer (256-bucket wallet prefix & B2B domain lookup):** [tibo-official.github.io/#explorer](https://tibo-official.github.io/#explorer)
-        - **Live public schema samples & B2B domain coverage CSV:** [tibo-official.github.io/#samples](https://tibo-official.github.io/#samples) · [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv)
-        - **Prefer private scope submission?** Email your target list directly to `tibo95271@gmail.com`.
-        - **Zero private keys:** Never paste private keys, seed phrases, API secrets, or login credentials.
+        ### Public Issue Notice & Zero-Private-Key Boundary
+        - **This GitHub Issue is publicly visible to everyone.** Never paste private keys, signing secrets, API credentials, or confidential lists here.
+        - **Need privacy or no GitHub account?** Send private target domains, private wallet lists, or confidential quote requests directly to [tibo95271@gmail.com](mailto:tibo95271@gmail.com) (auto-reply under 5 minutes).
+        - Every pack is strictly read-only against public endpoints and ships as a deterministic `.tar.gz` verified by `SHA256SUMS.txt`.
 
   - type: dropdown
     id: sku
     attributes:
-      label: SKU
-      description: Select the fixed-scope read-only 5-file `.tar.gz` delivery pack (`data.csv`, `data.jsonl`, `summary.json`, `METHODOLOGY.md`, `SHA256SUMS.txt`).
+      label: "SKU"
+      description: "Select the exact fixed-scope data pack. Preselected automatically from storefront links."
       options:
         - "POLY-AUDIT-50 ($49 flat — up to 50 Polymarket wallets, 32-col CSV + JSONL)"
         - "ATS-SNAPSHOT-25 ($39 flat — up to 25 company job boards, 15-col CSV + JSONL)"
         - "ADS-RADAR-25 ($59 flat — up to 25 Google Ads Transparency domains, 13-col CSV + JSONL)"
+        - "B2B-INTENT-25 ($59 flat — up to 25 dual ATS + US Paid Search Ads domains, 16-col CSV + JSONL)"
+        - "B2B-INTENT-MATRIX ($149 flat — full 872-domain verified ATS + US Paid Search Ads matrix, CSV + JSONL)"
     validations:
       required: true
 
   - type: textarea
     id: targets
     attributes:
-      label: Target Wallets or Domains
-      description: "Paste up to 50 Polymarket `0x...` wallet addresses (`POLY-AUDIT-50`) or up to 25 company/advertiser domains or Greenhouse/Lever/Ashby/Workday board URLs (`ATS-SNAPSHOT-25` / `ADS-RADAR-25`), separated by commas or newlines. Leave blank to preview top pre-audited catalog rows."
-      placeholder: |
-        0x...
-        stripe.com
-        posthog.com
-
-  - type: dropdown
-    id: copy_eligible
-    attributes:
-      label: Copy-Eligible Only
-      description: "For `POLY-AUDIT-50`: restrict output strictly to wallets passing all 6 directional copy-eligibility checks?"
-      options:
-        - "No — include all share-conserved rows (default)"
-        - "Yes — directional copy-eligible wallets only"
-
-  - type: input
-    id: keyword
-    attributes:
-      label: Filter Keyword
-      description: "Optional case-insensitive substring filter for `ATS-SNAPSHOT-25` (e.g. `Machine Learning`, `Rust`, `Remote`) or `ADS-RADAR-25` (e.g. `VIDEO`, `TEXT`)."
-      placeholder: "Machine Learning"
+      label: "Targets"
+      description: "Optional. Paste public company domains, ATS board URLs, or cohort/ticket metadata (one per line), or leave blank to preview top pre-audited catalog rows. Public Issue: never paste private keys or confidential targets — use mailto:tibo95271@gmail.com for private domains or wallets."
+      placeholder: "example.com\nboards.greenhouse.io/example"
+    validations:
+      required: false
 
   - type: dropdown
     id: network
     attributes:
-      label: Preferred Network
-      description: "Point-to-point non-custodial USDC/USDT settlement network (static receive addresses are never posted publicly on GitHub; point-to-point instructions are sent via email referencing your `INQ-...` quote ID)."
+      label: "Settlement Network"
+      description: "Preferred chain and stablecoin for point-to-point settlement once your quote is confirmed. Receive addresses are sent privately after scope verification."
+      default: 0
       options:
         - "Base — USDC (default)"
         - "Base — USDT"
-        - "Polygon — USDC"
-        - "Polygon — USDT"
         - "Arbitrum — USDC"
         - "Arbitrum — USDT"
+        - "Polygon — USDC"
         - "Solana — USDC"
         - "Tron (TRC-20) — USDT"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: copy_eligible
+    attributes:
+      label: "Copy-Eligible Only"
+      description: "Optional (POLY-AUDIT-50 only). Filter catalog preview to directional copy-eligible wallets."
+      default: 0
+      options:
+        - "No — include all share-conserved rows (default)"
+        - "Yes — directional copy-eligible wallets only"
+    validations:
+      required: false
+
+  - type: input
+    id: keyword
+    attributes:
+      label: "Filter Keyword"
+      description: "Optional (ATS-SNAPSHOT-25 / ADS-RADAR-25 only; ignored for POLY-AUDIT-50). Single role, department, or sector keyword."
+      placeholder: "e.g. account executive"
+    validations:
+      required: false
+
+  - type: input
+    id: tx
+    attributes:
+      label: "Settlement Transaction Hash"
+      description: "Optional — leave blank for an initial sample/quote. After settling a confirmed quote, include your INQ-... reference and public transaction hash here. Never paste private keys or signing secrets; use mailto:tibo95271@gmail.com for private settlement handoffs."
+      placeholder: "Leave blank for initial quote (public tx hash only — never private keys)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Additional Scope Notes"
+      description: "Optional public delivery notes (cohort preferences, ATS platform focus, or output format questions). Do not include confidential domains, private wallets, or credentials — email mailto:tibo95271@gmail.com instead."
+      placeholder: "Optional public scope notes..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: public_ack
+    attributes:
+      label: "Public Visibility Confirmation"
+      options:
+        - label: "I understand this GitHub Issue is publicly visible and contains no private keys, signing secrets, or confidential target lists."
+          required: true
