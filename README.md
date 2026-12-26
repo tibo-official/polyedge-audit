@@ -93,7 +93,7 @@ Computed by `polyedge_audit/latency_decay.py` (stdlib only, exact `Decimal` math
 
 `k` (bps per sqrt-second) is the median positive same-token BUY refill drift observed in the wallet's own tape when at least 5 refills within 60 s exist (`drift_source: "observed_same_token_refills"`), otherwise a documented `15` bps prior (`"default_prior"`). Fees are held at the whale's reference price so the curve isolates latency cost. This is a screening model, not a fill simulator.
 
-**Need this for thousands of wallets?** Precomputed multi-thousand-wallet batch packs (post-fee net edge, maker-rebate vs taker alpha, 100ms/500ms/2s decay) ship as `POLY-AUDIT-50` — `$49` flat, settled in USDC/USDT on 5 chains (Base, Polygon, Arbitrum, Solana, Tron). Request a free 15-row preview and locked quote via the [1-click Sample & Quote Issue Form](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml), or browse the [live static explorer](https://tibo-official.github.io/#explorer).
+**Need this for thousands of wallets?** Precomputed **9,326-wallet** deep packs (32 core audit columns + 20 deep metrics: post-fee net edge, maker-rebate vs taker alpha, 100ms/500ms/2s copy-latency decay, sector HHI, wash flags) ship as `POLY-AUDIT-50` — `$49` flat, settled in USDC/USDT on 5 chains (Base, Polygon, Arbitrum, Solana, Tron). Check any `0x00`..`0xff` wallet prefix bucket or `792` verified B2B domains in the zero-input [live static explorer](https://tibo-official.github.io/#explorer), or request a free 15-row preview and locked quote via the [1-click Sample & Quote Issue Form](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml).
 
 ## What the checks mean
 
@@ -191,17 +191,18 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 }
 ```
 
-## Multi-board cross-section: 2026-12-26 (2,020 distinct wallets, ranks #1–#600)
+## Multi-board & active-tape cross-section: 2026-12-26 (9,326 distinct wallets)
 
-On `2026-12-26` (UTC), we audited **2,020** distinct wallets across multi-page leaderboard slices (`#1–#600`) of all 8 Data API v2 boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
+On `2026-12-26T09:38:01Z` (UTC), we expanded the deterministic audit + copy-latency decay run to **9,326** distinct Polymarket wallets across multi-page slices of all 8 Data API v2 leaderboards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`), 7 sector leaderboards, and recent active CLOB market participants:
 
-- **186 / 2,020 (9.21%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
-- **57 / 2,020 (2.82%)** passed all 6 directional copy-eligibility checks (**2.48×** the single-page top-200 yield).
-- **Rank-tier split (by best rank across all 8 boards):**
-  - Ranks `#1–#200`: **101 / 1,129 (8.95%)** conservation-clean · **33 / 1,129 (2.92%)** copy-eligible.
-  - Ranks `#201–#600` (less-crowded mid-tier): **85 / 891 (9.54%)** conservation-clean · **24 / 891 (2.69%)** copy-eligible.
+- **866 / 9,326 (9.29%)** passed chronological share-conservation cleanly (`conservation_unknown_ratio <= 0.20`).
+- **156 / 9,326 (1.67%)** passed all 6 directional copy-eligibility checks.
+- **119 / 9,326 (1.28%)** remained net-profitable at **2,000 ms (2 s)** follower copy latency after conservative taker-fee drag and wash exclusion:
+  - Crowded front page (`#1–#200`, `1,148` wallets): **24** 2s-resilient wallets (`2.09%`).
+  - Less-crowded `#201+` & active-market discovery pool (`8,178` wallets): **95** 2s-resilient wallets (**3.96×** more 2s-resilient directional wallets outside the top 200).
+- **Structural traps flagged across the 9,326-wallet cross-section:** **1,367** maker-rebate-dependent wallets (`14.66%`), **142** post-fee illusions (positive pre-fee PnL turning `<= $0` after fees), and **115** two-sided rapid-flip wash anomalies.
 
-Per-board breakdown (wallets can appear on more than one board):
+Earlier `2,020`-wallet `#1–#600` leaderboard sub-slice per-board breakdown (wallets can appear on more than one board):
 
 | Board (`time_period:sort_by`) | Wallets audited | Conservation clean | Copy-eligible |
 |---|---:|---:|---:|
@@ -241,10 +242,11 @@ Fixed-price read-only data packs are delivered as a 5-file `.tar.gz` archive (`d
 
 | SKU | Price | Scope & Schema | Live Public Sample |
 |---|---:|---|---|
-| `POLY-AUDIT-50` | `$49` | Up to 50 Polymarket wallets (`32-col` CSV + JSONL) | [`poly-audit-50-sample.csv`](https://tibo-official.github.io/samples/poly-audit-50-sample.csv) |
+| `POLY-AUDIT-50` | `$49` | Up to 50 Polymarket wallets (`32-col` core or `52-col` Deep Edition CSV + JSONL) | [`poly-audit-50-sample.csv`](https://tibo-official.github.io/samples/poly-audit-50-sample.csv) |
 | `ATS-SNAPSHOT-25` | `$39` | Up to 25 company job boards (`15-col` CSV + JSONL) | [`ats-snapshot-25-sample.csv`](https://tibo-official.github.io/samples/ats-snapshot-25-sample.csv) |
 | `ADS-RADAR-25` | `$59` | Up to 25 Google Ads Transparency domains (`13-col` CSV + JSONL) | [`ads-radar-25-sample.csv`](https://tibo-official.github.io/samples/ads-radar-25-sample.csv) |
 
+- **Zero-input Instant Preview Explorer (256-bucket wallet prefix & 792 B2B domain lookup):** [tibo-official.github.io/#explorer](https://tibo-official.github.io/#explorer)
 - **Verified B2B domain coverage & sample index:** [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv) · [tibo-official.github.io/#samples](https://tibo-official.github.io/#samples)
 - **Request a free 15-row sanitized preview & locked quote (1-click form):** [Open Sample & Quote Request Issue](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml)
 - **Private scope submission (email):** `tibo95271@gmail.com` (point-to-point non-custodial USDC/USDT settlement instructions are sent privately per quote ID; static receive addresses are never posted publicly).

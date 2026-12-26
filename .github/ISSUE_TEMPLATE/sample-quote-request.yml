@@ -7,7 +7,8 @@ body:
     attributes:
       value: |
         Submit your target scope below to receive a **validated 15-row sanitized CSV preview** directly on this issue plus a locked flat-rate quote (`$39` / `$49` / `$59`).
-        - **Live public schema samples & B2B domain coverage CSV:** [tibo-official.github.io](https://tibo-official.github.io/#samples) · [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv)
+        - **Zero-input Instant Preview Explorer (256-bucket wallet prefix & B2B domain lookup):** [tibo-official.github.io/#explorer](https://tibo-official.github.io/#explorer)
+        - **Live public schema samples & B2B domain coverage CSV:** [tibo-official.github.io/#samples](https://tibo-official.github.io/#samples) · [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv)
         - **Prefer private scope submission?** Email your target list directly to `tibo95271@gmail.com`.
         - **Zero private keys:** Never paste private keys, seed phrases, API secrets, or login credentials.
 
