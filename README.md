@@ -161,28 +161,28 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 }
 ```
 
-## Multi-board cross-section: 2026-12-26 (1,720 distinct wallets, ranks #1–#600)
+## Multi-board cross-section: 2026-12-26 (2,020 distinct wallets, ranks #1–#600)
 
-On `2026-12-26` (UTC), we audited **1,720** distinct wallets across multi-page leaderboard slices (`#1–#600`) of all 8 Data API v2 boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
+On `2026-12-26` (UTC), we audited **2,020** distinct wallets across multi-page leaderboard slices (`#1–#600`) of all 8 Data API v2 boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
 
-- **144 / 1,720 (8.37%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
-- **46 / 1,720 (2.67%)** passed all 6 directional copy-eligibility checks (**2.0×** the single-page top-200 yield).
+- **186 / 2,020 (9.21%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
+- **57 / 2,020 (2.82%)** passed all 6 directional copy-eligibility checks (**2.48×** the single-page top-200 yield).
 - **Rank-tier split (by best rank across all 8 boards):**
-  - Ranks `#1–#200`: **100 / 1,113 (8.98%)** conservation-clean · **33 / 1,113 (2.96%)** copy-eligible.
-  - Ranks `#201–#600` (less-crowded mid-tier): **44 / 607 (7.25%)** conservation-clean · **13 / 607 (2.14%)** copy-eligible.
+  - Ranks `#1–#200`: **101 / 1,129 (8.95%)** conservation-clean · **33 / 1,129 (2.92%)** copy-eligible.
+  - Ranks `#201–#600` (less-crowded mid-tier): **85 / 891 (9.54%)** conservation-clean · **24 / 891 (2.69%)** copy-eligible.
 
 Per-board breakdown (wallets can appear on more than one board):
 
 | Board (`time_period:sort_by`) | Wallets audited | Conservation clean | Copy-eligible |
 |---|---:|---:|---:|
-| `day:PNL` | 724 | 64 | 27 |
-| `day:VOLUME` | 609 | 66 | 18 |
-| `week:PNL` | 507 | 37 | 19 |
-| `week:VOLUME` | 503 | 65 | 15 |
-| `month:PNL` | 476 | 34 | 15 |
-| `month:VOLUME` | 494 | 52 | 14 |
-| `all:PNL` | 418 | 34 | 10 |
-| `all:VOLUME` | 428 | 35 | 8 |
+| `day:PNL` | 802 | 73 | 33 |
+| `day:VOLUME` | 666 | 86 | 22 |
+| `week:PNL` | 551 | 41 | 23 |
+| `week:VOLUME` | 553 | 79 | 16 |
+| `month:PNL` | 529 | 37 | 16 |
+| `month:VOLUME` | 539 | 65 | 16 |
+| `all:PNL` | 472 | 40 | 11 |
+| `all:VOLUME` | 479 | 40 | 9 |
 
 ## Tests
 
