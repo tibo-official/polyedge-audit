@@ -1,5 +1,5 @@
 name: "Sample & Quote Request"
-description: "Request a sanitized 10-20 row sample and fixed-scope USDC/USDT quote (public Issue — use email for private scopes)."
+description: "Request a sanitized up-to-15-row instant sample (exact available rows on narrow slices; <5m custom-harvest scope quote on 0-row slices) and fixed-scope USDC/USDT quote (public Issue — use email for private scopes)."
 title: "[Sample & Quote]: "
 labels:
   - "sample-quote"
@@ -21,7 +21,7 @@ body:
         - "POLY-AUDIT-50 ($49 flat — up to 50 Polymarket wallets, 32-col CSV + JSONL)"
         - "ATS-SNAPSHOT-25 ($39 flat — up to 25 company job boards, 15-col CSV + JSONL)"
         - "ADS-RADAR-25 ($59 flat — up to 25 Google Ads Transparency domains, 13-col CSV + JSONL)"
-        - "B2B-INTENT-25 ($59 flat — up to 25 dual ATS + US Paid Search Ads domains, 16-col CSV + JSONL)"
+        - "B2B-INTENT-25 ($59 flat — up to 25 dual ATS + US Paid Search Ads domains, 22-col CSV + JSONL)"
         - "B2B-INTENT-MATRIX ($149 flat — full 872-domain verified ATS + US Paid Search Ads matrix, CSV + JSONL)"
     validations:
       required: true
