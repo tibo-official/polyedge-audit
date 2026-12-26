@@ -193,14 +193,14 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 
 ## Multi-board & active-tape cross-section: 2026-12-26 (10,216 distinct wallets)
 
-On `2026-12-26T11:10:05Z` (UTC), we expanded the deterministic audit + copy-latency decay + `/v2/activity` sector-HHI run to **10,216** distinct Polymarket wallets across multi-page slices of all 8 Data API v2 leaderboards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`), 7 sector leaderboards, and recent active CLOB market participants:
+On `2026-12-26T12:34:22Z` (UTC), we expanded the deterministic audit + copy-latency decay + `/v2/activity` sector-HHI run to **10,216** distinct Polymarket wallets across multi-page slices of all 8 Data API v2 leaderboards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`), 7 sector leaderboards, and recent active CLOB market participants:
 
 - **977 / 10,216 (9.56%)** passed chronological share-conservation cleanly (`conservation_unknown_ratio <= 0.20`).
 - **169 / 10,216 (1.65%)** passed all 6 directional copy-eligibility checks.
 - **129 / 10,216 (1.26%)** remained net-profitable at **2,000 ms (2 s)** follower copy latency after conservative taker-fee drag and wash exclusion:
   - Crowded front page (`#1–#200`, `1,149` wallets): **24** 2s-resilient wallets (`2.09%`).
   - Less-crowded `#201+` & active-market discovery pool (`9,067` wallets): **105** 2s-resilient wallets (**4.38×** more 2s-resilient directional wallets outside the top 200).
-- **Sector specialization & HHI (`2,182` `/v2/activity`-enriched wallets):** **`sports`** holds **98 / 1,054 (`9.30%`)** 2s-resilient survivors (median post-fee ROI `+11.41%`, median `sector_hhi = 1.0`, rebate-dependent `7.78%`) vs **`crypto`** **23 / 640 (`3.59%`)** (`-0.79%` median post-fee ROI, `12.50%` rebate-dependent) and **`politics`** **3 / 289 (`1.04%`)** (`26.64%` rebate-dependent). Single-sector specialists account for **99.2%** of classified 2s survivors (`multi_sector`: `1 / 52`).
+- **Sector specialization & HHI (`2,837` `/v2/activity`-classified wallets (`3,210` enriched across `29,965` indexed conditions)):** **`sports`** holds **98 / 1,054 (`9.30%`)** 2s-resilient survivors (median post-fee ROI `+11.41%`, median `sector_hhi = 1.0`, rebate-dependent `7.78%`) vs **`crypto`** **23 / 640 (`3.59%`)** (`-0.79%` median post-fee ROI, `12.50%` rebate-dependent) and **`politics`** **3 / 289 (`1.04%`)** (`26.64%` rebate-dependent). Single-sector specialists account for **99.2%** of classified 2s survivors (`multi_sector`: `1 / 52`).
 - **Structural traps flagged across the 10,216-wallet cross-section:** **1,531** maker-rebate-dependent wallets (`14.99%`), **154** post-fee illusions (positive pre-fee PnL turning `<= $0` after fees), and **121** two-sided rapid-flip wash anomalies.
 
 Earlier `2,020`-wallet `#1–#600` leaderboard sub-slice per-board breakdown (wallets can appear on more than one board):
