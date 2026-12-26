@@ -93,7 +93,7 @@ Computed by `polyedge_audit/latency_decay.py` (stdlib only, exact `Decimal` math
 
 `k` (bps per sqrt-second) is the median positive same-token BUY refill drift observed in the wallet's own tape when at least 5 refills within 60 s exist (`drift_source: "observed_same_token_refills"`), otherwise a documented `15` bps prior (`"default_prior"`). Fees are held at the whale's reference price so the curve isolates latency cost. This is a screening model, not a fill simulator.
 
-**Need this for thousands of wallets?** Precomputed **9,326-wallet** deep packs (32 core audit columns + 20 deep metrics: post-fee net edge, maker-rebate vs taker alpha, 100ms/500ms/2s copy-latency decay, sector HHI, wash flags) ship as `POLY-AUDIT-50` — `$49` flat, settled in USDC/USDT on 5 chains (Base, Polygon, Arbitrum, Solana, Tron). Check any `0x00`..`0xff` wallet prefix bucket or `792` verified B2B domains in the zero-input [live static explorer](https://tibo-official.github.io/#explorer), or request a free 15-row preview and locked quote via the [1-click Sample & Quote Issue Form](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml).
+**Need this for thousands of wallets?** Precomputed **10,216-wallet** deep packs (32 core audit columns + 20 deep metrics: post-fee net edge, maker-rebate vs taker alpha, 100ms/500ms/2s copy-latency decay, `/v2/activity` USDC-weighted sector HHI, wash flags) ship as `POLY-AUDIT-50` — `$49` flat, settled in USDC/USDT on 5 chains (Base, Polygon, Arbitrum, Solana, Tron). Check any `0x00`..`0xff` wallet prefix bucket or `820` verified B2B domains (`359` Ashby/Greenhouse/Lever/Workday ATS boards + `768` Ads domains) in the zero-input [live static explorer](https://tibo-official.github.io/#explorer), or request a free 15-row preview and locked quote via the [1-click Sample & Quote Issue Form](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml).
 
 ## What the checks mean
 
@@ -191,16 +191,17 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 }
 ```
 
-## Multi-board & active-tape cross-section: 2026-12-26 (9,326 distinct wallets)
+## Multi-board & active-tape cross-section: 2026-12-26 (10,216 distinct wallets)
 
-On `2026-12-26T09:38:01Z` (UTC), we expanded the deterministic audit + copy-latency decay run to **9,326** distinct Polymarket wallets across multi-page slices of all 8 Data API v2 leaderboards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`), 7 sector leaderboards, and recent active CLOB market participants:
+On `2026-12-26T11:10:05Z` (UTC), we expanded the deterministic audit + copy-latency decay + `/v2/activity` sector-HHI run to **10,216** distinct Polymarket wallets across multi-page slices of all 8 Data API v2 leaderboards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`), 7 sector leaderboards, and recent active CLOB market participants:
 
-- **866 / 9,326 (9.29%)** passed chronological share-conservation cleanly (`conservation_unknown_ratio <= 0.20`).
-- **156 / 9,326 (1.67%)** passed all 6 directional copy-eligibility checks.
-- **119 / 9,326 (1.28%)** remained net-profitable at **2,000 ms (2 s)** follower copy latency after conservative taker-fee drag and wash exclusion:
-  - Crowded front page (`#1–#200`, `1,148` wallets): **24** 2s-resilient wallets (`2.09%`).
-  - Less-crowded `#201+` & active-market discovery pool (`8,178` wallets): **95** 2s-resilient wallets (**3.96×** more 2s-resilient directional wallets outside the top 200).
-- **Structural traps flagged across the 9,326-wallet cross-section:** **1,367** maker-rebate-dependent wallets (`14.66%`), **142** post-fee illusions (positive pre-fee PnL turning `<= $0` after fees), and **115** two-sided rapid-flip wash anomalies.
+- **977 / 10,216 (9.56%)** passed chronological share-conservation cleanly (`conservation_unknown_ratio <= 0.20`).
+- **169 / 10,216 (1.65%)** passed all 6 directional copy-eligibility checks.
+- **129 / 10,216 (1.26%)** remained net-profitable at **2,000 ms (2 s)** follower copy latency after conservative taker-fee drag and wash exclusion:
+  - Crowded front page (`#1–#200`, `1,149` wallets): **24** 2s-resilient wallets (`2.09%`).
+  - Less-crowded `#201+` & active-market discovery pool (`9,067` wallets): **105** 2s-resilient wallets (**4.38×** more 2s-resilient directional wallets outside the top 200).
+- **Sector specialization & HHI (`2,182` `/v2/activity`-enriched wallets):** **`sports`** holds **98 / 1,054 (`9.30%`)** 2s-resilient survivors (median post-fee ROI `+11.41%`, median `sector_hhi = 1.0`, rebate-dependent `7.78%`) vs **`crypto`** **23 / 640 (`3.59%`)** (`-0.79%` median post-fee ROI, `12.50%` rebate-dependent) and **`politics`** **3 / 289 (`1.04%`)** (`26.64%` rebate-dependent). Single-sector specialists account for **99.2%** of classified 2s survivors (`multi_sector`: `1 / 52`).
+- **Structural traps flagged across the 10,216-wallet cross-section:** **1,531** maker-rebate-dependent wallets (`14.99%`), **154** post-fee illusions (positive pre-fee PnL turning `<= $0` after fees), and **121** two-sided rapid-flip wash anomalies.
 
 Earlier `2,020`-wallet `#1–#600` leaderboard sub-slice per-board breakdown (wallets can appear on more than one board):
 
