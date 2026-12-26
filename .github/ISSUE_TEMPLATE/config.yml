@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Download Live Public CSV Samples & B2B Domain Coverage"
+    url: "https://tibo-official.github.io/#samples"
+    about: "Inspect verified sanitized CSV samples (POLY-AUDIT-50, ATS-SNAPSHOT-25, ADS-RADAR-25) and b2b-verified-coverage.csv directly over HTTPS."
+  - name: "Private Target Scope & Point-to-Point Settlement Desk"
+    url: "https://tibo-official.github.io/#contact"
+    about: "Prefer not to post your target wallet or company list on a public GitHub issue? Email tibo95271@gmail.com for a private 15-row sample and quote."

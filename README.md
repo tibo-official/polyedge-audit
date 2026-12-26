@@ -161,25 +161,28 @@ Both raw books on that snapshot had `raw_asks_descending_trap: true` and `raw_bi
 }
 ```
 
-## Multi-board cross-section: 2026-12-26 (1,020 distinct wallets)
+## Multi-board cross-section: 2026-12-26 (1,720 distinct wallets, ranks #1–#600)
 
-On `2026-12-26` (UTC), we audited **1,020** distinct wallets across all 8 Data API v2 leaderboard boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
+On `2026-12-26` (UTC), we audited **1,720** distinct wallets across multi-page leaderboard slices (`#1–#600`) of all 8 Data API v2 boards (`day`/`week`/`month`/`all` × `PNL`/`VOLUME`):
 
-- **89 / 1,020 (8.73%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
-- **23 / 1,020 (2.25%)** passed all 6 directional copy-eligibility checks.
+- **144 / 1,720 (8.37%)** passed pre-fee cash-flow conservation cleanly without unresolved `CONVERSION` unknown sets.
+- **46 / 1,720 (2.67%)** passed all 6 directional copy-eligibility checks (**2.0×** the single-page top-200 yield).
+- **Rank-tier split (by best rank across all 8 boards):**
+  - Ranks `#1–#200`: **100 / 1,113 (8.98%)** conservation-clean · **33 / 1,113 (2.96%)** copy-eligible.
+  - Ranks `#201–#600` (less-crowded mid-tier): **44 / 607 (7.25%)** conservation-clean · **13 / 607 (2.14%)** copy-eligible.
 
 Per-board breakdown (wallets can appear on more than one board):
 
 | Board (`time_period:sort_by`) | Wallets audited | Conservation clean | Copy-eligible |
 |---|---:|---:|---:|
-| `day:PNL` | 350 | 24 | 6 |
-| `day:VOLUME` | 357 | 42 | 9 |
-| `week:PNL` | 344 | 26 | 14 |
-| `week:VOLUME` | 374 | 51 | 11 |
-| `month:PNL` | 352 | 25 | 11 |
-| `month:VOLUME` | 385 | 45 | 10 |
-| `all:PNL` | 305 | 21 | 6 |
-| `all:VOLUME` | 319 | 29 | 6 |
+| `day:PNL` | 724 | 64 | 27 |
+| `day:VOLUME` | 609 | 66 | 18 |
+| `week:PNL` | 507 | 37 | 19 |
+| `week:VOLUME` | 503 | 65 | 15 |
+| `month:PNL` | 476 | 34 | 15 |
+| `month:VOLUME` | 494 | 52 | 14 |
+| `all:PNL` | 418 | 34 | 10 |
+| `all:VOLUME` | 428 | 35 | 8 |
 
 ## Tests
 
@@ -202,10 +205,19 @@ The suite is offline and uses only the standard library; it does not call Polyma
 
 MIT. See `LICENSE`.
 
-## Custom Read-Only Audits
+## Fixed-Scope Read-Only Data Packs & Free 15-Row Samples
 
-Custom read-only Polymarket wallet/orderbook audits and tailored data scripts are available, settled in USDC on Polygon or Base.
-Open a GitHub issue to discuss scope and requirements.
+Fixed-price read-only data packs are delivered as a 5-file `.tar.gz` archive (`data.csv`, `data.jsonl`, `summary.json`, `METHODOLOGY.md`, `SHA256SUMS.txt`) built strictly from public unauthenticated endpoints:
+
+| SKU | Price | Scope & Schema | Live Public Sample |
+|---|---:|---|---|
+| `POLY-AUDIT-50` | `$49` | Up to 50 Polymarket wallets (`32-col` CSV + JSONL) | [`poly-audit-50-sample.csv`](https://tibo-official.github.io/samples/poly-audit-50-sample.csv) |
+| `ATS-SNAPSHOT-25` | `$39` | Up to 25 company job boards (`15-col` CSV + JSONL) | [`ats-snapshot-25-sample.csv`](https://tibo-official.github.io/samples/ats-snapshot-25-sample.csv) |
+| `ADS-RADAR-25` | `$59` | Up to 25 Google Ads Transparency domains (`13-col` CSV + JSONL) | [`ads-radar-25-sample.csv`](https://tibo-official.github.io/samples/ads-radar-25-sample.csv) |
+
+- **Verified B2B domain coverage & sample index:** [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv) · [tibo-official.github.io/#samples](https://tibo-official.github.io/#samples)
+- **Request a free 15-row sanitized preview & locked quote (1-click form):** [Open Sample & Quote Request Issue](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml)
+- **Private scope submission (email):** `tibo95271@gmail.com` (point-to-point non-custodial USDC/USDT settlement instructions are sent privately per quote ID; static receive addresses are never posted publicly).
 
 <!-- PUBLIC-REPORTS-START -->
 ## Public reports (zero-dependency recompute bundles)

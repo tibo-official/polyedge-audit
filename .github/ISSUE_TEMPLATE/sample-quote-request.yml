@@ -1,0 +1,65 @@
+name: "Request Free 15-Row Sample & Flat USDC/USDT Data Pack Quote"
+description: "Get an instant sanitized 15-row CSV preview and locked flat-rate quote ($39 / $49 / $59) for your target wallets or domains."
+title: "[Sample & Quote]: "
+labels: ["sample-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit your target scope below to receive a **validated 15-row sanitized CSV preview** directly on this issue plus a locked flat-rate quote (`$39` / `$49` / `$59`).
+        - **Live public schema samples & B2B domain coverage CSV:** [tibo-official.github.io](https://tibo-official.github.io/#samples) · [`b2b-verified-coverage.csv`](https://tibo-official.github.io/samples/b2b-verified-coverage.csv)
+        - **Prefer private scope submission?** Email your target list directly to `tibo95271@gmail.com`.
+        - **Zero private keys:** Never paste private keys, seed phrases, API secrets, or login credentials.
+
+  - type: dropdown
+    id: sku
+    attributes:
+      label: SKU
+      description: Select the fixed-scope read-only 5-file `.tar.gz` delivery pack (`data.csv`, `data.jsonl`, `summary.json`, `METHODOLOGY.md`, `SHA256SUMS.txt`).
+      options:
+        - "POLY-AUDIT-50 ($49 flat — up to 50 Polymarket wallets, 32-col CSV + JSONL)"
+        - "ATS-SNAPSHOT-25 ($39 flat — up to 25 company job boards, 15-col CSV + JSONL)"
+        - "ADS-RADAR-25 ($59 flat — up to 25 Google Ads Transparency domains, 13-col CSV + JSONL)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: targets
+    attributes:
+      label: Target Wallets or Domains
+      description: "Paste up to 50 Polymarket `0x...` wallet addresses (`POLY-AUDIT-50`) or up to 25 company/advertiser domains or Greenhouse/Lever/Ashby/Workday board URLs (`ATS-SNAPSHOT-25` / `ADS-RADAR-25`), separated by commas or newlines. Leave blank to preview top pre-audited catalog rows."
+      placeholder: |
+        0x...
+        stripe.com
+        posthog.com
+
+  - type: dropdown
+    id: copy_eligible
+    attributes:
+      label: Copy-Eligible Only
+      description: "For `POLY-AUDIT-50`: restrict output strictly to wallets passing all 6 directional copy-eligibility checks?"
+      options:
+        - "No — include all share-conserved rows (default)"
+        - "Yes — directional copy-eligible wallets only"
+
+  - type: input
+    id: keyword
+    attributes:
+      label: Filter Keyword
+      description: "Optional case-insensitive substring filter for `ATS-SNAPSHOT-25` (e.g. `Machine Learning`, `Rust`, `Remote`) or `ADS-RADAR-25` (e.g. `VIDEO`, `TEXT`)."
+      placeholder: "Machine Learning"
+
+  - type: dropdown
+    id: network
+    attributes:
+      label: Preferred Network
+      description: "Point-to-point non-custodial USDC/USDT settlement network (static receive addresses are never posted publicly on GitHub; point-to-point instructions are sent via email referencing your `INQ-...` quote ID)."
+      options:
+        - "Base — USDC (default)"
+        - "Base — USDT"
+        - "Polygon — USDC"
+        - "Polygon — USDT"
+        - "Arbitrum — USDC"
+        - "Arbitrum — USDT"
+        - "Solana — USDC"
+        - "Tron (TRC-20) — USDT"

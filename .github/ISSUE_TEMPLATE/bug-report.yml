@@ -1,0 +1,20 @@
+name: "CLI Bug Report"
+description: "Report a reproducible bug or schema edge case in the open-source polyedge-audit CLI or recompute bundles."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Python & polyedge-audit Version
+      placeholder: "Python 3.12 / polyedge-audit v0.2.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Exact Command & Observed Output
+      description: "Paste the read-only CLI command and error/JSON output (never include private keys or credentials)."
+    validations:
+      required: true
