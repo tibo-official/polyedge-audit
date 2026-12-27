@@ -3,7 +3,8 @@
 > **Zero-login local evaluation pack for quants and B2B data engineers.**
 > Reproduces all **8** empirical buyer evaluation queries across the **4** SHA-256-pinned public sample CSVs (`samples/*.csv`) and the **33**-slice checkout catalog (`checkout/sample-slices.json`, snapshot `2026-12-26T12:34:22Z`, `346` preview rows).
 > Every command below runs from the root of a `polyedge-audit` checkout (`samples/`, `checkout/`, `scripts/` side by side). Every shell snippet runs inside a **V16-01 fail-closed `( set -euo pipefail; ... )`** subshell and pins exact byte-for-byte SHA-256 digests before touching any CSV.
-> DuckDB and Polars outputs return the **same column names, column order and row ranking** as `scripts/run_stdlib_sql_queries.py` for Q1..Q8; the Polars block asserts this against the stdlib JSON before printing.
+> DuckDB and Polars outputs return the **same column names, column order and row ranking** as `scripts/run_stdlib_sql_queries.py` for Q1..Q8; the Polars block asserts complete rows across every column against the stdlib JSON (numerics within `1e-6`) before printing. Q6 `sample_formats` is a deterministic ascending, comma-joined distinct list in all three engines.
+> **Zero-Wallet Conversion Loop (`V27-02`)**: Export zero-wallet buyer scope JSON offline via `scripts/try_in_10_seconds.py --emit-order-json` or `scripts/match_my_targets.py --emit-order-json`, inspect the free [GitHub Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) demo `.tar.gz` (`4,660` bytes) in one fail-closed SQL command, or evaluate zero-clone via live Public Gists `#18` (`71e140c8`), `#19` (`ab821460`), and `#20` (`13f9fbc071c698f33c4d5b93cc28fce5`). Zero raw `0x` wallet strings or static treasury addresses appear anywhere in this pack.
 
 ## 1. Pinned Sample Artifacts (`snapshot_utc = 2026-12-26T12:34:22Z`)
 
@@ -220,7 +221,7 @@ WITH sample_ads AS (
   SELECT
     target_domain,
     COUNT(*) AS sample_csv_creatives,
-    string_agg(DISTINCT creative_format, ',') AS sample_formats
+    string_agg(DISTINCT creative_format, ',' ORDER BY creative_format ASC) AS sample_formats
   FROM read_csv_auto('samples/ads-radar-25-sample.csv')
   GROUP BY target_domain
 )
@@ -311,7 +312,7 @@ ORDER BY CASE WHEN verified_rows > 0 THEN 0 ELSE 1 END, usd_per_verified_row ASC
 
 ## 4. Polars Equivalent Pipeline (All 8 Queries in One Fail-Closed Subshell)
 
-Run this **V16-01** block from the `polyedge-audit` root in any environment with `polars` (v1.0+) installed. It verifies all 4 pinned SHA-256 digests first and aborts immediately on any checksum mismatch, then asserts every Polars frame has the exact column list and first-column ranking emitted by `scripts/run_stdlib_sql_queries.py --query all --json`:
+Run this **V16-01** block from the `polyedge-audit` root in any environment with `polars` (v1.0+) installed. It verifies all 4 pinned SHA-256 digests first and aborts immediately on any checksum mismatch, then asserts every Polars frame matches `scripts/run_stdlib_sql_queries.py --query all --json` column-for-column and row-for-row across **all columns** (strings/NULLs exact, numerics within `1e-6` absolute tolerance):
 
 ```bash
 (
@@ -325,6 +326,7 @@ Run this **V16-01** block from the `polyedge-audit` root in any environment with
 
   PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY'
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -477,12 +479,25 @@ q8 = (pl.DataFrame(q8_rows)
 ref = json.loads(subprocess.run(
     [sys.executable, '-B', 'scripts/run_stdlib_sql_queries.py', '--query', 'all', '--json'],
     check=True, capture_output=True, text=True).stdout)
+
+
+def same_cell(got, want, tol=1e-6):
+    if got is None or want is None:
+        return got is None and want is None
+    if isinstance(got, (int, float)) and isinstance(want, (int, float)):
+        return math.isclose(float(got), float(want), rel_tol=0.0, abs_tol=tol)
+    return got == want
+
+
 for idx, df in enumerate((q1, q2, q3, q4, q5, q6, q7, q8), 1):
     want = ref['queries'][idx - 1]
     assert df.columns == want['columns'], (idx, df.columns, want['columns'])
-    key = want['columns'][0]
-    assert df.get_column(key).to_list() == [r[key] for r in want['rows']], (idx, key)
-    print(f'=== Polars Q{idx} ({df.height} rows, columns + ranking == stdlib) ===')
+    got_rows = df.rows(named=True)
+    assert len(got_rows) == len(want['rows']), (idx, len(got_rows), len(want['rows']))
+    for pos, (g, w) in enumerate(zip(got_rows, want['rows'])):
+        bad = [c for c in want['columns'] if not same_cell(g[c], w[c])]
+        assert not bad, (idx, pos, bad, {c: (g[c], w[c]) for c in bad})
+    print(f'=== Polars Q{idx} ({df.height} rows x {df.width} cols, full rows == stdlib within 1e-6) ===')
     print(df.head(5))
 PY
 )
@@ -490,27 +505,91 @@ PY
 
 ---
 
-## 5. V10-03 / V19-03 Compliant Local Matching & Quote Ordering Commands
+## 5. V10-03 / V19-03 / V27-02 Zero-Wallet Buyer Scope Export & Local Quote Commands
 
-After reviewing the empirical query outputs, match your own targets 100% offline or compose a channel-separated quote link (private email uses single recipient `tibo95271@gmail.com` with `subject` and `body` keys only; public GitHub Issue uses salted cohort hashes with zero private target names or private-email-only promises):
+After reviewing the empirical query outputs, run the 10-second offline quickstart or match your own targets 100% offline (`0` network imports) and export a **zero-wallet buyer scope JSON** (`wallet_address_count: 0`, `V27-02`: zero raw `0x` wallet addresses or static treasury strings anywhere; receive addresses are issued strictly point-to-point inside confirmed private email quotes). Private email uses single recipient `tibo95271@gmail.com` with `subject` and `body` keys only; public GitHub Issue Form v7 uses salted cohort hashes with zero private target names or private-email-only promises:
+
+- `scripts/try_in_10_seconds.py` (`24,862` bytes · `15` offline checks · SHA-256 `14666b2486ce25cc3725a8a1f3d14874f3c1cdf46b88a0b4aa7e134fd013835d`): writes `tibo-order-request/v1` via `--emit-order-json` (supports `--domain` and `--match-file`).
+- `scripts/match_my_targets.py` (`158,761` bytes · `28` offline checks · SHA-256 `81033555740d102ab3d78f3ba99f448217117eda4126cab8b1961095b4e6c49e`): writes `polyedge-audit-order-request/v1` via `--emit-order-json` (pins Release `v0.7.0` demo SHA-256, `wallet_address_count: 0`).
 
 ```bash
 (
   set -euo pipefail
 
-  # 1. Offline B2B domain overlap check (0 network imports; private targets never leave your machine)
-  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --rail base-usdc
+  # 1. 10-second offline proof + zero-wallet buyer scope JSON export (tibo-order-request/v1, V27-02)
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --self-test
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --domain stripe.com --emit-order-json order-scope.json
 
-  # 2. Offline Polymarket cohort filter by sector and max copy latency
-  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000 --rail base-usdc
+  # 2. Offline B2B domain overlap check + zero-wallet order-request JSON (polyedge-audit-order-request/v1, V27-02)
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --rail base-usdc --emit-order-json order.json
 
-  # 3. Offline SHA-256 verification of local samples and all 33 checkout slices
+  # 3. Offline Polymarket cohort filter + zero-wallet order-request JSON (V27-02)
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000 --rail base-usdc --emit-order-json poly-order.json
+
+  # 4. Offline SHA-256 verification of local samples and all 33 checkout slices
   PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/quote_and_verify.py verify-local --json
 
-  # 4. Private email quote (V10-03 / V19-03: single recipient, subject/body only, private reply channel)
+  # 5. Private email quote (V10-03 / V19-03: single recipient, subject/body only, private reply channel)
   PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail base-usdc --channel email
 
-  # 5. Public GitHub Issue quote (V10-03: public thread reply only, zero private target lists)
+  # 6. Public GitHub Issue quote (V10-03: public thread reply only, zero private target lists)
   PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/quote_and_verify.py quote --slice b2b-intent-matrix:catalog:all_quadrants --rail base-usdc --channel issue
+)
+```
+
+---
+
+## 6. Free GitHub Release `v0.7.0` Demo `.tar.gz` SQL Inspection One-Liner
+
+Inspect the exact 5-file deterministic USTAR paid-delivery envelope offline before paying anything using our live [GitHub Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) demo bundle ([`polyedge_demo_preview_bundle_v0.7.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz) · `4,660` bytes · SHA-256 `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17` · `15` rows x `32` cols `POLY-AUDIT-50` preview · `rows_sha256` `8c25111e7bcfb72affb108893e56e5bc4ec91fca9188ccc1acbe9d594517f21d` · `0` raw wallet addresses · `buyer_bundle_verifier` `VERIFIED` `8/8`).
+
+This fail-closed **V16-01** one-liner downloads the `.tar.gz` into `mktemp -d`, verifies both the outer archive SHA-256 and inner `SHA256SUMS.txt`, and executes a stdlib `sqlite3` SQL audit over `data.csv` reproducing `(15, 8, 2, 10)` (`15` rows, `8` post-fee positive survivors, `2` fee-illusion flips, `10` copy-eligible):
+
+```bash
+(set -euo pipefail; d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT; curl -fsSL -o "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"; printf '%s  %s\n' "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17" "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" | shasum -a 256 -c -; tar -xzf "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" -C "$d"; (cd "$d" && shasum -a 256 -c SHA256SUMS.txt); PYTHONDONTWRITEBYTECODE=1 python3 -B -c 'import csv,sqlite3,sys; c=sqlite3.connect(":memory:"); r=list(csv.DictReader(open(sys.argv[1],encoding="utf-8"))); c.execute("CREATE TABLE d(u TEXT,pre REAL,fee REAL,e TEXT)"); c.executemany("INSERT INTO d VALUES(?,?,?,?)",[(x["user_name"],float(x["nominal_pre_fee_realized_pnl_usd"]),float(x["conservative_fee_drag_upper_usd"]),x["copy_eligible"]) for x in r]); print(c.execute("SELECT COUNT(*),SUM(CASE WHEN pre-fee>0 THEN 1 ELSE 0 END),SUM(CASE WHEN pre>0 AND pre-fee<=0 THEN 1 ELSE 0 END),SUM(CASE WHEN e=\"true\" THEN 1 ELSE 0 END) FROM d").fetchone())' "$d/data.csv")
+```
+
+DuckDB equivalent on the extracted `data.csv` (`read_csv_auto`):
+
+```sql
+SELECT
+  COUNT(*) AS rows,
+  SUM(CASE WHEN nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd > 0 THEN 1 ELSE 0 END) AS post_fee_survivors,
+  SUM(CASE WHEN nominal_pre_fee_realized_pnl_usd > 0 AND nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd <= 0 THEN 1 ELSE 0 END) AS fee_flips,
+  SUM(CASE WHEN copy_eligible THEN 1 ELSE 0 END) AS copy_eligible
+FROM read_csv_auto('data.csv');
+```
+
+---
+
+## 7. Zero-Clone Live Public Gists `#18`, `#19`, and `#20` (Fail-Closed V16-01 Subshell)
+
+Evaluate buyer fit, score up to `10,000` B2B ABM target domains against all `872` verified domains, or screen up to `10,000` followed Polymarket wallets under `500ms`/`2,000ms` latency & fee-cliff rules without cloning the repo (zero wallet strings anywhere per `V27-02`; zero upfront payment on custom gaps per `V27-01`):
+
+| Gist | Script | Bytes | Checks | Pinned SHA-256 | Purpose |
+| --- | --- | ---: | ---: | --- | --- |
+| [Gist #18 (`71e140c8`)](https://gist.github.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9) | `try_tibo_buyer_fit.py` | `44,982` | `34` | `c8e2d428d78ad1d8cec0940f059ed24d37d3913af32a64d58478598f4dbe168a` | Zero-clone 15s cross-vertical buyer fit & lowest-cost SKU quote router (`--fetch-live --use-case auto`). |
+| [Gist #19 (`ab821460`)](https://gist.github.com/tibo-official/ab8214601086f3c452dfcc50aa15368e) | `match_b2b_872_targets.py` | `53,374` | `46` | `1ad6e062bb256a0b7694e575b40056e8568b2e20b29b56eab9974d8f3d8915c7` | B2B 872-domain batch target overlap & `T1`–`T5` ABM ROI scorer (`$59`–`$179` or `V27-01` `no_pay` if gap exceeds `50%`). |
+| [Gist #20 (`13f9fbc071c698f33c4d5b93cc28fce5`)](https://gist.github.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5) | `screen_polymarket_followed_wallets.py` | `56,956` | `44` | `60d1b38085059f100237811995298b2b236712a4dd88ec8223e66e9a19587afc` | Polymarket followed-wallet `500ms`/`2,000ms` latency, CLOB fee-cliff & NegRisk batch screener (`128` `2s` survivors; `V27-01` `no_pay`). |
+
+```bash
+(
+  set -euo pipefail
+  dir="$(mktemp -d)"
+  trap 'rm -rf "$dir"' EXIT
+  curl -fsSL -o "$dir/try_tibo_buyer_fit.py" "https://gist.githubusercontent.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9/raw/try_tibo_buyer_fit.py"
+  curl -fsSL -o "$dir/match_b2b_872_targets.py" "https://gist.githubusercontent.com/tibo-official/ab8214601086f3c452dfcc50aa15368e/raw/match_b2b_872_targets.py"
+  curl -fsSL -o "$dir/screen_polymarket_followed_wallets.py" "https://gist.githubusercontent.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5/raw/screen_polymarket_followed_wallets.py"
+  printf '%s  %s\n' \
+    "c8e2d428d78ad1d8cec0940f059ed24d37d3913af32a64d58478598f4dbe168a" "$dir/try_tibo_buyer_fit.py" \
+    "1ad6e062bb256a0b7694e575b40056e8568b2e20b29b56eab9974d8f3d8915c7" "$dir/match_b2b_872_targets.py" \
+    "60d1b38085059f100237811995298b2b236712a4dd88ec8223e66e9a19587afc" "$dir/screen_polymarket_followed_wallets.py" \
+    | shasum -a 256 -c -
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/try_tibo_buyer_fit.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/try_tibo_buyer_fit.py" --fetch-live --use-case auto --rail base-usdc
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/match_b2b_872_targets.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/match_b2b_872_targets.py" --fetch-live --domains "stripe.com,close.com,vercel.com" --rail base-usdc
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/screen_polymarket_followed_wallets.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/screen_polymarket_followed_wallets.py" --fetch-live --rail base-usdc
 )
 ```

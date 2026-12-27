@@ -1,7 +1,7 @@
 # Cohort Slice Catalog Menu — 16 Verifiable Polymarket & B2B Intent Radar Cohorts
 
 > **Snapshot UTC**: `2026-12-26T12:34:22Z` · **Verifiable Buyer Cohorts**: `16` (`8` Polymarket + `8` B2B Intent Radar) · **Delivery Split**: `13` instant in-stock + `3` custom live-harvest (`no_pay` upfront per `V27-01`) · **Pricing Band**: `$39`–`$179` USDC/USDT (`$39`–`$149` published flat SKUs across `5` SKUs / `33` checkout slices / `346` preview rows).
-> **Zero-Wallet & Privacy Boundary (`V10-03` / `V13-02` / `V27-01`)**: Zero raw wallet addresses, zero static treasury addresses, zero login, and zero KYC. Public GitHub Issue Form v7 links post quote replies publicly (never paste confidential wallets or private domain lists there). Private `mailto:` links go directly to `tibo95271@gmail.com` (`under 5 minutes` auto-reply, private email reply only). On `custom_sample_no_pay` cohorts (`0` precomputed rows), **zero upfront payment is requested** until your custom sample row count and SHA-256 are confirmed.
+> **Zero-Wallet & Privacy Boundary (`V10-03` / `V13-02` / `V27-01` / `V27-02`)**: Zero raw wallet addresses, zero static treasury addresses, zero login, and zero KYC. Public GitHub Issue Form v7 links post quote replies publicly (never paste confidential wallets or private domain lists there). Private `mailto:` links go directly to `tibo95271@gmail.com` (`under 5 minutes` auto-reply, private email reply only). On `custom_sample_no_pay` cohorts (`0` precomputed rows), **zero upfront payment is requested** until your custom sample row count and SHA-256 are confirmed. Export zero-wallet buyer scope JSON offline via `scripts/try_in_10_seconds.py --emit-order-json` / `scripts/match_my_targets.py --emit-order-json`, inspect free [GitHub Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) demo `.tar.gz` with one fail-closed SQL command, or evaluate zero-clone via live Public Gists `#18` (`71e140c8`), `#19` (`ab821460`), and `#20` (`13f9fbc071c698f33c4d5b93cc28fce5`).
 
 ## 1. Quick-Compare Matrix (All 16 Verifiable Buyer Cohorts)
 
@@ -232,14 +232,76 @@ Every fulfilled pack ships as a deterministic 5-file `.tar.gz` (`data.csv`, `dat
 - **Checkout Preview Schema (`12` cols)**: `company_domain`, `gtm_quadrant`, `ats_platform`, `ats_binding_method`, `open_roles_count`, `remote_roles_count`, `remote_ratio`, `ads_probed`, `ads_active`, `ads_domain_bound_creatives`, `combined_intent_score`, `roles_per_ad_creative`
 - **Quote Actions (Zero-Wallet)**: [Open Pre-Filled GitHub Issue Form v7 (Public Thread)](https://github.com/tibo-official/polyedge-audit/issues/new?template=sample-quote-request.yml&title=%5BSample%20%26%20Quote%5D%3A%20INQ-SELF-B2B-INTENT-MATRIX-GTM-ALL-DF27E7D2%20%C2%B7%20B2B-INTENT-MATRIX%20%C2%B7%20Full%20872-Domain%205-Quadrant%20GTM%20Matrix%20%26%20100%20Stealth-Hiring%20Zero-Ads%20Accounts&sku=B2B-INTENT-MATRIX%20%28%24149%20flat%20%E2%80%94%20full%20872-domain%20verified%20ATS%20%2B%20US%20Paid%20Search%20Ads%20matrix%2C%20CSV%20%2B%20JSONL%29&targets=Self-serve%20scope%20ticket%3A%20INQ-SELF-B2B-INTENT-MATRIX-GTM-ALL-DF27E7D2%0ACohort%20ID%3A%20b2b-16-full-872-gtm-matrix-and-stealth%0ASKU%3A%20B2B-INTENT-MATRIX%0AScope%3A%20Full%20872-domain%205-quadrant%20B2B%20GTM%20Intent%20Matrix%20%28b2b-intent-matrix%3Acatalog%3Aall_quadrants%29%0ACatalog%20snapshot%20%28UTC%29%3A%202026-12-26T12%3A34%3A22Z%0ARow%20counts%3A%20preview_slice_rows%3D12%3B%20public_sample_csv_rows%3D872%3B%20catalog_universe_rows%3D872%20%28verified%20B2B%20domains%29%0ADigests%20%28first%2016%20hex%29%3A%20preview_rows_sha256%3D9f2b0e72bcab40e2%20%28preview%20rows%20only%29%3B%20public_sample_csv_sha256%3Ddf27e7d2339c9da4%20%28full%20public%20sample%20CSV%20file%20bytes%29%0ADeep%20link%3A%20https%3A%2F%2Ftibo-official.github.io%2Fcheckout%2F%23checkout%3Db2b-intent-matrix%3Acatalog%3Aall_quadrants%0ARequest%3A%20please%20send%20a%20sanitized%20instant%20sample%20%28up%20to%2015%20rows%29%20and%20flat%20USDC%2FUSDT%20quote%20for%20this%20cohort.%0AReply%20channel%3A%20public%20GitHub%20Issue.%20The%20quote%20reply%20will%20be%20posted%20on%20this%20public%20GitHub%20Issue%20thread%2C%20visible%20to%20anyone.%0APrivate%20alternative%3A%20for%20private%20domain%20cohorts%2C%20switch%20to%20mailto%3Atibo95271%40gmail.com%20instead%20of%20this%20public%20Issue.) · [Open Private Email Quote (`mailto:tibo95271@gmail.com`)](mailto:tibo95271@gmail.com?subject=INQ-SELF-B2B-INTENT-MATRIX-GTM-ALL-DF27E7D2%20%7C%20Private%20Sample%20%26%20Quote%20%7C%20B2B-INTENT-MATRIX%20%7C%20Full%20872-Domain%205-Quadrant%20GTM%20Matrix%20%26%20100%20Stealth-Hiring%20Zero-Ads%20Accounts&body=Self-serve%20scope%20ticket%3A%20INQ-SELF-B2B-INTENT-MATRIX-GTM-ALL-DF27E7D2%0ACohort%20ID%3A%20b2b-16-full-872-gtm-matrix-and-stealth%0ASKU%3A%20B2B-INTENT-MATRIX%0AScope%3A%20Full%20872-domain%205-quadrant%20B2B%20GTM%20Intent%20Matrix%20%28b2b-intent-matrix%3Acatalog%3Aall_quadrants%29%0ACatalog%20snapshot%20%28UTC%29%3A%202026-12-26T12%3A34%3A22Z%0ARow%20counts%3A%20preview_slice_rows%3D12%3B%20public_sample_csv_rows%3D872%3B%20catalog_universe_rows%3D872%20%28verified%20B2B%20domains%29%0ADigests%20%28first%2016%20hex%29%3A%20preview_rows_sha256%3D9f2b0e72bcab40e2%20%28preview%20rows%20only%29%3B%20public_sample_csv_sha256%3Ddf27e7d2339c9da4%20%28full%20public%20sample%20CSV%20file%20bytes%29%0ADeep%20link%3A%20https%3A%2F%2Ftibo-official.github.io%2Fcheckout%2F%23checkout%3Db2b-intent-matrix%3Acatalog%3Aall_quadrants%0ARequest%3A%20please%20send%20a%20sanitized%20instant%20sample%20%28up%20to%2015%20rows%29%20and%20flat%20USDC%2FUSDT%20quote%20for%20this%20cohort.%0AReply%20channel%3A%20private%20email.%20Please%20send%20the%20quote%20by%20private%20email%20reply%20only%3B%20no%20GitHub%20account%20or%20handle%20needed.) · [Checkout Preview](https://tibo-official.github.io/checkout/#checkout=b2b-intent-matrix:catalog:all_quadrants)
 
-## 5. Pinned Read-Only Source Digests (`2026-12-26T12:34:22Z`)
+## 5. Cloner Self-Serve Toolkit: Live Public Gists (`#18`–`#20`), Release `v0.7.0` SQL Inspection & Zero-Wallet Scope Export (`V27-02`)
+
+### 5.1 Zero-Clone Live Public Gists `#18`, `#19`, and `#20` (Fail-Closed `V16-01` Subshell)
+
+| Gist | Script | Bytes | Checks | Pinned SHA-256 | Role |
+| --- | --- | ---: | ---: | --- | --- |
+| [Gist #18 (`71e140c8`)](https://gist.github.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9) | `try_tibo_buyer_fit.py` | `44,982` | `34` | `c8e2d428d78ad1d8cec0940f059ed24d37d3913af32a64d58478598f4dbe168a` | Zero-clone 15s cross-vertical buyer fit & lowest-cost SKU quote router (all 4 CSVs + 33 slices) |
+| [Gist #19 (`ab821460`)](https://gist.github.com/tibo-official/ab8214601086f3c452dfcc50aa15368e) | `match_b2b_872_targets.py` | `53,374` | `46` | `1ad6e062bb256a0b7694e575b40056e8568b2e20b29b56eab9974d8f3d8915c7` | B2B 872-domain batch target overlap & T1-T5 ABM ROI scorer (up to 10,000 domains; V27-01 no_pay >50% gap) |
+| [Gist #20 (`13f9fbc071c698f33c4d5b93cc28fce5`)](https://gist.github.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5) | `screen_polymarket_followed_wallets.py` | `56,956` | `44` | `60d1b38085059f100237811995298b2b236712a4dd88ec8223e66e9a19587afc` | Polymarket followed-wallet 500ms/2,000ms latency, CLOB fee-cliff & NegRisk batch screener (up to 10,000 wallets; V27-01 no_pay) |
+
+```bash
+(
+  set -euo pipefail
+  dir="$(mktemp -d)"
+  trap 'rm -rf "$dir"' EXIT
+  curl -fsSL -o "$dir/try_tibo_buyer_fit.py" "https://gist.githubusercontent.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9/raw/try_tibo_buyer_fit.py"
+  curl -fsSL -o "$dir/match_b2b_872_targets.py" "https://gist.githubusercontent.com/tibo-official/ab8214601086f3c452dfcc50aa15368e/raw/match_b2b_872_targets.py"
+  curl -fsSL -o "$dir/screen_polymarket_followed_wallets.py" "https://gist.githubusercontent.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5/raw/screen_polymarket_followed_wallets.py"
+  printf '%s  %s\n' \
+    "c8e2d428d78ad1d8cec0940f059ed24d37d3913af32a64d58478598f4dbe168a" "$dir/try_tibo_buyer_fit.py" \
+    "1ad6e062bb256a0b7694e575b40056e8568b2e20b29b56eab9974d8f3d8915c7" "$dir/match_b2b_872_targets.py" \
+    "60d1b38085059f100237811995298b2b236712a4dd88ec8223e66e9a19587afc" "$dir/screen_polymarket_followed_wallets.py"
+    | shasum -a 256 -c -
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/try_tibo_buyer_fit.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/try_tibo_buyer_fit.py" --fetch-live --use-case auto --rail base-usdc
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/match_b2b_872_targets.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/match_b2b_872_targets.py" --fetch-live --domains "stripe.com,close.com,vercel.com" --rail base-usdc
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/screen_polymarket_followed_wallets.py" --self-test --json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$dir/screen_polymarket_followed_wallets.py" --fetch-live --rail base-usdc
+)
+```
+
+### 5.2 Free GitHub Release `v0.7.0` Demo `.tar.gz` SQL Inspection One-Liner
+
+Download and inspect the exact 5-file deterministic USTAR paid-delivery envelope offline before paying anything: [Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) · [`polyedge_demo_preview_bundle_v0.7.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz) (`4,660` bytes · SHA-256 `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17` · `15` rows x `32` cols `POLY-AUDIT-50` preview · `rows_sha256` `8c25111e7bcfb72affb108893e56e5bc4ec91fca9188ccc1acbe9d594517f21d` · `0` raw wallet addresses · verified `(15, 8, 2, 10)` = rows, post-fee survivors, fee-illusion flips, copy-eligible):
+
+```bash
+(set -euo pipefail; d="$(mktemp -d)"; trap 'rm -rf "$d"' EXIT; curl -fsSL -o "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"; printf '%s  %s\n' "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17" "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" | shasum -a 256 -c -; tar -xzf "$d/polyedge_demo_preview_bundle_v0.7.0.tar.gz" -C "$d"; (cd "$d" && shasum -a 256 -c SHA256SUMS.txt); PYTHONDONTWRITEBYTECODE=1 python3 -B -c 'import csv,sqlite3,sys; c=sqlite3.connect(":memory:"); r=list(csv.DictReader(open(sys.argv[1],encoding="utf-8"))); c.execute("CREATE TABLE d(u TEXT,pre REAL,fee REAL,e TEXT)"); c.executemany("INSERT INTO d VALUES(?,?,?,?)",[(x["user_name"],float(x["nominal_pre_fee_realized_pnl_usd"]),float(x["conservative_fee_drag_upper_usd"]),x["copy_eligible"]) for x in r]); print(c.execute("SELECT COUNT(*),SUM(CASE WHEN pre-fee>0 THEN 1 ELSE 0 END),SUM(CASE WHEN pre>0 AND pre-fee<=0 THEN 1 ELSE 0 END),SUM(CASE WHEN e=\"true\" THEN 1 ELSE 0 END) FROM d").fetchone())' "$d/data.csv")
+```
+
+### 5.3 Offline Zero-Wallet Buyer Scope Export (`try_in_10_seconds.py` & `match_my_targets.py --emit-order-json`, `V27-02`)
+
+Inside a cloned `polyedge-audit` checkout (`0` network imports; `wallet_address_count: 0`; zero raw `0x` wallet addresses or static treasury strings anywhere per `V27-02`): `scripts/try_in_10_seconds.py` (`24,862` bytes · SHA-256 `14666b2486ce25cc3725a8a1f3d14874f3c1cdf46b88a0b4aa7e134fd013835d` · `tibo-order-request/v1`) and `scripts/match_my_targets.py` (`158,761` bytes · SHA-256 `81033555740d102ab3d78f3ba99f448217117eda4126cab8b1961095b4e6c49e` · `polyedge-audit-order-request/v1`):
+
+```bash
+(
+  set -euo pipefail
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --self-test
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --domain stripe.com --emit-order-json order-scope.json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --match-file targets.txt --emit-order-json order-scope.json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --rail base-usdc --emit-order-json order.json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000 --rail base-usdc --emit-order-json poly-order.json
+)
+```
+
+## 6. Pinned Read-Only Source Digests (`2026-12-26T12:34:22Z`)
 
 | Source File (Relative Path) | Bytes | SHA-256 |
 | --- | ---: | --- |
 | `01-market-research/campaigns/2026-12-27-b2b-blitzscaler-roi-gist-pack/gist-manifest.json` | `2879` | `d40348cf51125d763a4054cd063b35a078e3a2832a051a685e37cc9636f126bf` |
+| `01-market-research/campaigns/2026-12-27-batch-abm-overlap-gist19-pack/gist-manifest.json` | `3548` | `12fd7709a63d3c6e10bd4976fb919b45c221fe28edd1afaaf45003ca3f24b2ca` |
+| `01-market-research/campaigns/2026-12-27-github-release-v070-demo-bundle-pack/dist/polyedge_demo_preview_bundle_v0.7.0.tar.gz` | `4660` | `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17` |
+| `01-market-research/campaigns/2026-12-27-github-release-v070-demo-bundle-pack/release-bundle-manifest.json` | `3282` | `8e22fe1faa50f4b95e5fed22be398dc4fe0fc3b13ad374d541e4e0b3d4b09bd4` |
+| `01-market-research/campaigns/2026-12-27-poly-copytrade-wallet-overlap-gist20-pack/gist-manifest.json` | `3524` | `aa9ad6f198552a3fd2b9765acae0f48cc4ddee2701faf06ff4743b1459334b4f` |
 | `01-market-research/campaigns/2026-12-27-poly-maker-rebate-illusion-gist-pack/gist-manifest.json` | `3805` | `340cf027012d4ba7773450e65469450ff1de4d9f2e415b9e10d82c6d122a271d` |
+| `01-market-research/campaigns/2026-12-27-standalone-cloner-eval-gist18-pack/gist-manifest.json` | `4077` | `49c4c5d6c5f60aed1283f4e3b036f2707d625196596e99c78887bce56824c31d` |
 | `03-ops-tools/storefront/pages/checkout/sample-slices.json` | `208418` | `4404f0ff1ab013f0bf088dd450583aaa965a1cb2c58ab9b30f9a47a9126f2969` |
 | `03-ops-tools/storefront/pages/samples/ads-radar-25-sample.csv` | `8544` | `4f9049ba5d4ee8a79cabe691d6184018a0a97775ca0f380b82f8da9c8355f7fa` |
 | `03-ops-tools/storefront/pages/samples/ats-snapshot-25-sample.csv` | `6993` | `164a8da598fedea252f044f4f9fbd4625146aa13e912c93e4b5d590a74846a64` |
 | `03-ops-tools/storefront/pages/samples/b2b-verified-coverage.csv` | `42776` | `df27e7d2339c9da4a27cff949777d74486fc8983620bfe6bfdc5db6272f79ef7` |
 | `03-ops-tools/storefront/pages/samples/poly-audit-50-sample.csv` | `4236` | `92b55d43d1032e8d1b958e3911a610d5a07d58d1295201c8fb162f3385088b7d` |
+| `03-ops-tools/storefront/staged_cloner_quickstart/scripts/try_in_10_seconds.py` | `24862` | `14666b2486ce25cc3725a8a1f3d14874f3c1cdf46b88a0b4aa7e134fd013835d` |
+| `03-ops-tools/storefront/staged_polyedge_matcher/match_my_targets.py` | `158761` | `81033555740d102ab3d78f3ba99f448217117eda4126cab8b1961095b4e6c49e` |

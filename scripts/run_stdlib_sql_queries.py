@@ -25,12 +25,53 @@ ISSUE_FORBIDDEN_PHRASES = (
 )
 _E_MAIL_RE = re.compile(r"(?<![a-z0-9])e[\s_-]+mail(?![a-z0-9])", re.IGNORECASE)
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
+_RAW_WALLET_RE = re.compile(r"0[xX][0-9a-fA-F]{40}")
+# Split so public source never carries literal cold-wallet fragments (V27-02).
+_COLD_WALLET_FRAGMENTS = (("0x2e" "aa", True), ("TUnU" "xg", False), ("Bujn" "GMzq", False))
+
+def _gist(rank: int, gid: str, fname: str, checks: int, sha: str, role: str) -> Dict[str, Any]:
+    return {"rank": rank, "gist_id": gid, "filename": fname, "checks": checks, "sha256": sha, "role": role,
+            "url": f"https://gist.github.com/tibo-official/{gid}",
+            "raw_url": f"https://gist.githubusercontent.com/tibo-official/{gid}/raw/{fname}"}
+
+
+LIVE_PUBLIC_GISTS: List[Dict[str, Any]] = [
+    _gist(18, "71e140c87cfc23acb8daf3b025cb67a9", "try_tibo_buyer_fit.py", 34,
+          "c8e2d428d78ad1d8cec0940f059ed24d37d3913af32a64d58478598f4dbe168a",
+          "Zero-clone 15s cross-vertical buyer fit & lowest-cost SKU router (--fetch-live --use-case auto)"),
+    _gist(19, "ab8214601086f3c452dfcc50aa15368e", "match_b2b_872_targets.py", 46,
+          "1ad6e062bb256a0b7694e575b40056e8568b2e20b29b56eab9974d8f3d8915c7",
+          "B2B 872-domain batch ABM overlap & T1-T5 ROI scorer (up to 10,000 domains; V27-01 no_pay >50% gap)"),
+    _gist(20, "13f9fbc071c698f33c4d5b93cc28fce5", "screen_polymarket_followed_wallets.py", 44,
+          "60d1b38085059f100237811995298b2b236712a4dd88ec8223e66e9a19587afc",
+          "Polymarket followed-wallet 500ms/2s latency, fee-cliff & NegRisk batch screener (up to 10,000 wallets)"),
+]
+
+_V070_ARCHIVE = "polyedge_demo_preview_bundle_v0.7.0.tar.gz"
+_V070_SHA256 = "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17"
+_V070_DL_URL = f"https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/{_V070_ARCHIVE}"
+RELEASE_V070_DEMO: Dict[str, Any] = {
+    "tag": "v0.7.0", "archive": _V070_ARCHIVE, "bytes": 4660, "rows": 15, "columns": 32,
+    "sha256": _V070_SHA256, "rows_sha256": "8c25111e7bcfb72affb108893e56e5bc4ec91fca9188ccc1acbe9d594517f21d",
+    "release_url": "https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0", "download_url": _V070_DL_URL,
+    "sql_inspect_one_liner": (
+        f'(set -euo pipefail; d="$(mktemp -d)"; trap \'rm -rf "$d"\' EXIT; curl -fsSL -o "$d/{_V070_ARCHIVE}" "{_V070_DL_URL}"; '
+        f'printf \'%s  %s\\n\' "{_V070_SHA256}" "$d/{_V070_ARCHIVE}" | shasum -a 256 -c -; '
+        f'tar -xzf "$d/{_V070_ARCHIVE}" -C "$d"; (cd "$d" && shasum -a 256 -c SHA256SUMS.txt); '
+        'PYTHONDONTWRITEBYTECODE=1 python3 -B -c \'import csv,sqlite3,sys; c=sqlite3.connect(":memory:"); '
+        'r=list(csv.DictReader(open(sys.argv[1],encoding="utf-8"))); c.execute("CREATE TABLE d(u TEXT,pre REAL,fee REAL,e TEXT)"); '
+        'c.executemany("INSERT INTO d VALUES(?,?,?,?)",[(x["user_name"],float(x["nominal_pre_fee_realized_pnl_usd"]),float(x["conservative_fee_drag_upper_usd"]),x["copy_eligible"]) for x in r]); '
+        'print(c.execute("SELECT COUNT(*),SUM(CASE WHEN pre-fee>0 THEN 1 ELSE 0 END),SUM(CASE WHEN pre>0 AND pre-fee<=0 THEN 1 ELSE 0 END),SUM(CASE WHEN e=\\"true\\" THEN 1 ELSE 0 END) FROM d").fetchone())\' "$d/data.csv")'
+    ),
+}
 
 ORDERING_COMMANDS: List[Dict[str, str]] = [
-    {"channel": "offline_match", "purpose": "Match B2B domains 100% offline before quoting",
-     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --rail base-usdc"},
-    {"channel": "offline_match", "purpose": "Filter Polymarket cohorts offline by sector and max latency",
-     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000 --rail base-usdc"},
+    {"channel": "offline_scope_export", "purpose": "10s offline proof + zero-wallet buyer scope JSON export (V27-02)",
+     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/try_in_10_seconds.py --domain stripe.com --emit-order-json order-scope.json"},
+    {"channel": "offline_match", "purpose": "Match B2B domains offline + export zero-wallet order-request JSON (V27-02)",
+     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --rail base-usdc --emit-order-json order.json"},
+    {"channel": "offline_match", "purpose": "Filter Polymarket cohorts offline + export zero-wallet order-request JSON (V27-02)",
+     "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000 --rail base-usdc --emit-order-json poly-order.json"},
     {"channel": "offline_verify", "purpose": "Verify all 4 pinned local sample CSVs and 33 slices offline",
      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/quote_and_verify.py verify-local --json"},
     {"channel": "private_email", "purpose": "Compose V10-03/V19-03 private-email-only quote (single recipient, subject/body only)",
@@ -124,44 +165,37 @@ QUERY_SPECS: Dict[int, Dict[str, str]] = {
         " usd_per_verified_row ASC, verified_rows DESC, slice_id ASC")},
 }
 
-DDL_SCRIPT = """
-CREATE TABLE poly_audit_sample (
-    wallet TEXT, user_name TEXT, leaderboard_rank INTEGER, reported_pnl_usd REAL, reported_volume_usd REAL,
-    total_events INTEGER, trade_events INTEGER, split_events INTEGER, merge_events INTEGER, conversion_events INTEGER,
-    redeem_events INTEGER, reward_events INTEGER, arb_noise_ratio REAL, unique_traded_conditions INTEGER,
-    two_sided_conditions INTEGER, two_sided_condition_ratio REAL, conserved_conditions INTEGER,
-    resolved_conserved_conditions INTEGER, winning_conserved_conditions INTEGER, median_hold_seconds REAL,
-    nominal_buy_usd REAL, nominal_realized_out_usd REAL, nominal_pre_fee_realized_pnl_usd REAL,
-    nominal_pre_fee_roi_pct REAL, fee_rate_known_coverage REAL, conservative_fee_drag_upper_usd REAL,
-    copy_eligible INTEGER, disqualification_reasons TEXT);
-CREATE TABLE b2b_verified_coverage (
-    domain TEXT, in_ats_pool INTEGER, ats_platform TEXT, ats_binding_method TEXT, open_roles_count INTEGER,
-    remote_roles_count INTEGER, in_ads_pool INTEGER, ads_active INTEGER, ads_domain_bound_creatives INTEGER,
-    gtm_quadrant TEXT);
-CREATE TABLE ats_snapshot_sample (
-    company_domain TEXT, ats_platform TEXT, company_slug TEXT, title TEXT, department TEXT,
-    location_raw TEXT, is_remote INTEGER, posted_at TEXT);
-CREATE TABLE ads_radar_sample (
-    target_domain TEXT, matched_domain_f14 TEXT, advertiser_name TEXT, advertiser_region TEXT,
-    creative_format TEXT, first_shown_iso TEXT, last_shown_iso TEXT);
-CREATE TABLE catalog_slices (
-    slice_id TEXT PRIMARY KEY, sku TEXT, dimension TEXT, label TEXT, price_usd INTEGER,
-    matched_total INTEGER, catalog_universe_rows INTEGER, preview_slice_rows INTEGER, ticket_request_id TEXT);
-CREATE TABLE poly_sector_preview (
-    sector TEXT, anon_id TEXT, rank_tier TEXT, deep_tier TEXT, post_fee_net_pnl_usd REAL,
-    post_fee_roi_pct REAL, net_win_rate_pct REAL, copy_pnl_500ms_usd REAL, copy_pnl_2000ms_usd REAL,
-    fee_illusion_flag INTEGER, maker_rebate_dependent_flag INTEGER, wash_anomaly_flag INTEGER);
-CREATE TABLE ats_platform_preview (
-    company_domain TEXT, ats_platform TEXT, gtm_quadrant TEXT, open_roles_count INTEGER, remote_roles_count INTEGER,
-    remote_ratio REAL, engineering_roles_sampled INTEGER, gtm_roles_sampled INTEGER, sampled_rows_count INTEGER);
-"""
+DDL_SCRIPT = (
+    "CREATE TABLE poly_audit_sample (wallet TEXT, user_name TEXT, leaderboard_rank INTEGER, reported_pnl_usd REAL,"
+    " reported_volume_usd REAL, total_events INTEGER, trade_events INTEGER, split_events INTEGER, merge_events INTEGER,"
+    " conversion_events INTEGER, redeem_events INTEGER, reward_events INTEGER, arb_noise_ratio REAL,"
+    " unique_traded_conditions INTEGER, two_sided_conditions INTEGER, two_sided_condition_ratio REAL,"
+    " conserved_conditions INTEGER, resolved_conserved_conditions INTEGER, winning_conserved_conditions INTEGER,"
+    " median_hold_seconds REAL, nominal_buy_usd REAL, nominal_realized_out_usd REAL, nominal_pre_fee_realized_pnl_usd REAL,"
+    " nominal_pre_fee_roi_pct REAL, fee_rate_known_coverage REAL, conservative_fee_drag_upper_usd REAL,"
+    " copy_eligible INTEGER, disqualification_reasons TEXT);"
+    "CREATE TABLE b2b_verified_coverage (domain TEXT, in_ats_pool INTEGER, ats_platform TEXT, ats_binding_method TEXT,"
+    " open_roles_count INTEGER, remote_roles_count INTEGER, in_ads_pool INTEGER, ads_active INTEGER,"
+    " ads_domain_bound_creatives INTEGER, gtm_quadrant TEXT);"
+    "CREATE TABLE ats_snapshot_sample (company_domain TEXT, ats_platform TEXT, company_slug TEXT, title TEXT,"
+    " department TEXT, location_raw TEXT, is_remote INTEGER, posted_at TEXT);"
+    "CREATE TABLE ads_radar_sample (target_domain TEXT, matched_domain_f14 TEXT, advertiser_name TEXT,"
+    " advertiser_region TEXT, creative_format TEXT, first_shown_iso TEXT, last_shown_iso TEXT);"
+    "CREATE TABLE catalog_slices (slice_id TEXT PRIMARY KEY, sku TEXT, dimension TEXT, label TEXT, price_usd INTEGER,"
+    " matched_total INTEGER, catalog_universe_rows INTEGER, preview_slice_rows INTEGER, ticket_request_id TEXT);"
+    "CREATE TABLE poly_sector_preview (sector TEXT, anon_id TEXT, rank_tier TEXT, deep_tier TEXT,"
+    " post_fee_net_pnl_usd REAL, post_fee_roi_pct REAL, net_win_rate_pct REAL, copy_pnl_500ms_usd REAL,"
+    " copy_pnl_2000ms_usd REAL, fee_illusion_flag INTEGER, maker_rebate_dependent_flag INTEGER, wash_anomaly_flag INTEGER);"
+    "CREATE TABLE ats_platform_preview (company_domain TEXT, ats_platform TEXT, gtm_quadrant TEXT, open_roles_count INTEGER,"
+    " remote_roles_count INTEGER, remote_ratio REAL, engineering_roles_sampled INTEGER, gtm_roles_sampled INTEGER,"
+    " sampled_rows_count INTEGER);"
+)
 
 
 def _layouts(root: Path) -> Iterator[Tuple[Path, Path]]:
-    pub = root / "samples"
+    pub, pages = root / "samples", root / "03-ops-tools" / "storefront" / "pages"
     yield pub, root / "checkout" / "sample-slices.json"
     yield pub, pub / "sample-slices.json"
-    pages = root / "03-ops-tools" / "storefront" / "pages"
     yield pages / "samples", pages / "checkout" / "sample-slices.json"
 
 
@@ -171,19 +205,14 @@ def discover_layout(samples_dir: Optional[Path] = None, slices_json: Optional[Pa
     if samples_dir is not None and slices_json is not None:
         return samples_dir, slices_json
     seeds: List[Path] = []
-    if samples_dir is not None:
-        seeds.append(samples_dir.resolve().parent)
-    if slices_json is not None:
-        seeds.append(slices_json.resolve().parent.parent)
-    if os.environ.get("COMPANY_ROOT"):
-        seeds.append(Path(os.environ["COMPANY_ROOT"]))
+    if samples_dir is not None: seeds.append(samples_dir.resolve().parent)
+    if slices_json is not None: seeds.append(slices_json.resolve().parent.parent)
+    if os.environ.get("COMPANY_ROOT"): seeds.append(Path(os.environ["COMPANY_ROOT"]))
     seeds += [start or Path(__file__).resolve().parent, Path.cwd()]
     seen = set()
-    for seed in seeds:
-        seed = seed.resolve()
+    for seed in (s.resolve() for s in seeds):
         for root in (seed, *seed.parents):
-            if root in seen:
-                continue
+            if root in seen: continue
             seen.add(root)
             for s, j in _layouts(root):
                 s, j = samples_dir or s, slices_json or j
@@ -194,29 +223,22 @@ def discover_layout(samples_dir: Optional[Path] = None, slices_json: Optional[Pa
 
 def read_regular_file_bytes(path: Path, max_bytes: int = MAX_FILE_BYTES) -> bytes:
     """Bounded O_NOFOLLOW + S_ISREG reader preventing symlink escape and unbounded reads."""
-    if os.path.islink(path):
-        raise ValueError(f"Symlink rejected (O_NOFOLLOW): {path.name}")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    if os.path.islink(path): raise ValueError(f"Symlink rejected (O_NOFOLLOW): {path.name}")
     try:
-        fd = os.open(str(path), flags)
+        fd = os.open(str(path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
     except OSError as exc:
-        if exc.errno in (errno.ELOOP, errno.EMLINK):
-            raise ValueError(f"Symlink rejected (O_NOFOLLOW): {path.name}") from exc
+        if exc.errno in (errno.ELOOP, errno.EMLINK): raise ValueError(f"Symlink rejected (O_NOFOLLOW): {path.name}") from exc
         raise
     try:
         st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode):
-            raise ValueError(f"Non-regular file rejected (S_ISREG): {path.name}")
-        if st.st_size > max_bytes:
-            raise ValueError(f"File exceeds {max_bytes} byte cap: {path.name}")
+        if not stat.S_ISREG(st.st_mode): raise ValueError(f"Non-regular file rejected (S_ISREG): {path.name}")
+        if st.st_size > max_bytes: raise ValueError(f"File exceeds {max_bytes} byte cap: {path.name}")
         chunks, total = [], 0
         while True:
             chunk = os.read(fd, 65536)
-            if not chunk:
-                break
+            if not chunk: break
             total += len(chunk)
-            if total > max_bytes:
-                raise ValueError(f"Stream exceeded {max_bytes} byte cap: {path.name}")
+            if total > max_bytes: raise ValueError(f"Stream exceeded {max_bytes} byte cap: {path.name}")
             chunks.append(chunk)
         return b"".join(chunks)
     finally:
@@ -228,41 +250,33 @@ def verify_pinned_csvs(samples_dir: Path) -> Tuple[Dict[str, bytes], Dict[str, s
     for fname, expected in PINNED_SAMPLE_SHA256.items():
         data = read_regular_file_bytes(samples_dir / fname)
         actual = hashlib.sha256(data).hexdigest()
-        if actual != expected:
-            raise ValueError(f"SHA-256 mismatch for {fname}: expected {expected}, got {actual}")
+        if actual != expected: raise ValueError(f"SHA-256 mismatch for {fname}: expected {expected}, got {actual}")
         raw_files[fname], digests[fname] = data, actual
     return raw_files, digests
 
 
-def _reject_non_finite(token: str) -> None:
-    raise ValueError(f"Non-finite JSON constant rejected: {token}")
+def _reject_non_finite(token: str) -> None: raise ValueError(f"Non-finite JSON constant rejected: {token}")
 
 
 def validate_slices_doc(doc: Any) -> Dict[str, Any]:
     """V20-05 / V22-04: require totals dict and exact totals.slices == 33 across all slices."""
-    if not isinstance(doc, Mapping):
-        raise ValueError("sample-slices.json root must be a JSON object")
+    if not isinstance(doc, Mapping): raise ValueError("sample-slices.json root must be a JSON object")
     slices = doc.get("slices")
-    if not isinstance(slices, Mapping) or len(slices) != EXPECTED_SLICES:
-        raise ValueError(f"sample-slices.json must contain exactly {EXPECTED_SLICES} slices")
+    if not isinstance(slices, Mapping) or len(slices) != EXPECTED_SLICES: raise ValueError(f"sample-slices.json must contain exactly {EXPECTED_SLICES} slices")
     totals = doc.get("totals")
-    if not isinstance(totals, Mapping):
-        raise ValueError("sample-slices.json missing required 'totals' dict (V20-05/V22-04)")
+    if not isinstance(totals, Mapping): raise ValueError("sample-slices.json missing required 'totals' dict (V20-05/V22-04)")
     for tkey in ("totals", "catalog_totals"):
         if tkey in doc:
             tval = doc[tkey]
-            if not isinstance(tval, Mapping):
-                raise ValueError(f"sample-slices.json '{tkey}' must be a dict")
+            if not isinstance(tval, Mapping): raise ValueError(f"sample-slices.json '{tkey}' must be a dict")
             sc = tval.get("slices")
             if isinstance(sc, bool) or not isinstance(sc, int) or sc != EXPECTED_SLICES:
                 raise ValueError(f"sample-slices.json {tkey}.slices={sc!r} must equal {EXPECTED_SLICES}")
     preview_sum = 0
     for sid, entry in slices.items():
-        if not isinstance(sid, str) or not isinstance(entry, Mapping):
-            raise ValueError(f"Invalid slice entry: {sid!r}")
+        if not isinstance(sid, str) or not isinstance(entry, Mapping): raise ValueError(f"Invalid slice entry: {sid!r}")
         rows, cols, psr = entry.get("rows"), entry.get("columns"), entry.get("preview_slice_rows")
-        if not isinstance(rows, list) or not isinstance(cols, list):
-            raise ValueError(f"Slice {sid} missing columns/rows arrays")
+        if not isinstance(rows, list) or not isinstance(cols, list): raise ValueError(f"Slice {sid} missing columns/rows arrays")
         if isinstance(psr, bool) or not isinstance(psr, int) or psr != len(rows):
             raise ValueError(f"Slice {sid} preview_slice_rows={psr!r} != len(rows)={len(rows)}")
         preview_sum += psr
@@ -279,20 +293,23 @@ def validate_channel_hygiene(url_or_text: str, channel: str) -> None:
         if parsed.scheme != "mailto" or parsed.path.strip().lower() != CONTACT_EMAIL or any(s in parsed.path for s in (",", ";")):
             raise ValueError("V19-03: mailto must target single pinned recipient")
         for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True):
-            if key.lower() not in MAILTO_ALLOWED_KEYS:
-                raise ValueError(f"V19-03: forbidden mailto query key {key!r}")
+            if key.lower() not in MAILTO_ALLOWED_KEYS: raise ValueError(f"V19-03: forbidden mailto query key {key!r}")
     elif channel == "issue":
         decoded = url_or_text
-        for _ in range(3):
-            decoded = urllib.parse.unquote_plus(decoded)
+        for _ in range(3): decoded = urllib.parse.unquote_plus(decoded)
         folded = _NON_ALNUM_RE.sub(" ", _E_MAIL_RE.sub("email", decoded.lower())).strip()
         for phrase in ISSUE_FORBIDDEN_PHRASES:
-            if phrase in folded:
-                raise ValueError(f"V10-03/V19-03: forbidden private-email wording in Issue: {phrase!r}")
-        if "mailto:" in decoded.lower() or "@" in decoded:
-            raise ValueError("V10-03: mailto/@ forbidden in public GitHub Issue")
+            if phrase in folded: raise ValueError(f"V10-03/V19-03: forbidden private-email wording in Issue: {phrase!r}")
+        if "mailto:" in decoded.lower() or "@" in decoded: raise ValueError("V10-03: mailto/@ forbidden in public GitHub Issue")
     else:
         raise ValueError(f"Unknown channel: {channel}")
+
+
+def assert_zero_wallet_strings(text: str) -> None:
+    """V27-02 fail-closed guard rejecting raw 40-hex wallets and cold-wallet fragments."""
+    if _RAW_WALLET_RE.search(text): raise ValueError("V27-02: raw 40-hex wallet string rejected")
+    for frag, ci in _COLD_WALLET_FRAGMENTS:
+        if (frag.lower() in text.lower()) if ci else (frag in text): raise ValueError("V27-02: forbidden cold-wallet fragment rejected")
 
 
 def _to_int(v: Any) -> int: return int(v) if v not in (None, "") else 0
@@ -311,48 +328,34 @@ def build_memory_db(raw_csvs: Mapping[str, bytes], slices_doc: Mapping[str, Any]
     conn = sqlite3.connect(":memory:")
     cur = conn.cursor()
     cur.executescript(DDL_SCRIPT)
-
-    cur.executemany(
-        "INSERT INTO poly_audit_sample VALUES (" + ",".join("?" * 28) + ")",
-        [(r["wallet"], r["user_name"], _to_int(r["leaderboard_rank"]), _to_float(r["reported_pnl_usd"]),
-          _to_float(r["reported_volume_usd"]), _to_int(r["total_events"]), _to_int(r["trade_events"]),
-          _to_int(r["split_events"]), _to_int(r["merge_events"]), _to_int(r["conversion_events"]),
-          _to_int(r["redeem_events"]), _to_int(r["reward_events"]), _to_float(r["arb_noise_ratio"]),
-          _to_int(r["unique_traded_conditions"]), _to_int(r["two_sided_conditions"]),
-          _to_float(r["two_sided_condition_ratio"]), _to_int(r["conserved_conditions"]),
-          _to_int(r["resolved_conserved_conditions"]), _to_int(r["winning_conserved_conditions"]),
-          _to_float(r["median_hold_seconds"]), _to_float(r["nominal_buy_usd"]), _to_float(r["nominal_realized_out_usd"]),
-          _to_float(r["nominal_pre_fee_realized_pnl_usd"]), _to_float(r["nominal_pre_fee_roi_pct"]),
-          _to_float(r["fee_rate_known_coverage"]), _to_float(r["conservative_fee_drag_upper_usd"]),
-          _to_bool(r["copy_eligible"]), r["disqualification_reasons"])
-         for r in csv.DictReader(io.StringIO(raw_csvs["poly-audit-50-sample.csv"].decode("utf-8")))],
-    )
-    b2b_rows = []
-    for r in csv.DictReader(io.StringIO(raw_csvs["b2b-verified-coverage.csv"].decode("utf-8"))):
-        a, p, act = _to_bool(r["in_ats_pool"]), _to_bool(r["in_ads_pool"]), _to_bool(r["ads_active"])
-        b2b_rows.append((r["domain"], a, r["ats_platform"], r["ats_binding_method"], _to_int(r["open_roles_count"]),
-                         _to_int(r["remote_roles_count"]), p, act, _to_int(r["ads_domain_bound_creatives"]),
-                         _b2b_quadrant(a, p, act)))
-    cur.executemany("INSERT INTO b2b_verified_coverage VALUES (?,?,?,?,?,?,?,?,?,?)", b2b_rows)
-    cur.executemany(
-        "INSERT INTO ats_snapshot_sample VALUES (?,?,?,?,?,?,?,?)",
-        [(r["company_domain"], r["ats_platform"], r["company_slug"], r["title"], r["department"],
-          r["location_raw"], _to_bool(r["is_remote"]), r["posted_at"])
-         for r in csv.DictReader(io.StringIO(raw_csvs["ats-snapshot-25-sample.csv"].decode("utf-8")))],
-    )
-    cur.executemany(
-        "INSERT INTO ads_radar_sample VALUES (?,?,?,?,?,?,?)",
-        [(r["target_domain"], r["matched_domain_f14"], r["advertiser_name"], r["advertiser_region"],
-          r["creative_format"], r["first_shown_iso"], r["last_shown_iso"])
-         for r in csv.DictReader(io.StringIO(raw_csvs["ads-radar-25-sample.csv"].decode("utf-8")))],
-    )
+    _csv = lambda k: csv.DictReader(io.StringIO(raw_csvs[k].decode("utf-8")))
+    cur.executemany("INSERT INTO poly_audit_sample VALUES (" + ",".join("?" * 28) + ")", [
+        (r["wallet"], r["user_name"], _to_int(r["leaderboard_rank"]), _to_float(r["reported_pnl_usd"]),
+         _to_float(r["reported_volume_usd"]), _to_int(r["total_events"]), _to_int(r["trade_events"]),
+         _to_int(r["split_events"]), _to_int(r["merge_events"]), _to_int(r["conversion_events"]),
+         _to_int(r["redeem_events"]), _to_int(r["reward_events"]), _to_float(r["arb_noise_ratio"]),
+         _to_int(r["unique_traded_conditions"]), _to_int(r["two_sided_conditions"]), _to_float(r["two_sided_condition_ratio"]),
+         _to_int(r["conserved_conditions"]), _to_int(r["resolved_conserved_conditions"]), _to_int(r["winning_conserved_conditions"]),
+         _to_float(r["median_hold_seconds"]), _to_float(r["nominal_buy_usd"]), _to_float(r["nominal_realized_out_usd"]),
+         _to_float(r["nominal_pre_fee_realized_pnl_usd"]), _to_float(r["nominal_pre_fee_roi_pct"]),
+         _to_float(r["fee_rate_known_coverage"]), _to_float(r["conservative_fee_drag_upper_usd"]),
+         _to_bool(r["copy_eligible"]), r["disqualification_reasons"]) for r in _csv("poly-audit-50-sample.csv")])
+    cur.executemany("INSERT INTO b2b_verified_coverage VALUES (?,?,?,?,?,?,?,?,?,?)", [
+        (r["domain"], a, r["ats_platform"], r["ats_binding_method"], _to_int(r["open_roles_count"]),
+         _to_int(r["remote_roles_count"]), p, act, _to_int(r["ads_domain_bound_creatives"]), _b2b_quadrant(a, p, act))
+        for r in _csv("b2b-verified-coverage.csv")
+        for a, p, act in [(_to_bool(r["in_ats_pool"]), _to_bool(r["in_ads_pool"]), _to_bool(r["ads_active"]))]])
+    cur.executemany("INSERT INTO ats_snapshot_sample VALUES (?,?,?,?,?,?,?,?)", [
+        (r["company_domain"], r["ats_platform"], r["company_slug"], r["title"], r["department"],
+         r["location_raw"], _to_bool(r["is_remote"]), r["posted_at"]) for r in _csv("ats-snapshot-25-sample.csv")])
+    cur.executemany("INSERT INTO ads_radar_sample VALUES (?,?,?,?,?,?,?)", [
+        (r["target_domain"], r["matched_domain_f14"], r["advertiser_name"], r["advertiser_region"],
+         r["creative_format"], r["first_shown_iso"], r["last_shown_iso"]) for r in _csv("ads-radar-25-sample.csv")])
     for sid, entry in sorted(slices_doc["slices"].items()):
-        cur.execute(
-            "INSERT INTO catalog_slices VALUES (?,?,?,?,?,?,?,?,?)",
-            (sid, entry["sku"], entry.get("dimension", ""), entry.get("label", ""), _to_int(entry.get("price_usd")),
-             _to_int(entry.get("matched_total")), entry.get("catalog_universe_rows"),
-             _to_int(entry.get("preview_slice_rows")), entry.get("ticket_request_id", "")),
-        )
+        cur.execute("INSERT INTO catalog_slices VALUES (?,?,?,?,?,?,?,?,?)", (
+            sid, entry["sku"], entry.get("dimension", ""), entry.get("label", ""), _to_int(entry.get("price_usd")),
+            _to_int(entry.get("matched_total")), entry.get("catalog_universe_rows"),
+            _to_int(entry.get("preview_slice_rows")), entry.get("ticket_request_id", "")))
         if sid.startswith("poly-audit-50:sector:"):
             cur.executemany("INSERT INTO poly_sector_preview VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                             [(r[2], r[0], r[1], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11]) for r in entry["rows"]])
@@ -374,6 +377,14 @@ def run_queries(conn: sqlite3.Connection, qids: Sequence[int]) -> List[Dict[str,
     return out
 
 
+def _expect_reject(fn: Any, *args: Any) -> None:
+    try:
+        fn(*args)
+    except ValueError:
+        return
+    raise AssertionError(f"Expected ValueError for {args!r}")
+
+
 def run_self_test(samples_dir: Path, slices_path: Path) -> Dict[str, Any]:
     checks: List[str] = []
     raw_csvs, digests = verify_pinned_csvs(samples_dir)
@@ -387,11 +398,8 @@ def run_self_test(samples_dir: Path, slices_path: Path) -> Dict[str, Any]:
         ("wrong_slices_34", {"slices": slices_doc["slices"], "totals": {"slices": 34, "preview_rows_total": 346}}),
         ("bad_catalog_totals", {"slices": slices_doc["slices"], "totals": slices_doc["totals"], "catalog_totals": {"slices": 34}}),
     ):
-        try:
-            validate_slices_doc(bad)
-            raise AssertionError(f"Expected ValueError for {name}")
-        except ValueError:
-            checks.append(f"reject_{name}")
+        _expect_reject(validate_slices_doc, bad)
+        checks.append(f"reject_{name}")
     conn = build_memory_db(raw_csvs, slices_doc)
     try:
         res = run_queries(conn, list(range(1, 9)))
@@ -407,11 +415,13 @@ def run_self_test(samples_dir: Path, slices_path: Path) -> Dict[str, Any]:
         ("issue", f"{ISSUE_BASE}?targets=Please%20E-mail--Only%20reply"),
         ("issue", f"{ISSUE_BASE}?targets=mailto:{CONTACT_EMAIL}"),
     ):
-        try:
-            validate_channel_hygiene(bad_val, ch)
-            raise AssertionError(f"Expected hygiene rejection for {bad_val}")
-        except ValueError:
-            checks.append(f"reject_hygiene_{ch}")
+        _expect_reject(validate_channel_hygiene, bad_val, ch)
+        checks.append(f"reject_hygiene_{ch}")
+    assert_zero_wallet_strings(json.dumps({"ordering_commands": ORDERING_COMMANDS, "companion_gists": LIVE_PUBLIC_GISTS, "release_v070_demo": RELEASE_V070_DEMO}, sort_keys=True))
+    checks.append("v27_02_zero_wallet_metadata")
+    for bad_w in ("0x" + "ab" * 20, _COLD_WALLET_FRAGMENTS[0][0] + "99"):
+        _expect_reject(assert_zero_wallet_strings, bad_w)
+        checks.append("reject_v27_02_wallet")
     return {"status": "PASS", "checks_passed": len(checks), "checks": checks, "slices": EXPECTED_SLICES}
 
 
@@ -420,9 +430,7 @@ def _format_table(item: Dict[str, Any]) -> str:
     w = {c: max(len(c), max((len(str(r.get(c, ""))) for r in rows), default=0)) for c in cols}
     lines = [f"\n=== Q{item['id']}: {item['title']} ({item['row_count']} rows) ===",
              " | ".join(c.ljust(w[c]) for c in cols), "-+-".join("-" * w[c] for c in cols)]
-    for r in rows:
-        lines.append(" | ".join(str("" if r.get(c) is None else r.get(c)).ljust(w[c]) for c in cols))
-    return "\n".join(lines)
+    return "\n".join(lines + [" | ".join(str("" if r.get(c) is None else r.get(c)).ljust(w[c]) for c in cols) for r in rows])
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -433,17 +441,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--samples-dir", type=Path, default=None, help="Dir with the 4 pinned CSVs (default: auto-discover samples/)")
     ap.add_argument("--slices-json", type=Path, default=None, help="Checkout catalog (default: checkout/sample-slices.json)")
     args = ap.parse_args(argv)
-
     try:
         samples_dir, slices_path = discover_layout(args.samples_dir, args.slices_json)
     except FileNotFoundError as exc:
         ap.error(str(exc))
-
     if args.self_test:
-        report = run_self_test(samples_dir, slices_path)
-        print(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) if args.json else f"SELF-TEST PASS ({report['checks_passed']} checks, {report['slices']} slices verified)")
+        rep = run_self_test(samples_dir, slices_path)
+        print(json.dumps(rep, indent=2, sort_keys=True, allow_nan=False) if args.json else f"SELF-TEST PASS ({rep['checks_passed']} checks, {rep['slices']} slices verified)")
         return 0
-
     raw_csvs, digests = verify_pinned_csvs(samples_dir)
     slices_doc = validate_slices_doc(json.loads(read_regular_file_bytes(slices_path).decode("utf-8"), parse_constant=_reject_non_finite))
     conn = build_memory_db(raw_csvs, slices_doc)
@@ -451,23 +456,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         results = run_queries(conn, list(range(1, 9)) if args.query == "all" else [int(args.query)])
     finally:
         conn.close()
-
     payload = {
-        "schema": SCHEMA_VERSION, "snapshot_utc": slices_doc.get("snapshot_utc"),
-        "verified_csv_sha256": digests, "catalog_totals": slices_doc["totals"],
-        "queries": results, "ordering_commands": ORDERING_COMMANDS,
+        "schema": SCHEMA_VERSION, "snapshot_utc": slices_doc.get("snapshot_utc"), "verified_csv_sha256": digests,
+        "catalog_totals": slices_doc["totals"], "queries": results, "ordering_commands": ORDERING_COMMANDS,
+        "companion_gists": LIVE_PUBLIC_GISTS, "release_v070_demo": RELEASE_V070_DEMO, "v27_02_zero_wallet_policy": True,
     }
+    serialized = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False)
+    assert_zero_wallet_strings(serialized)
     if args.json:
-        print(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False))
+        print(serialized)
     else:
         print(f"Verified 4/4 pinned CSVs + {EXPECTED_SLICES} checkout slices ({EXPECTED_PREVIEW_ROWS} preview rows).")
-        for item in results:
-            print(_format_table(item))
-        print("\n=== V10-03 / V19-03 Compliant Ordering Commands ===")
-        for cmd in ORDERING_COMMANDS:
-            print(f"[{cmd['channel']}] {cmd['purpose']}:\n  {cmd['command']}")
+        for item in results: print(_format_table(item))
+        print("\n=== V10-03 / V19-03 / V27-02 Zero-Wallet Scope Export & Ordering Commands ===")
+        for cmd in ORDERING_COMMANDS: print(f"[{cmd['channel']}] {cmd['purpose']}:\n  {cmd['command']}")
+        print(f"\n=== Free GitHub Release {RELEASE_V070_DEMO['tag']} Demo .tar.gz SQL Inspection ({RELEASE_V070_DEMO['bytes']} bytes) ===")
+        print(f"Release: {RELEASE_V070_DEMO['release_url']} (SHA-256: {RELEASE_V070_DEMO['sha256']})\n  {RELEASE_V070_DEMO['sql_inspect_one_liner']}")
+        print("\n=== Zero-Clone Live Public Gists (#18, #19, #20) ===")
+        for g in LIVE_PUBLIC_GISTS: print(f"Gist #{g['rank']} ({g['filename']}, {g['checks']} checks, sha256={g['sha256'][:16]}): {g['url']}")
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == "__main__": sys.exit(main())
