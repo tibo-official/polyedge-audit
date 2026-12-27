@@ -3,7 +3,7 @@
 import sys
 sys.dont_write_bytecode = True
 
-import argparse, csv, hashlib, io, json, os, re, stat, statistics, tempfile, urllib.parse  # noqa: E401,E402
+import argparse, collections, csv, hashlib, io, json, os, re, stat, statistics, tempfile, urllib.parse  # noqa: E401,E402
 from pathlib import Path  # noqa: E402
 
 PINS = {
@@ -15,31 +15,36 @@ PINS = {
 EMAIL = "tibo95271@gmail.com"
 ISSUE_BASE = "https://github.com/tibo-official/polyedge-audit/issues/new"
 TEMPLATE = "sample-quote-request.yml"
-MAX_BYTES = 8 * 1024 * 1024
+MAX_BYTES, MATCH_BYTES, MATCH_CAP = 8 * 1024 * 1024, 2 * 1024 * 1024, 10000
 # Why: output must never carry a wallet, token contract or truncated wallet (0x9b3d...), on any chain.
 WALLET_RE = re.compile(r"0x[0-9a-fA-F]{4,}|\b(?:T[1-9A-HJ-NP-Za-km-z]{33}|[1-9A-HJ-NP-Za-km-z]{32,44})\b")
 DOMAIN_RE = re.compile(r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+HIT_KEYS = ("in_ats_pool", "ats_platform", "open_roles_count", "ads_active", "ads_domain_bound_creatives")
 SECOND_LEVEL = {"co", "com", "org", "net", "ac", "gov", "edu", "ne", "or"}
+EVM_RE, POLY_ID_RE = re.compile(r"(?<![0-9A-Za-z])0x[0-9a-fA-F]{40}(?![0-9A-Za-z])"), re.compile(r"0x[0-9a-fA-F]{4}\.\.\.[0-9a-fA-F]{4}")
+SPLIT_RE, TLD_RE = re.compile(r"[\s,;|\"'<>(){}\[\]]+"), re.compile(r"\.[a-z][a-z0-9-]+$")
 
 class VerifyError(Exception):
-    pass
+    hint = " (run inside a polyedge-audit clone or pass --repo-root)"
 
-def safe_read(path):
+InputError = type("InputError", (VerifyError,), {"hint": ""})
+
+def safe_read(path, cap=MAX_BYTES, err=VerifyError):
     try:
         fd = os.open(str(path), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
     except OSError as exc:  # ELOOP here means the final path component is a symlink
-        raise VerifyError("refused %s: %s" % (path.name, exc.strerror or "cannot open"))
+        raise err("refused %s: %s" % (path.name, exc.strerror or "cannot open"))
     try:
-        if not stat.S_ISREG((st := os.fstat(fd)).st_mode) or st.st_size > MAX_BYTES:
-            raise VerifyError("refused %s: not a regular file under %d bytes" % (path.name, MAX_BYTES))
+        if not stat.S_ISREG((st := os.fstat(fd)).st_mode) or st.st_size > cap:
+            raise err("refused %s: not a regular file under %d bytes" % (path.name, cap))
         chunks, total = [], 0
-        while total <= MAX_BYTES:
+        while total <= cap:
             chunk = os.read(fd, 65536)
             if not chunk:
                 return b"".join(chunks)
             total += len(chunk)
             chunks.append(chunk)
-        raise VerifyError("refused %s: grew past the size cap" % path.name)
+        raise err("refused %s: grew past the size cap" % path.name)
     finally:
         os.close(fd)
 
@@ -67,11 +72,15 @@ def verify(root, pins=PINS):
 def num(value):
     return float(value) if re.fullmatch(r"-?\d+(?:\.\d+)?", value or "") else 0.0
 
+def post_fee_roi(r):
+    buy = num(r.get("nominal_buy_usd"))
+    return round((num(r.get("nominal_pre_fee_realized_pnl_usd")) - num(r.get("conservative_fee_drag_upper_usd")))
+                 / buy * 100, 2) if buy > 0 else None
+
 def proofs(rows):
     poly, b2b = rows["poly-audit-50-sample.csv"], rows["b2b-verified-coverage.csv"]
     elig = [r for r in poly if r.get("copy_eligible") == "true" and num(r.get("nominal_buy_usd")) > 0]
-    roi = sorted(x for x in (round((num(r["nominal_pre_fee_realized_pnl_usd"]) - num(r["conservative_fee_drag_upper_usd"]))
-                                   / num(r["nominal_buy_usd"]) * 100, 2) for r in elig) if x > 0)
+    roi = sorted(x for x in map(post_fee_roi, elig) if x > 0)
     total = lambda key: int(sum(num(r.get(key)) for r in poly))  # noqa: E731
     both = [r for r in b2b if r.get("in_ats_pool") == "true" and r.get("ads_active") == "true"
             and num(r.get("open_roles_count")) > 0]
@@ -89,28 +98,74 @@ def proofs(rows):
             {"domain": d, "ratio": x, "creatives": c, "open_roles": o} for x, d, c, o in top]},
     }
 
-def normalize_domain(raw):
+def normalize_domain(raw, strict=True):
     d = re.sub(r"^[a-z][a-z0-9+.-]*://", "", (raw or "").strip().lower())
     d = re.split(r"[/?#]", d)[0].rsplit("@", 1)[-1].split(":")[0].rstrip(".")
     d = d[4:] if d.startswith("www.") else d
-    if not DOMAIN_RE.match(d):
+    if strict and not DOMAIN_RE.match(d):
         raise ValueError("not a domain: %r" % (raw or "")[:80])
-    return d
+    return d if DOMAIN_RE.match(d) else ""
 
 def registrable(d):
     lab = d.split(".")
     return ".".join(lab[-3:] if len(lab) >= 3 and len(lab[-1]) == 2 and lab[-2] in SECOND_LEVEL else lab[-2:])
 
-def match_domain(domain, rows):
-    b2b, reg = {r["domain"]: r for r in rows["b2b-verified-coverage.csv"]}, registrable(domain)
-    hit = b2b.get(domain) or b2b.get(reg) or next((r for k, r in sorted(b2b.items()) if registrable(k) == reg), None)
+def domain_index(rows):
+    b2b = {r["domain"]: r for r in rows["b2b-verified-coverage.csv"]}
+    return b2b, {registrable(k): b2b[k] for k in sorted(b2b, reverse=True)}
+
+def match_domain(domain, rows, idx=None):
+    (b2b, by_reg), reg = idx or domain_index(rows), registrable(domain)
+    hit = b2b.get(domain) or b2b.get(reg) or by_reg.get(reg)
     if hit is None:
         return {"domain": domain, "match": "none", "note": "not in the free preview; quote a custom live harvest"}
-    keys = ("in_ats_pool", "ats_platform", "open_roles_count", "ads_active", "ads_domain_bound_creatives")
     return dict({"domain": domain, "match": "exact" if hit["domain"] == domain else "registrable",
-                 "matched_domain": hit["domain"]}, **{k: hit.get(k, "") for k in keys})
+                 "matched_domain": hit["domain"]}, **{k: hit.get(k, "") for k in HIT_KEYS})
 
-def links(doc, sku, domain, total_rows):
+def read_targets(path):
+    path, found, skipped = Path(path), {}, 0
+    if (kind := path.suffix.lower().lstrip(".")) not in ("txt", "csv", "jsonl"):
+        raise ValueError("--match-file must be a .txt, .csv or .jsonl file")
+    for cell in (blob := safe_read(path, MATCH_BYTES, InputError)).decode("utf-8-sig", "replace").replace("\\/", "/").splitlines():
+        found.update({w.lower(): "wallet" for w in EVM_RE.findall(cell) if w.lower() not in found})
+        for d in (normalize_domain(t, strict=False) for t in SPLIT_RE.split(EVM_RE.sub(" ", cell)) if "." in t):
+            skipped += bool(WALLET_RE.search(d))  # Why: never echo a wallet-like token, even disguised as a hostname
+            found.setdefault(d, "domain") if d and not WALLET_RE.search(d) and TLD_RE.search(d) else None
+    if not (keys := list(found)):
+        raise ValueError("no domains or 0x wallet addresses found in --match-file")
+    return {"format": kind, "bytes": len(blob), "stats": {"unique_found": len(keys), "truncated": len(keys) > MATCH_CAP,
+            "skipped_wallet_like": skipped}, **{k + "s": [x for x in keys[:MATCH_CAP] if found[x] == k] for k in ("domain", "wallet")}}
+
+def match_targets(doc, rows, t):
+    idx, n_dom, n_wal = domain_index(rows), len(t["domains"]), len(t["wallets"])
+    ats_n, ads_n = (collections.Counter(registrable(r.get(k) or "") for r in rows[f]) for k, f in
+                    (("company_domain", "ats-snapshot-25-sample.csv"), ("target_domain", "ads-radar-25-sample.csv")))
+    idx[1].update({k: dict(dict.fromkeys(HIT_KEYS, "-"), domain=k) for k in ats_n + ads_n if k not in idx[1]})  # sample-only
+    poly = {(r["wallet"][2:6] + r["wallet"][-4:]).lower(): r for r in rows["poly-audit-50-sample.csv"]
+            if POLY_ID_RE.fullmatch(r.get("wallet") or "")}  # Why: public rows keep only first4...last4 hex
+    hits = [h for h in (dict(match_domain(d, rows, idx), sample_ats_rows=ats_n[registrable(d)], sample_ads_rows=ads_n[
+        registrable(d)]) for d in t["domains"]) if h["match"] != "none"]
+    whits = [{"trader": r.get("user_name") or "anon", "match": "fingerprint", "post_fee_roi_pct": post_fee_roi(r), **{k: r.get(
+        k, "") for k in ("copy_eligible", "leaderboard_rank")}} for r in filter(None, (poly.get(w[2:6] + w[-4:]) for w in t["wallets"]))]
+    price = {s.get("code"): s for s in doc["skus"] if 39 <= num(str(s.get("price_usd"))) <= 179}
+    ats, ads = (any(h.get(k) == "true" or h[n] for h in hits) for k, n in
+                (("in_ats_pool", "sample_ats_rows"), ("ads_active", "sample_ads_rows")))
+    dom = ("B2B-INTENT-MATRIX" if n_dom > 25 else "B2B-INTENT-25") if ats == ads else "ATS-SNAPSHOT-25" if ats else "ADS-RADAR-25"
+    picks = [price[c] for c in ([dom] if n_dom else []) + (["POLY-AUDIT-50"] if n_wal else []) if c in price]
+    n_hit = len(hits) + len(whits)
+    rate, top = round(100.0 * n_hit / max(n_dom + n_wal, 1), 1), sorted(hits, key=lambda h: (
+        -num(h["ads_domain_bound_creatives"]), -num(h["open_roles_count"]), h["domain"]))[:10]
+    return {"format": t["format"], "bytes": t["bytes"], "targets": dict(total=n_dom + n_wal, domains=n_dom, wallets=n_wal, **t["stats"]),
+            "matched": {"total": n_hit, "domains": len(hits), "wallets": len(whits)}, "hit_rate_pct": rate,
+            "summary": "%d targets (%d domains, %d wallets) -> %d verified sample hits (%d domains, %d wallets), %.1f%% hit rate" % (
+                n_dom + n_wal, n_dom, n_wal, n_hit, len(hits), len(whits), rate), "top_domain_hits": top,
+            "top_wallet_hits": sorted(whits, key=lambda h: -(h["post_fee_roi_pct"] or -1e9))[:5],
+            "recommended": {"sku": picks[0]["code"], "price_usd": picks[0].get("price_usd"), "title": picks[0].get("title"),
+                            "reason": "%d domains (ATS signal=%s, Ads signal=%s), %d wallets" % (n_dom, ats, ads, n_wal),
+                            "also": ["%s $%s" % (x["code"], x.get("price_usd")) for x in picks[1:]]} if picks else None,
+            "mailto_scope": list(dict.fromkeys([h["domain"] for h in hits] + t["domains"]))[:25]}
+
+def links(doc, sku, domain, total_rows, pub="", priv=""):
     rec = next(s for s in doc["skus"] if s.get("code") == sku)
     url = ((doc.get("slices") or {}).get(rec.get("default_slice") or "") or {}).get("issue_url") or ""
     option = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)).get("sku") or ""
@@ -118,9 +173,9 @@ def links(doc, sku, domain, total_rows):
     proof = "Quickstart proof: 4 pinned sample CSVs verified (%d rows). SKU: %s. Target: %s." % (total_rows, sku, target)
     issue = "%s?template=%s&title=%s&sku=%s&targets=%s" % (
         ISSUE_BASE, TEMPLATE, q("[Sample & Quote]: %s quickstart · %s" % (sku, target), safe=""), q(option, safe=""),
-        q(proof + "\nReply channel: public GitHub Issue thread, visible to anyone. Never paste private keys.", safe=""))
+        q(proof + pub + "\nReply channel: public GitHub Issue thread, visible to anyone. Never paste private keys.", safe=""))
     mail = "mailto:%s?subject=%s&body=%s" % (EMAIL, q("Private quote lock | %s | %s" % (sku, target), safe=""),
-                                            q(proof + "\nReply channel: private email. Please send the locked quote "
+                                            q(proof + priv + "\nReply channel: private email. Please send the locked quote "
                                               "by private email reply.", safe=""))
     return {"issue_url": issue, "mailto_url": mail}
 
@@ -139,16 +194,25 @@ def render(r):
     m = r.get("domain_match") or {}
     out += ["Domain %s: " % m["domain"] + (m.get("note") or "{match} match {matched_domain} | ats={in_ats_pool} {ats_platform} "
             "roles={open_roles_count} | ads_active={ads_active} creatives={ads_domain_bound_creatives}".format(**m))] if m else []
+    if (mf := r.get("match")):
+        out.append("Match file ({format}, {bytes} bytes): {summary}".format(**mf))
+        out += ["  {domain} -> {matched_domain} ({match}) | ATS {in_ats_pool} {ats_platform} {open_roles_count} roles | Ads "
+                "{ads_active} {ads_domain_bound_creatives} creatives | sample rows {sample_ats_rows}/{sample_ads_rows}".format(**d)
+                for d in mf["top_domain_hits"]]
+        out += ["  wallet {trader} ({match}) copy={copy_eligible} post-fee ROI {post_fee_roi_pct}%".format(**w) for w in mf["top_wallet_hits"]]
+        out += ["Recommended lowest-cost SKU: {sku} ${price_usd} ({reason})".format(**rec) + " + ".join([""] + rec["also"])
+                ] if (rec := mf["recommended"]) else []
     out.append("SKUs (USDC/USDT, quote first, pay nothing until the desk confirms):")
     out += ["  %s %-18s $%-4s %s" % ("*" if s["code"] == r["sku"] else " ", s["code"], s["price_usd"], s["title"])
             for s in r["skus"]]
     return "\n".join(out + ["Public Issue Form (zero wallet): " + r["links"]["issue_url"],
                             "Private quote lock: " + r["links"]["mailto_url"]])
 
-def run(root, domain=None, sku=None, as_json=False, pins=PINS):
+def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None):
     doc, rows, files = verify(root, pins)
     codes, slices = [s.get("code") for s in doc["skus"]], doc.get("slices") or {}
-    sku = sku or (domain and "B2B-INTENT-25" in codes and "B2B-INTENT-25") or (slices.get(doc.get("default_slice") or "") or {}).get("sku") or codes[0]
+    mf = match_targets(doc, rows, read_targets(match_file)) if match_file else None
+    sku = sku or ((mf or {}).get("recommended") or {}).get("sku") or (domain and "B2B-INTENT-25" in codes and "B2B-INTENT-25") or (slices.get(doc.get("default_slice") or "") or {}).get("sku") or codes[0]
     if sku not in codes:
         raise ValueError("unknown --sku %r; choose from %s" % (sku, ", ".join(codes)))
     res = {"status": "VERIFIED", "rows_total": sum(f["rows"] for f in files), "files": files, "proofs": proofs(rows),
@@ -156,6 +220,12 @@ def run(root, domain=None, sku=None, as_json=False, pins=PINS):
     if domain:
         res["domain_match"] = match_domain(normalize_domain(domain), rows)
     res["links"] = links(doc, sku, res.get("domain_match", {}).get("domain"), res["rows_total"])
+    if mf:  # Why: public Issue gets counts only; wallets never leave this machine, domains go only via private mail.
+        t, s = mf["targets"], "\nMatch file: %s." % mf["summary"]
+        res["match"], res["links"] = mf, links(doc, sku, "%d-target match file" % t["total"], res["rows_total"], s + " Target list "
+                                               "withheld from this public Issue; wallet addresses are never included.", s + "\nDomain "
+                                               "scope (first 25): %s\nWallets: %d addresses withheld; I will share them privately." % (
+                                                   ", ".join(mf["mailto_scope"]) or "(none)", t["wallets"]))
     text = json.dumps(res, indent=1, ensure_ascii=False) if as_json else render(res)
     if WALLET_RE.search(text):
         raise VerifyError("refused to print: output contains a wallet-like string")
@@ -194,6 +264,10 @@ def self_test():
                 checks.append(True)
             os.unlink(str(target)), os.replace(str(spare), str(target))
         checks.append(bool(WALLET_RE.search("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")) and not WALLET_RE.search(json.dumps(res)))
+        (root / "t.txt").write_text("https://www.beta.com/jobs\nnope.example\n0x9b3d%s7422\n" % ("0" * 32))
+        mf = json.loads(run(root, as_json=True, pins=pins, match_file=root / "t.txt"))
+        checks += [mf["match"]["hit_rate_pct"] == 66.7 and mf["match"]["matched"] == {"total": 2, "domains": 1, "wallets": 1},
+                   "nope.example" not in mf["links"]["issue_url"] and "nope.example" in mf["links"]["mailto_url"]]
     print("self-test: %d/%d checks passed" % (sum(checks), len(checks)))
     return 0 if all(checks) else 2
 
@@ -204,13 +278,14 @@ def main(argv=None):
     ap.add_argument("--sku", help="SKU code for the quote links")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--match-file", type=Path, help="local .txt/.csv/.jsonl of target domains/URLs and/or 0x wallets")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
     try:
-        return print(run(a.repo_root, a.domain, a.sku, a.json)) or 0
+        return print(run(a.repo_root, a.domain, a.sku, a.json, match_file=a.match_file)) or 0
     except VerifyError as exc:
-        print("FAIL-CLOSED: %s (run inside a polyedge-audit clone or pass --repo-root)" % exc, file=sys.stderr)
+        print("FAIL-CLOSED: %s%s" % (exc, exc.hint), file=sys.stderr)
         return 2
     except (ValueError, KeyError) as exc:
         print("usage error: %s" % exc, file=sys.stderr)
