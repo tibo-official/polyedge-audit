@@ -1,6 +1,6 @@
 # PolyEdge Audit — Buyer Quick Order Guide (<90s)
 
-For **245 `polyedge-audit` cloners**: verify offline, pay **$0 upfront** for custom cohorts, then order in one paste. Snapshot `2026-12-26T12:34:22Z` (`33` slices / `346` preview rows, `27` live Gists `#1`–`#27`, Release `v0.9.0`).
+For **245 `polyedge-audit` cloners**: verify offline, pay **$0 upfront** for custom cohorts, then order in one paste. Snapshot `2026-12-26T12:34:22Z` (`33` slices / `346` preview rows, `27` live Gists `#1`–`#27`, Release `v0.9.1`).
 
 ## Step 1 — Verify Free Proof Offline (10 Seconds)
 
@@ -14,7 +14,7 @@ Inside your clone:
 )
 ```
 
-No clone? Verify Release `v0.9.0` (`125,583` B, `10` files, `928` B2B + `50` cliffs, [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.0/SHA256SUMS.txt)) in memory with [Gist #27 `inspect_and_order_from_v090_release.py`](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) (`62`-check):
+No clone? Verify Release `v0.9.1` (`127,729` B, `10` files, `928` B2B + `50` cliffs, [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/SHA256SUMS.txt)) in memory with [Gist #27 `inspect_and_order_from_v090_release.py`](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) (`62`-check):
 
 ```bash
 (
@@ -22,14 +22,14 @@ No clone? Verify Release `v0.9.0` (`125,583` B, `10` files, `928` B2B + `50` cli
   d="$(mktemp -d)"
   trap 'rm -rf "$d"' EXIT
   curl -fsSL -o "$d/inspect_and_order_from_v090_release.py" "https://gist.githubusercontent.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841/raw/inspect_and_order_from_v090_release.py"
-  curl -fsSL -o "$d/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.0/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz"
-  curl -fsSL -o "$d/SHA256SUMS.txt" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.0/SHA256SUMS.txt"
+  curl -fsSL -o "$d/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz"
+  curl -fsSL -o "$d/SHA256SUMS.txt" "https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/SHA256SUMS.txt"
   printf '%s  %s\n' \
     "89ebe6f665d2c991713975fc2fb7ae385ee491ba2a67470668dee1f54768e19b" "$d/inspect_and_order_from_v090_release.py" \
-    "c40193eda23ae4cd693349e1abfa28e23081588bdbaad2793ff99d3d864549e4" "$d/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz" \
-    "e120f1f9aad85d69397d67d55648249c7c9bb1e4bd7ed588c7cab12fd8aba3ea" "$d/SHA256SUMS.txt" \
+    "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10" "$d/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz" \
+    "e998c1422fed582f393a0695a81d156c24bb9d0aa444d62808e1be03e0d49f07" "$d/SHA256SUMS.txt" \
     | shasum -a 256 -c -
-  PYTHONDONTWRITEBYTECODE=1 python3 -B "$d/inspect_and_order_from_v090_release.py" --tarball "$d/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz" --sha256sums "$d/SHA256SUMS.txt" --tier SEVERE_CLIFF --sector sports --emit-order-json
+  PYTHONDONTWRITEBYTECODE=1 python3 -B "$d/inspect_and_order_from_v090_release.py" --tarball "$d/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz" --sha256sums "$d/SHA256SUMS.txt" --tier SEVERE_CLIFF --sector sports --emit-order-json
 )
 ```
 
@@ -48,6 +48,7 @@ Paste the `--emit-order-json` block into the **Order Request JSON** field of the
 | `B2B-INTENT-MATRIX` | `$149` | All 872 ATS+Ads domains (`22`-col) | [Order](https://github.com/tibo-official/polyedge-audit/issues/new?template=01-custom-slice-order.yml&title=%5BCustom%20Slice%20Order%5D%3A%20B2B-INTENT-MATRIX%20%C2%B7%20b2b-intent-matrix%3Acatalog%3Aall_quadrants&sku=B2B-INTENT-MATRIX%20%28%24149%20flat%20%E2%80%94%20full%20872-domain%20verified%20ATS%20%2B%20US%20Paid%20Search%20Ads%20matrix%2C%20CSV%20%2B%20JSONL%29&slice=b2b-intent-matrix%3Acatalog%3Aall_quadrants) | [Email](mailto:tibo95271@gmail.com?subject=Private%20quote%20or%20free%2010-row%20sample%20%7C%20B2B-INTENT-MATRIX%20%28%24149%29&body=SKU%3A%20B2B-INTENT-MATRIX%20%28%24149%20flat%20USDC%2FUSDT%29%0AAnchor%20slice%3A%20b2b-intent-matrix%3Acatalog%3Aall_quadrants%0ACatalog%20snapshot%20%28UTC%29%3A%202026-12-26T12%3A34%3A22Z%0APreferred%20rail%20%28Base%2FArbitrum%2FPolygon%20USDC%20or%20USDT%2C%20Solana%20USDC%2C%20Tron%20USDT%29%3A%20base-usdc%0AOrder%20block%20%28optional%29%3A%20paste%20--emit-order-json%20output%20from%20Gist%20%2327%20%2F%20%2326%20%2F%20%2325%20%2F%20%2324%20%2F%20%2323%20%2F%20%2321%20here%0ATarget%20domains%20or%20wallet%20cohort%20%28private%29%3A%20%28paste%20here%29%0ARequest%3A%20please%20send%20a%20free%2010-row%20custom%20sample%20%28V27-01%29%20or%20a%20private%20single-rail%20salted%20quote%20%28V27-02%29.%0AReply%20channel%3A%20private%20email.%20Please%20reply%20by%20private%20email%20only.) |
 
 - **`V27-01`**: zero-stock slices and custom cohorts route to `custom_live_harvest`; free 10-row sample first.
+- **`V32-04`**: mixed hit+miss target asks route to `custom_live_harvest` (`no_pay: true`) — quote-first, zero upfront.
 - **`V27-02`**: no receive address appears on GitHub; salted quotes arrive via `tibo95271@gmail.com`.
 
 ## Step 3 — Deterministic 5-File `.tar.gz` Delivery
@@ -58,4 +59,4 @@ Paste the `--emit-order-json` block into the **Order Request JSON** field of the
 
 [#1](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) · [#2](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) · [#3](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) · [#4](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) · [#5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [#6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) · [#7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) · [#8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) · [#9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) · [#10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [#11](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) · [#12](https://gist.github.com/tibo-official/19481e11d47856992ff1066d5de55a19) · [#13](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) · [#14](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a) · [#15](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) · [#16](https://gist.github.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58) · [#17](https://gist.github.com/tibo-official/586f30b31abfe182157b12db100531d1) · [#18](https://gist.github.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9) · [#19](https://gist.github.com/tibo-official/ab8214601086f3c452dfcc50aa15368e) · [#20](https://gist.github.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5) · [#21](https://gist.github.com/tibo-official/0b493f11432aac008e8f81efbfdb8a03) · [#22](https://gist.github.com/tibo-official/3d2c8d50df374dce7b93f92731a15c73) · [#23](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) · [#24](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) · [#25](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) · [#26](https://gist.github.com/tibo-official/2c4e8094400e6666d33326239aa24ebb) · [#27](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) — SHA-256 recipes: [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md).
 
-Links: https://tibo-official.github.io/checkout/ | https://tibo-official.github.io/verify/ | https://tibo-official.github.io/faq/ | https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0
+Links: https://tibo-official.github.io/checkout/ | https://tibo-official.github.io/verify/ | https://tibo-official.github.io/faq/ | https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.1
