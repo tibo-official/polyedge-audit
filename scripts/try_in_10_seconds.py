@@ -15,6 +15,9 @@ PINS = {
 EMAIL = "tibo95271@gmail.com"
 ISSUE_BASE = "https://github.com/tibo-official/polyedge-audit/issues/new"
 TEMPLATE = "sample-quote-request.yml"
+ORDER_SCHEMA, ORDER_CAP = "tibo-order-request/v1", 25
+DEMO_URL = "https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0"
+DEMO_SHA256 = "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17"
 MAX_BYTES, MATCH_BYTES, MATCH_CAP = 8 * 1024 * 1024, 2 * 1024 * 1024, 10000
 # Why: output must never carry a wallet, token contract or truncated wallet (0x9b3d...), on any chain.
 WALLET_RE = re.compile(r"0x[0-9a-fA-F]{4,}|\b(?:T[1-9A-HJ-NP-Za-km-z]{33}|[1-9A-HJ-NP-Za-km-z]{32,44})\b")
@@ -163,7 +166,7 @@ def match_targets(doc, rows, t):
             "recommended": {"sku": picks[0]["code"], "price_usd": picks[0].get("price_usd"), "title": picks[0].get("title"),
                             "reason": "%d domains (ATS signal=%s, Ads signal=%s), %d wallets" % (n_dom, ats, ads, n_wal),
                             "also": ["%s $%s" % (x["code"], x.get("price_usd")) for x in picks[1:]]} if picks else None,
-            "mailto_scope": list(dict.fromkeys([h["domain"] for h in hits] + t["domains"]))[:25]}
+            "mailto_scope": list(dict.fromkeys([h["domain"] for h in hits] + t["domains"]))[:25], "_matched": [h["domain"] for h in hits]}
 
 def links(doc, sku, domain, total_rows, pub="", priv=""):
     rec = next(s for s in doc["skus"] if s.get("code") == sku)
@@ -205,10 +208,44 @@ def render(r):
     out.append("SKUs (USDC/USDT, quote first, pay nothing until the desk confirms):")
     out += ["  %s %-18s $%-4s %s" % ("*" if s["code"] == r["sku"] else " ", s["code"], s["price_usd"], s["title"])
             for s in r["skus"]]
+    out += ["Order scope JSON (zero wallet, sha256 %s...): %s" % (o["sha256"][:12], o["file"])] if (o := r.get("order_json")) else []
     return "\n".join(out + ["Public Issue Form (zero wallet): " + r["links"]["issue_url"],
-                            "Private quote lock: " + r["links"]["mailto_url"]])
+                            "Private quote lock: " + r["links"]["mailto_url"],
+                            "Free demo bundle (GitHub Release v0.7.0 .tar.gz, no wallet, no pay): " + DEMO_URL])
 
-def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None):
+def order_scope(doc, res, matched, n_tgt):
+    order = {"schema": ORDER_SCHEMA, "recommended_sku": res["sku"], "price_usd": next(
+                 s for s in doc["skus"] if s.get("code") == res["sku"]).get("price_usd"),
+             "matched_domain_count": len(matched), "matched_domains_sample": matched[:ORDER_CAP], "wallet_address_count": 0,
+             "in_stock_or_custom_no_pay": {"status": "in_stock" if matched or not n_tgt else "custom_live_harvest",
+                                           "unmatched_targets_custom_live_harvest": max(n_tgt - len(matched), 0),
+                                           "payment_due_now": False, "wallet_connection_required": False},
+             "release_v070_demo_sha256": DEMO_SHA256, "release_v070_demo_url": DEMO_URL, "sample_rows_verified": res["rows_total"],
+             "public_github_issue_url": res["links"]["issue_url"], "private_email_mailto_url": res["links"]["mailto_url"]}
+    text = json.dumps(order, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+    if WALLET_RE.search(text) or WALLET_RE.search(urllib.parse.unquote(text)):
+        raise VerifyError("refused order JSON: contains a wallet-like string")
+    return text.encode("ascii")
+
+def regular_or_missing(path):
+    if os.path.lexists(str(path)) and not stat.S_ISREG(os.lstat(str(path)).st_mode):  # Why: never write through a planted link
+        raise InputError("refused %s: --emit-order-json target is a symlink or not a regular file" % path.name)
+
+def write_order(path, blob):
+    path, tmp = Path(path), None
+    regular_or_missing(path)
+    try:  # mkstemp opens O_CREAT|O_EXCL|O_NOFOLLOW; os.replace swaps the link itself, never its target
+        fd, tmp = tempfile.mkstemp(prefix=".%s." % path.name, suffix=".tmp", dir=str(path.parent))
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(blob), fh.flush(), os.fsync(fh.fileno())
+        regular_or_missing(path)
+        os.replace(tmp, str(path))
+    except (OSError, InputError) as exc:
+        if tmp and os.path.lexists(tmp):
+            os.unlink(tmp)
+        raise exc if isinstance(exc, InputError) else InputError("refused %s: %s" % (path.name, exc.strerror or "cannot write"))
+
+def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None, order_path=None):
     doc, rows, files = verify(root, pins)
     codes, slices = [s.get("code") for s in doc["skus"]], doc.get("slices") or {}
     mf = match_targets(doc, rows, read_targets(match_file)) if match_file else None
@@ -219,6 +256,8 @@ def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None):
            "sku": sku, "skus": [{k: s.get(k) for k in ("code", "price_usd", "title")} for s in doc["skus"]]}
     if domain:
         res["domain_match"] = match_domain(normalize_domain(domain), rows)
+    dm, n_tgt = res.get("domain_match"), (mf["targets"]["domains"] if mf else 0) + bool(domain)
+    matched = sorted(set((mf or {}).pop("_matched", [])) | ({dm["domain"]} if dm and dm["match"] != "none" else set()))
     res["links"] = links(doc, sku, res.get("domain_match", {}).get("domain"), res["rows_total"])
     if mf:  # Why: public Issue gets counts only; wallets never leave this machine, domains go only via private mail.
         t, s = mf["targets"], "\nMatch file: %s." % mf["summary"]
@@ -226,10 +265,13 @@ def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None):
                                                "withheld from this public Issue; wallet addresses are never included.", s + "\nDomain "
                                                "scope (first 25): %s\nWallets: %d addresses withheld; I will share them privately." % (
                                                    ", ".join(mf["mailto_scope"]) or "(none)", t["wallets"]))
+    if order_path:
+        blob = order_scope(doc, res, matched, n_tgt)
+        res["order_json"] = {"file": Path(order_path).name, "sha256": hashlib.sha256(blob).hexdigest(), "wallet_address_count": 0}
     text = json.dumps(res, indent=1, ensure_ascii=False) if as_json else render(res)
     if WALLET_RE.search(text):
         raise VerifyError("refused to print: output contains a wallet-like string")
-    return text
+    return text if not order_path else write_order(order_path, blob) or text
 
 SELF_CSVS = {
     "poly-audit-50-sample.csv": "wallet,copy_eligible,nominal_buy_usd,nominal_pre_fee_realized_pnl_usd,conservative_fee_"
@@ -268,6 +310,13 @@ def self_test():
         mf = json.loads(run(root, as_json=True, pins=pins, match_file=root / "t.txt"))
         checks += [mf["match"]["hit_rate_pct"] == 66.7 and mf["match"]["matched"] == {"total": 2, "domains": 1, "wallets": 1},
                    "nope.example" not in mf["links"]["issue_url"] and "nope.example" in mf["links"]["mailto_url"]]
+        run(root, pins=pins, match_file=root / "t.txt", order_path=root / "o.json"), os.symlink("o.json", str(root / "l.json"))
+        checks.append((order := json.loads((root / "o.json").read_text()))["matched_domains_sample"] == ["beta.com"]
+                      and order["wallet_address_count"] == 0)
+        try:
+            checks.append(not run(root, pins=pins, order_path=root / "l.json"))
+        except InputError:
+            checks.append(json.loads((root / "o.json").read_text()) == order)
     print("self-test: %d/%d checks passed" % (sum(checks), len(checks)))
     return 0 if all(checks) else 2
 
@@ -279,11 +328,12 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--match-file", type=Path, help="local .txt/.csv/.jsonl of target domains/URLs and/or 0x wallets")
+    ap.add_argument("--emit-order-json", type=Path, metavar="PATH", help="write a zero-wallet buyer order-scope JSON")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
     try:
-        return print(run(a.repo_root, a.domain, a.sku, a.json, match_file=a.match_file)) or 0
+        return print(run(a.repo_root, a.domain, a.sku, a.json, match_file=a.match_file, order_path=a.emit_order_json)) or 0
     except VerifyError as exc:
         print("FAIL-CLOSED: %s%s" % (exc, exc.hint), file=sys.stderr)
         return 2
