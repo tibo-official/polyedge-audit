@@ -2,29 +2,38 @@
 
 > **Built for technical quants & B2B data engineers who just ran `git clone https://github.com/tibo-official/polyedge-audit.git`.**
 > **Zero `pip install` · Zero API keys · Zero wallet connect · Snapshot `2026-12-26T12:34:22Z` (`11,088` verified targets: `10,216` Polymarket wallets + `872` B2B domains).**
-> **Pre-Execution SHA-256 Verification (V14-01 / V16-01)**: Every bash block below runs inside a fail-closed `( set -euo pipefail ... )` subshell, downloads every remote Gist to `/tmp/<script>.py` with `curl -fsSL`, and verifies the exact byte-for-byte SHA-256 digest via `shasum -a 256 -c -` before executing any `python3 -B` command across all **`334`** live offline self-test checks (`6` Gists) — any checksum mismatch immediately aborts the entire block with non-zero exit status.
+> **Pre-Execution SHA-256 Verification (V14-01 / V16-01)**: Every bash block below runs inside a fail-closed `( set -euo pipefail ... )` subshell, downloads every remote Gist to `/tmp/<script>.py` with `curl -fsSL`, and verifies the exact byte-for-byte SHA-256 digest via `shasum -a 256 -c -` before executing any `python3 -B` command across all **`679`** live offline self-test checks (**`15`** Public Gists `#1`–`#15`) — any checksum mismatch immediately aborts the entire block with non-zero exit status.
 > **Zero-Static-Wallet Policy**: Receive-only treasury wallet addresses are **never** published in docs, READMEs, or public GitHub Issues — they are issued strictly point-to-point inside your private confirmed quote email from `tibo95271@gmail.com` and bound in `quote_sha256`.
 
 ## 5-Minute Terminal Checklist
 
 | Step | Time | What You Verify / Reproduce | Primary Tooling |
 | --- | ---: | --- | --- |
-| **Local Sanity Check** | `10s` | Run cloned `polyedge-audit` CLI, offline unit tests & in-repo offline quote/verify CLI | `python3 -m polyedge_audit.cli --help` · `python3 scripts/quote_and_verify.py --self-test` |
-| [**Recipe 1**](#recipe-1-60s--cryptographically-verify-all-4-sample-csvs--33-checkout-slices-gist-6) | `60s` | SHA-256 verify all `4` public sample CSVs & all `33` live `/checkout/` slices (`346` rows) | [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) (`54`-check verifier) |
-| [**Recipe 2**](#recipe-2-90s--reproduce-polymarket-latency-decay-sector-bleed--audit-notebook-gists-5-10) | `90s` | Reproduce 80-cell `0ms`–`2,000ms` decay, specialist-vs-generalist bleed & open notebook | [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) (`46`-check) · [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) (`63`-check) + `notebooks/polymarket_slippage_and_fee_audit.ipynb` |
-| [**Recipe 3**](#recipe-3-90s--query-872-b2b-companies-x-412-ats-boards-x-google-ads-signals-gists-7-8-9) | `90s` | Query `872` B2B domains x `412` strict-v4 ATS boards x `13,253` Field-`14` US Ads + open notebook | [Gists #7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) (`57`), [#8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) (`56`), [#9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) (`58`) + `notebooks/b2b_hiring_x_google_ads_quadrants.ipynb` |
+| **Local Sanity Check** | `10s` | Run cloned `polyedge-audit` CLI, offline unit tests, V26-01 stdlib SQLite evaluator (`8` queries), quote/verify CLI & offline ABM/Polymarket matcher (`71` offline checks) | `python3 -m polyedge_audit.cli --help` · `python3 scripts/run_stdlib_sql_queries.py --self-test --json` · `python3 scripts/quote_and_verify.py --self-test` · `python3 scripts/match_my_targets.py --self-test` |
+| [**Recipe 1**](#recipe-1-60s--cryptographically-verify-all-4-sample-csvs-33-checkout-slices--run-8-zero-clone-sqlite-queries-gists-6-15) | `60s` | SHA-256 verify all `4` public sample CSVs & all `33` live `/checkout/` slices (`346` rows) + run `8` zero-clone SQLite queries | [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) (`56`-check verifier) · [Gist #15](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) (`36`-check SQLite evaluator) |
+| [**Recipe 2**](#recipe-2-90s--reproduce-polymarket-taxonomy-rebate-mirage-latency-decay-sector-bleed-kelly-drawdown-negrisk-fee-drag--audit-notebook-gists-1-2-5-10-11-13) | `90s` | Reproduce word-boundary taxonomy, maker-rebate mirage, 80-cell `0ms`–`2,000ms` decay, specialist-vs-generalist bleed, fractional-Kelly drawdown, NegRisk fee drag & open notebook | [Gists #1](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) (`8`), [#2](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) (`6`), [#5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) (`48`), [#10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) (`65`), [#11](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) (`67`), [#13](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) (`71`) + `notebooks/polymarket_slippage_and_fee_audit.ipynb` |
+| [**Recipe 3**](#recipe-3-90s--query-872-b2b-companies-x-412-ats-boards-x-google-ads-field-14-eng-to-gtm--abm-stealth-matcher-gists-3-4-7-8-9-12-14) | `90s` | Reproduce 33.3x ATS delta poller, Field-`14` Ads binder, `872` B2B domains x `412` ATS boards x `13,253` US Ads, Eng-to-GTM velocity & ABM stealth matcher + open notebook | [Gists #3](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) (`5`), [#4](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) (`7`), [#7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) (`59`), [#8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) (`58`), [#9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) (`60`), [#12](https://gist.github.com/tibo-official/19481e11d47856992ff1066d5de55a19) (`62`), [#14](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a) (`71`) + `notebooks/b2b_hiring_x_google_ads_quadrants.ipynb` |
 | [**Recipe 4**](#recipe-4-60s--inspect-the-5-file-targz-delivery-contract--trigger-an-exact-cents-8-rail-quote) | `60s` | Audit the deterministic 5-file `.tar.gz` contract & trigger an exact-cents 8-rail stablecoin quote | [`docs/PAID_BUNDLE_ANATOMY.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/PAID_BUNDLE_ANATOMY.md) · [`/estimator/`](https://tibo-official.github.io/estimator/) · [`/faq/`](https://tibo-official.github.io/faq/) · All `33` slices + Private Custom Cohorts |
 
-### Pinned Remote Gist SHA-256 & Offline Self-Test Matrix (`334` Total Checks)
+### Pinned Remote Gist SHA-256 & Offline Self-Test Matrix (`15` Public Gists `#1`–`#15` · `679` Total Checks)
 
 | Gist | Script | Bytes | Pinned SHA-256 (full digest verified in commands below) | Offline Self-Test |
 | --- | --- | ---: | --- | ---: |
-| [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) | `reproduce_polymarket_decay.py` | `109,427` | `c8cbbf842c865b0ca435656c0a9e871371b66adba02f93ec405d90aee6f00c55` | `46`-check PASS |
-| [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) | `verify_tibo_sample_or_bundle.py` | `281,567` | `1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0` | `54`-check PASS |
-| [Gist #7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) | `query_b2b_intent_quadrants.py` | `177,623` | `7d018b9a02d458210bc0980cd803647bdcb46feb299a790e6e25cd5a6b7b6c94` | `57`-check PASS |
-| [Gist #8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) | `benchmark_ats_hiring_signals.py` | `173,654` | `9a923efc85a4eaef0d7d0c964cd53614ba6bb95d6390566c72f1548c9f7dca5d` | `56`-check PASS |
-| [Gist #9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) | `audit_b2b_google_ads_signals.py` | `180,918` | `b613811cd982235737796abc7703cf5ec698178d658ca931b0f4506351070f12` | `58`-check PASS |
-| [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) | `audit_polymarket_sector_bleed.py` | `177,631` | `7f76d49990b7d9fc54a295863e57db79b18844b164804767b35d5f2727ff3b37` | `63`-check PASS |
+| [Gist #1](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) | `polymarket_word_boundary_classifier.py` | `48,464` | `6d8b324e099296d71f77c05af910ca6487f773a08c99c5dfe3acede15c5f67c5` | `8`-check PASS |
+| [Gist #2](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) | `polymarket_maker_rebate_mirage_filter.py` | `17,506` | `e9d885bce1485a9b9d7d230bb66f42030485ffe6a21b99e44275be1a9df1a6f2` | `6`-check PASS |
+| [Gist #3](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) | `multi_ats_33x_delta_poller.py` | `21,263` | `eea87e349f2265fac406eeda437576c1f08f226ad9182379a755d35bccfa1b1e` | `5`-check PASS |
+| [Gist #4](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) | `google_ads_field14_domain_binder.py` | `16,962` | `4f534830c03470b0c8e674890dda080732fe4174a03231c71b38619d9e6b2c65` | `7`-check PASS |
+| [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) | `reproduce_polymarket_decay.py` | `111,914` | `75453bbbfd32c7551dd0126b2ca062fb29c9a759f0524ea59c0203ef5b34f6b3` | `48`-check PASS |
+| [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) | `verify_tibo_sample_or_bundle.py` | `290,301` | `f8e896602bed879df910fb4bfa68c5c22679641b03950d5e724e3e249d4faf4e` | `56`-check PASS |
+| [Gist #7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) | `query_b2b_intent_quadrants.py` | `183,147` | `c813097970af16b166944856f2055b11e78354854898ee3c6e780582f6c51548` | `59`-check PASS |
+| [Gist #8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) | `benchmark_ats_hiring_signals.py` | `179,183` | `9aea4ba847048bed8d6de53688e74eaff8702e0b8941cace699ed71beec5caef` | `58`-check PASS |
+| [Gist #9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) | `audit_b2b_google_ads_signals.py` | `186,447` | `12043abd4523cd8952a25861a6d7fb9104972f1af0897d3aa5374515f3cdb0d9` | `60`-check PASS |
+| [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) | `audit_polymarket_sector_bleed.py` | `180,015` | `2abdd17f1e77e2d212e0f9cc059a5fc6f1979a00b6df521440a9727f626add16` | `65`-check PASS |
+| [Gist #11](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) | `audit_polymarket_kelly_drawdown.py` | `178,340` | `82da33bf1de62592516f44d60e5a31d26c68d4545cdd8b2545c20e44eaf9d4f2` | `67`-check PASS |
+| [Gist #12](https://gist.github.com/tibo-official/19481e11d47856992ff1066d5de55a19) | `audit_b2b_eng_to_gtm_velocity.py` | `213,981` | `09497f19295365343481e31a58ecea457021ea01d8521e973b0c31b187bcbcb9` | `62`-check PASS |
+| [Gist #13](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) | `audit_polymarket_negrisk_fee_drag.py` | `195,723` | `7d8ff188284d5a648c1eba05d84d425ee29bff4a7beb6f27ea4970c6d6b0d2f7` | `71`-check PASS |
+| [Gist #14](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a) | `match_b2b_abm_stealth_signals.py` | `243,998` | `770192c1dec8aff6d5360d36fe03441d5e113c3ebc15f5118fa2ef8b260c208d` | `71`-check PASS |
+| [Gist #15](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) | `query_tibo_samples_sql.py` | `42,608` | `142a9ea4922b3eedd422eb2e52537c1d083c428cdc8de3562bd9cae068f91c69` | `36`-check PASS |
 
 ### Optional 10-Second Local Repo Sanity Check
 
@@ -36,35 +45,51 @@
   python3 -m unittest discover -s tests -v
   python3 -m polyedge_audit.cli --help
   python3 -m polyedge_audit.cli audit-leaderboard --limit 5
+  python3 scripts/run_stdlib_sql_queries.py --self-test --json
+  python3 scripts/run_stdlib_sql_queries.py --query all
   python3 scripts/quote_and_verify.py --self-test
+  python3 scripts/match_my_targets.py --self-test
+  python3 scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com
+  python3 scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000
 )
 ```
 
-> **Zero-Network In-Repo CLI (`scripts/quote_and_verify.py`)**: Inside a cloned `polyedge-audit` checkout, you can also verify local samples and compose V10-03/V13-02 channel-separated 8-rail quotes completely offline with `python3 scripts/quote_and_verify.py --self-test`, `python3 scripts/quote_and_verify.py list-slices`, `python3 scripts/quote_and_verify.py verify-local`, and `python3 scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail base-usdc --channel email` (no remote Gist download required).
+#### Pinned In-Repo Zero-Network CLI Scripts (`71` Offline Self-Test Checks)
+
+| Script | Bytes | Pinned SHA-256 | Offline Self-Test |
+| --- | ---: | --- | ---: |
+| [`scripts/quote_and_verify.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) | `103,324` | `0d72559d4938e41c2466b98b78decc3f9624f9465265dd60669e22bd0629e6bf` | `33`-check PASS |
+| [`scripts/match_my_targets.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/match_my_targets.py) | `147,543` | `3be7474ee925ce7d02d6cb8cfd8812bdbedb51b21b941d888e85ad9306903546` | `27`-check PASS |
+| [`scripts/run_stdlib_sql_queries.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/run_stdlib_sql_queries.py) | `29,926` | `836c429227598c9a90575364390c176d6fc054542eea9b17e4afe617a09b4f57` | `11`-check PASS |
+
+> **Zero-Network In-Repo CLIs (`scripts/run_stdlib_sql_queries.py`, `scripts/quote_and_verify.py` & `scripts/match_my_targets.py`)**: Inside a cloned `polyedge-audit` checkout, run all `8` empirical stdlib SQLite buyer queries locally via `python3 scripts/run_stdlib_sql_queries.py --self-test --json` and `python3 scripts/run_stdlib_sql_queries.py --query all` (`11`-check · SHA-256 `836c429227598c9a`), verify local samples and compose V10-03/V13-02 channel-separated 8-rail quotes completely offline with `python3 scripts/quote_and_verify.py --self-test`, `python3 scripts/quote_and_verify.py list-slices`, `python3 scripts/quote_and_verify.py verify-local`, and `python3 scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail base-usdc --channel email` (`33`-check · SHA-256 `0d72559d4938e41c`), OR check offline ABM domain overlap (`python3 scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com`) and Polymarket cohort filters (`python3 scripts/match_my_targets.py match-polymarket --sector sports --max-latency-ms 2000`) (`27`-check · SHA-256 `3be7474ee925ce7d`) with zero network imports (public Issue drafts carry only the target count + salted SHA-256 cohort hash, never confidential domain names).
 
 ---
 
-## Recipe 1 (60s) — Cryptographically Verify All 4 Sample CSVs & 33 `/checkout/` Slices (Gist #6)
+## Recipe 1 (60s) — Cryptographically Verify All 4 Sample CSVs, 33 `/checkout/` Slices & Run 8 Zero-Clone SQLite Queries (Gists #6, #15)
 
-Verify every byte of our public sample CSVs and every one of the **`33`** live `/checkout/` slices (`346` preview rows across all `5` SKUs) before trusting any benchmark. **Gist #6** ([`verify_tibo_sample_or_bundle.py`](https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py) · [View Gist](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759)) is zero-dependency Python 3.9+ stdlib with pinned HTTPS origin (`https://tibo-official.github.io`), `2 MiB` read caps, **`54`-check** zero-network self-test, and strict exit codes (`0 = VERIFIED`, `1 = ERROR`, `2 = TAMPERED`).
+Verify every byte of our public sample CSVs and every one of the **`33`** live `/checkout/` slices (`346` preview rows across all `5` SKUs) before trusting any benchmark, then query all `8` empirical SQLite views without cloning the repository. **Gist #6** ([`verify_tibo_sample_or_bundle.py`](https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py) · [View Gist](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) · `56`-check) is zero-dependency Python 3.9+ stdlib with pinned HTTPS origin (`https://tibo-official.github.io`), `2 MiB` read caps, and strict exit codes (`0 = VERIFIED`, `1 = ERROR`, `2 = TAMPERED`). **Gist #15** ([`query_tibo_samples_sql.py`](https://gist.githubusercontent.com/tibo-official/cc30853c178451ef4b33be47d58bf37d/raw/query_tibo_samples_sql.py) · [View Gist](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) · `36`-check) fetches & SHA-256-verifies all `4` CSVs + `sample-slices.json` (same-host redirect lock, `2 MiB` cap) and executes all `8` buyer SQLite queries directly in `:memory:`.
 
 ```bash
 (
   set -euo pipefail
 
-  # 1. Fetch & SHA-256 verify Gist #6 before executing its 54-check security & tampered-archive self-test (exit 0 = VERIFIED)
+  # 1. Fetch & SHA-256 verify Gist #6 (56-check verifier) and Gist #15 (36-check zero-clone SQLite evaluator) before executing any CLI
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py" -o "/tmp/verify_tibo_sample_or_bundle.py"
-  printf '%s  %s\n' "1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0" "/tmp/verify_tibo_sample_or_bundle.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "f8e896602bed879df910fb4bfa68c5c22679641b03950d5e724e3e249d4faf4e" "/tmp/verify_tibo_sample_or_bundle.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/cc30853c178451ef4b33be47d58bf37d/raw/query_tibo_samples_sql.py" -o "/tmp/query_tibo_samples_sql.py"
+  printf '%s  %s\n' "142a9ea4922b3eedd422eb2e52537c1d083c428cdc8de3562bd9cae068f91c69" "/tmp/query_tibo_samples_sql.py" | shasum -a 256 -c -
+
+  # 2. Run Gist #6 offline self-test & verify all 4 pinned public sample CSVs + all 33 live /checkout/ slices (346 rows)
   python3 -B "/tmp/verify_tibo_sample_or_bundle.py" self-test --json
-
-  # 2. Verify all 4 pinned public sample CSVs against SHA-256 digests + schema + privacy gates
   python3 -B "/tmp/verify_tibo_sample_or_bundle.py" verify-samples --json
-
-  # 3. Verify all 33 live /checkout/ slices across all 5 SKUs (346 rows + rows_sha256 + INQ-SELF-* CRCs)
   python3 -B "/tmp/verify_tibo_sample_or_bundle.py" verify-slices --json
-
-  # 4. List every quotable slice ID directly from your terminal
   python3 -B "/tmp/verify_tibo_sample_or_bundle.py" quote-slice --list
+
+  # 3. Run Gist #15 offline self-test & execute all 8 empirical buyer SQLite queries zero-clone via --fetch-live
+  python3 -B "/tmp/query_tibo_samples_sql.py" --self-test --json
+  python3 -B "/tmp/query_tibo_samples_sql.py" --fetch-live --query all
+  python3 -B "/tmp/query_tibo_samples_sql.py" --fetch-live --query 8 --json
 )
 ```
 
@@ -81,47 +106,70 @@ Verify every byte of our public sample CSVs and every one of the **`33`** live `
 
 ---
 
-## Recipe 2 (90s) — Reproduce Polymarket Latency Decay, Sector Bleed & Audit Notebook (Gists #5, #10)
+## Recipe 2 (90s) — Reproduce Polymarket Taxonomy, Rebate Mirage, Latency Decay, Sector Bleed, Kelly Drawdown, NegRisk Fee Drag & Audit Notebook (Gists #1, #2, #5, #10, #11, #13)
 
-Reproduce the full **80-cell** (`10` sector views x `8` rank bands across `0ms`, `100ms`, `500ms`, `2,000ms` copy-delay horizons) survival & fee-illusion matrix from [`decay-cohorts.json`](https://tibo-official.github.io/simulator/decay-cohorts.json) via **Gist #5** ([`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) · [View Gist](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · `46`-check) and benchmark **specialist-vs-generalist sector bleed** across all `7` Polymarket sectors via **Gist #10** ([`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · [View Gist](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · `63`-check), then open the zero-install Jupyter/Colab audit notebook shipped in this repo.
+Reproduce the **2-tier word-boundary sector classifier** (`94.39%` coverage, `54/54` zero-leak) via **Gist #1** ([`polymarket_word_boundary_classifier.py`](https://gist.githubusercontent.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686/raw/polymarket_word_boundary_classifier.py) · [View Gist](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) · `8`-check), the **maker-rebate mirage & latency decay filter** (`126` rebate farmers `+$95,301.53` headline vs `-$1,969.28` at `2s`) via **Gist #2** ([`polymarket_maker_rebate_mirage_filter.py`](https://gist.githubusercontent.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd/raw/polymarket_maker_rebate_mirage_filter.py) · [View Gist](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) · `6`-check), the full **80-cell** (`10` sector views x `8` rank bands across `0ms`, `100ms`, `500ms`, `2,000ms` copy-delay horizons) survival & fee-illusion matrix from [`decay-cohorts.json`](https://tibo-official.github.io/simulator/decay-cohorts.json) via **Gist #5** ([`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) · [View Gist](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · `48`-check), **specialist-vs-generalist sector bleed** across all `7` Polymarket sectors via **Gist #10** ([`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · [View Gist](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · `65`-check), **fractional-Kelly sizing vs latency bleed & drawdown risk** via **Gist #11** ([`audit_polymarket_kelly_drawdown.py`](https://gist.githubusercontent.com/tibo-official/71c573082017b0738a98cdd9f61525e2/raw/audit_polymarket_kelly_drawdown.py) · [View Gist](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) · `67`-check), and **NegRisk multi-outcome conversion collapse & CLOB V2 multi-leg taker-fee drag** via **Gist #13** ([`audit_polymarket_negrisk_fee_drag.py`](https://gist.githubusercontent.com/tibo-official/f960335da353b442250e1385792b7e0c/raw/audit_polymarket_negrisk_fee_drag.py) · [View Gist](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) · `71`-check), then open the zero-install Jupyter/Colab audit notebook shipped in this repo.
 
 ```bash
 (
   set -euo pipefail
 
-  # 1. Fetch & SHA-256 verify both Gist #5 (46-check) and Gist #10 (63-check) before executing either CLI
+  # 1. Fetch & SHA-256 verify Gists #1 (8-check), #2 (6-check), #5 (48-check), #10 (65-check), #11 (67-check), and #13 (71-check) before executing any CLI
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686/raw/polymarket_word_boundary_classifier.py" -o "/tmp/polymarket_word_boundary_classifier.py"
+  printf '%s  %s\n' "6d8b324e099296d71f77c05af910ca6487f773a08c99c5dfe3acede15c5f67c5" "/tmp/polymarket_word_boundary_classifier.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd/raw/polymarket_maker_rebate_mirage_filter.py" -o "/tmp/polymarket_maker_rebate_mirage_filter.py"
+  printf '%s  %s\n' "e9d885bce1485a9b9d7d230bb66f42030485ffe6a21b99e44275be1a9df1a6f2" "/tmp/polymarket_maker_rebate_mirage_filter.py" | shasum -a 256 -c -
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py" -o "/tmp/reproduce_polymarket_decay.py"
-  printf '%s  %s\n' "c8cbbf842c865b0ca435656c0a9e871371b66adba02f93ec405d90aee6f00c55" "/tmp/reproduce_polymarket_decay.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "75453bbbfd32c7551dd0126b2ca062fb29c9a759f0524ea59c0203ef5b34f6b3" "/tmp/reproduce_polymarket_decay.py" | shasum -a 256 -c -
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py" -o "/tmp/audit_polymarket_sector_bleed.py"
-  printf '%s  %s\n' "7f76d49990b7d9fc54a295863e57db79b18844b164804767b35d5f2727ff3b37" "/tmp/audit_polymarket_sector_bleed.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "2abdd17f1e77e2d212e0f9cc059a5fc6f1979a00b6df521440a9727f626add16" "/tmp/audit_polymarket_sector_bleed.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/71c573082017b0738a98cdd9f61525e2/raw/audit_polymarket_kelly_drawdown.py" -o "/tmp/audit_polymarket_kelly_drawdown.py"
+  printf '%s  %s\n' "82da33bf1de62592516f44d60e5a31d26c68d4545cdd8b2545c20e44eaf9d4f2" "/tmp/audit_polymarket_kelly_drawdown.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/f960335da353b442250e1385792b7e0c/raw/audit_polymarket_negrisk_fee_drag.py" -o "/tmp/audit_polymarket_negrisk_fee_drag.py"
+  printf '%s  %s\n' "7d8ff188284d5a648c1eba05d84d425ee29bff4a7beb6f27ea4970c6d6b0d2f7" "/tmp/audit_polymarket_negrisk_fee_drag.py" | shasum -a 256 -c -
 
-  # 2. Run Gist #5 offline self-test & reproduce all 6 primary sectors across 0ms / 100ms / 500ms / 2,000ms copy latencies
+  # 2. Run Wave-5 Polymarket taxonomy & maker-rebate mirage benchmarks (Gists #1 & #2)
+  python3 -B "/tmp/polymarket_word_boundary_classifier.py" --self-test --json
+  python3 -B "/tmp/polymarket_maker_rebate_mirage_filter.py" --self-test --json
+
+  # 3. Run Gist #5 offline self-test & reproduce all 6 primary sectors across 0ms / 100ms / 500ms / 2,000ms copy latencies
   python3 -B "/tmp/reproduce_polymarket_decay.py" --self-test --json
   python3 -B "/tmp/reproduce_polymarket_decay.py" --compare-sectors
 
-  # 3. Contrast Crypto Top-200 collapse (0.40% [1/249]) vs #201+ uncrowded pool (4.22% [22/521])
+  # 4. Contrast Crypto Top-200 collapse (0.40% [1/249]) vs #201+ uncrowded pool (4.22% [22/521])
   python3 -B "/tmp/reproduce_polymarket_decay.py" --sector crypto --band 1-200 --latency 2000
   python3 -B "/tmp/reproduce_polymarket_decay.py" --sector crypto --band 201+ --latency 2000
 
-  # 4. Inspect Sports dominance (75.97% [98/129] of all 2,000ms survivors) as strict JSON
+  # 5. Inspect Sports dominance (75.97% [98/129] of all 2,000ms survivors) as strict JSON
   python3 -B "/tmp/reproduce_polymarket_decay.py" --sector sports --json
 
-  # 5. Run Gist #10 offline self-test & benchmark 7-sector slippage bleed & specialist-vs-generalist alpha decay
+  # 6. Run Gist #10 offline self-test & benchmark 7-sector slippage bleed & specialist-vs-generalist alpha decay
   python3 -B "/tmp/audit_polymarket_sector_bleed.py" --self-test --json
   python3 -B "/tmp/audit_polymarket_sector_bleed.py" --summary
   python3 -B "/tmp/audit_polymarket_sector_bleed.py" --sector crypto
   python3 -B "/tmp/audit_polymarket_sector_bleed.py" --sector multi_sector
   python3 -B "/tmp/audit_polymarket_sector_bleed.py" --cohort latency_2s_resilient --json
 
-  # 6. Open the repo audit notebook locally (or use 1-click Google Colab below)
+  # 7. Run Gist #11 offline self-test & audit fractional-Kelly sizing, fee-illusion overbetting traps & drawdown
+  python3 -B "/tmp/audit_polymarket_kelly_drawdown.py" --self-test --json
+  python3 -B "/tmp/audit_polymarket_kelly_drawdown.py" --summary
+  python3 -B "/tmp/audit_polymarket_kelly_drawdown.py" --kelly-fraction 0.25 --bankroll 10000 --latency 500
+  python3 -B "/tmp/audit_polymarket_kelly_drawdown.py" --cohort latency_2s_resilient --json
+
+  # 8. Run Gist #13 offline self-test & audit 208 NegRisk conversion accounts + multi-leg CLOB V2 fee drag
+  python3 -B "/tmp/audit_polymarket_negrisk_fee_drag.py" --self-test --json
+  python3 -B "/tmp/audit_polymarket_negrisk_fee_drag.py" --summary
+  python3 -B "/tmp/audit_polymarket_negrisk_fee_drag.py" --cohort trap_mm_arb_wash --json
+
+  # 9. Open the repo audit notebook locally (or use 1-click Google Colab below)
   jupyter lab notebooks/polymarket_slippage_and_fee_audit.ipynb
 )
 ```
 
 ### Verified Benchmarks & Notebook Links (`2026-12-26T12:34:22Z`)
 
-- **Notebook**: [`notebooks/polymarket_slippage_and_fee_audit.ipynb`](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) · [**Open in Google Colab**](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) (`9` cells: `6` stdlib + `1` optional DuckDB/Polars · SHA-256 `b3ea4c61fb8da0bf`).
-- **Gists**: [Gist #5 (`reproduce_polymarket_decay.py`, `46`-check)](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [Gist #10 (`audit_polymarket_sector_bleed.py`, `63`-check)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03).
+- **Notebook**: [`notebooks/polymarket_slippage_and_fee_audit.ipynb`](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) · [**Open in Google Colab**](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) (`10` cells: `6` stdlib + `1` optional DuckDB/Polars · SHA-256 `d6e8b38e2fa97715`).
+- **Gists**: [Gist #1 (`polymarket_word_boundary_classifier.py`, `8`-check)](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) · [Gist #2 (`polymarket_maker_rebate_mirage_filter.py`, `6`-check)](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) · [Gist #5 (`reproduce_polymarket_decay.py`, `48`-check)](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [Gist #10 (`audit_polymarket_sector_bleed.py`, `65`-check)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [Gist #11 (`audit_polymarket_kelly_drawdown.py`, `67`-check)](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) · [Gist #13 (`audit_polymarket_negrisk_fee_drag.py`, `71`-check)](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c).
 - **Interactive Decay Simulator**: [https://tibo-official.github.io/simulator/](https://tibo-official.github.io/simulator/).
 - **Universe Collapse**: `10,216` audited wallets -> `977` conservation-clean -> `169` copy-eligible -> **`129`** `>=2,000ms` survivors (`$4,103,179` at `0ms` -> `$4,098,586` at `2,000ms`, `99.89%` retention; **`81.40%`** [`105/129`] outside Top-200).
 - **Specialist vs Generalist Bleed (Gist #10)**: Single-sector specialists (`6` sectors, `2,772` wallets) hold **`4.51%`** (`125/2,772`) wallet survival (`76.69%` copy-gate) and **`27.34%`** (`146/534`) fee-flip vs Multi-sector generalists (`65` wallets) at **`1.54%`** (`1/65`, `33.33%` copy-gate) and **`62.50%`** (`5/8`) fee-flip.
@@ -139,26 +187,38 @@ Reproduce the full **80-cell** (`10` sector views x `8` rank bands across `0ms`,
 
 ---
 
-## Recipe 3 (90s) — Query 872 B2B Companies x 412 ATS Boards x Google Ads Signals (Gists #7, #8, #9)
+## Recipe 3 (90s) — Query 872 B2B Companies x 412 ATS Boards x Google Ads Field-14, Eng-to-GTM & ABM Stealth Matcher (Gists #3, #4, #7, #8, #9, #12, #14)
 
-Cross-query our **`872`** verified (`871` publicly listed, `1` privacy-withheld) B2B domains across **`412`** strict-v4 ATS boards (`13,598` open roles, `4,161` remote) and **`13,253`** Field-`14` US Paid Search creatives (`454` active / `768` probed domains) via **Gists #7 (`57`-check), #8 (`56`-check) & #9 (`58`-check)**, then open the B2B Jupyter/Colab notebook.
+Benchmark our `33.3x` multi-ATS incremental delta poller (**Gist #3**, `5`-check) and Field-`14` holding/DBA domain binder (**Gist #4**, `7`-check), then cross-query our **`872`** verified (`871` publicly listed, `1` privacy-withheld) B2B domains across **`412`** strict-v4 ATS boards (`13,598` open roles, `4,161` remote) and **`13,253`** Field-`14` US Paid Search creatives (`454` active / `768` probed domains) via **Gists #7 (`59`-check), #8 (`58`-check), #9 (`60`-check), #12 (`62`-check) & #14 (`71`-check)**, and open the B2B Jupyter/Colab notebook.
 
 ```bash
 (
   set -euo pipefail
 
-  # 1. Fetch & SHA-256 verify all three zero-dependency B2B CLIs (Gist #7: 57-check, #8: 56-check, #9: 58-check) before executing any CLI
+  # 1. Fetch & SHA-256 verify all seven zero-dependency B2B CLIs (Gists #3: 5-check, #4: 7-check, #7: 59-check, #8: 58-check, #9: 60-check, #12: 62-check, #14: 71-check) before executing any CLI
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/75ab24846ce8d27a481a8af49814c977/raw/multi_ats_33x_delta_poller.py" -o "/tmp/multi_ats_33x_delta_poller.py"
+  printf '%s  %s\n' "eea87e349f2265fac406eeda437576c1f08f226ad9182379a755d35bccfa1b1e" "/tmp/multi_ats_33x_delta_poller.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c/raw/google_ads_field14_domain_binder.py" -o "/tmp/google_ads_field14_domain_binder.py"
+  printf '%s  %s\n' "4f534830c03470b0c8e674890dda080732fe4174a03231c71b38619d9e6b2c65" "/tmp/google_ads_field14_domain_binder.py" | shasum -a 256 -c -
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d/raw/query_b2b_intent_quadrants.py" -o "/tmp/query_b2b_intent_quadrants.py"
-  printf '%s  %s\n' "7d018b9a02d458210bc0980cd803647bdcb46feb299a790e6e25cd5a6b7b6c94" "/tmp/query_b2b_intent_quadrants.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "c813097970af16b166944856f2055b11e78354854898ee3c6e780582f6c51548" "/tmp/query_b2b_intent_quadrants.py" | shasum -a 256 -c -
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109/raw/benchmark_ats_hiring_signals.py" -o "/tmp/benchmark_ats_hiring_signals.py"
-  printf '%s  %s\n' "9a923efc85a4eaef0d7d0c964cd53614ba6bb95d6390566c72f1548c9f7dca5d" "/tmp/benchmark_ats_hiring_signals.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "9aea4ba847048bed8d6de53688e74eaff8702e0b8941cace699ed71beec5caef" "/tmp/benchmark_ats_hiring_signals.py" | shasum -a 256 -c -
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/596669ff84cecf1ad56b161143359648/raw/audit_b2b_google_ads_signals.py" -o "/tmp/audit_b2b_google_ads_signals.py"
-  printf '%s  %s\n' "b613811cd982235737796abc7703cf5ec698178d658ca931b0f4506351070f12" "/tmp/audit_b2b_google_ads_signals.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "12043abd4523cd8952a25861a6d7fb9104972f1af0897d3aa5374515f3cdb0d9" "/tmp/audit_b2b_google_ads_signals.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/19481e11d47856992ff1066d5de55a19/raw/audit_b2b_eng_to_gtm_velocity.py" -o "/tmp/audit_b2b_eng_to_gtm_velocity.py"
+  printf '%s  %s\n' "09497f19295365343481e31a58ecea457021ea01d8521e973b0c31b187bcbcb9" "/tmp/audit_b2b_eng_to_gtm_velocity.py" | shasum -a 256 -c -
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a/raw/match_b2b_abm_stealth_signals.py" -o "/tmp/match_b2b_abm_stealth_signals.py"
+  printf '%s  %s\n' "770192c1dec8aff6d5360d36fe03441d5e113c3ebc15f5118fa2ef8b260c208d" "/tmp/match_b2b_abm_stealth_signals.py" | shasum -a 256 -c -
 
-  # 2. Run offline self-tests across all three B2B CLIs
+  # 2. Run offline self-tests across all seven B2B CLIs (incl. Wave-5 Gists #3 & #4)
+  python3 -B "/tmp/multi_ats_33x_delta_poller.py" --self-test --json
+  python3 -B "/tmp/google_ads_field14_domain_binder.py" --self-test --json
   python3 -B "/tmp/query_b2b_intent_quadrants.py" --self-test --json
   python3 -B "/tmp/benchmark_ats_hiring_signals.py" --self-test --json
   python3 -B "/tmp/audit_b2b_google_ads_signals.py" --self-test --json
+  python3 -B "/tmp/audit_b2b_eng_to_gtm_velocity.py" --self-test --json
+  python3 -B "/tmp/match_b2b_abm_stealth_signals.py" --self-test --json
 
   # 3. Gist #7: Full 4-quadrant (+ fail-closed unprobed) x 4-ATS matrix & stealth Ashby filter
   python3 -B "/tmp/query_b2b_intent_quadrants.py" --summary
@@ -173,20 +233,31 @@ Cross-query our **`872`** verified (`871` publicly listed, `1` privacy-withheld)
   python3 -B "/tmp/audit_b2b_google_ads_signals.py" --segment paid_ads_scaling_hiring --min-ads 40
   python3 -B "/tmp/audit_b2b_google_ads_signals.py" --segment stealth_hiring_zero_ads --top 10
 
-  # 6. Private-email-only custom domain quote draft (NEVER emits a public GitHub Issue URL)
+  # 6. Gist #12: Engineering-to-GTM velocity ratio across stealth builders vs paid-acquisition scalers
+  python3 -B "/tmp/audit_b2b_eng_to_gtm_velocity.py" --summary
+  python3 -B "/tmp/audit_b2b_eng_to_gtm_velocity.py" --archetype stealth_builder --top 10
+  python3 -B "/tmp/audit_b2b_eng_to_gtm_velocity.py" --archetype paid_scaler --top 10
+
+  # 7. Gist #14: Stealth ABM domain matcher & zero-ad hiring/ad signal lookup (count-only public Issue + private mailto CTA)
+  python3 -B "/tmp/match_b2b_abm_stealth_signals.py" --summary
+  python3 -B "/tmp/match_b2b_abm_stealth_signals.py" --quadrant stealth_hiring_zero_ads --top 10
+  python3 -B "/tmp/match_b2b_abm_stealth_signals.py" --check-domains stripe.com,cloudflare.com,skyways.com --sku B2B-INTENT-25
+
+  # 8. Private-email-only custom domain quote draft (NEVER emits a public GitHub Issue URL)
   python3 -B "/tmp/query_b2b_intent_quadrants.py" --custom-domains stripe.com,campfire.ai --sku B2B-INTENT-25
   python3 -B "/tmp/benchmark_ats_hiring_signals.py" --custom-domains stripe.com,sierra.ai --sku ATS-SNAPSHOT-25
   python3 -B "/tmp/audit_b2b_google_ads_signals.py" --custom-domains stripe.com,campfire.ai --sku ADS-RADAR-25
+  python3 -B "/tmp/audit_b2b_eng_to_gtm_velocity.py" --custom-domains skyways.com,stripe.com --sku B2B-INTENT-25
 
-  # 7. Open the repo B2B notebook locally (or use 1-click Google Colab below)
+  # 9. Open the repo B2B notebook locally (or use 1-click Google Colab below)
   jupyter lab notebooks/b2b_hiring_x_google_ads_quadrants.ipynb
 )
 ```
 
 ### Verified B2B Signals, Gists & Notebook Links (`2026-12-26T12:34:22Z`)
 
-- **Notebook**: [`notebooks/b2b_hiring_x_google_ads_quadrants.ipynb`](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) · [**Open in Google Colab**](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) (`8` cells: `5` stdlib + `1` optional DuckDB/Polars · SHA-256 `f2294f22a1a29c09`).
-- **Gists**: [Gist #7 (`query_b2b_intent_quadrants.py`, `57`-check)](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) · [Gist #8 (`benchmark_ats_hiring_signals.py`, `56`-check)](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) · [Gist #9 (`audit_b2b_google_ads_signals.py`, `58`-check)](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648).
+- **Notebook**: [`notebooks/b2b_hiring_x_google_ads_quadrants.ipynb`](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) · [**Open in Google Colab**](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) (`9` cells: `5` stdlib + `1` optional DuckDB/Polars · SHA-256 `85d7d0f2b20c0655`).
+- **Gists**: [Gist #3 (`multi_ats_33x_delta_poller.py`, `5`-check)](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) · [Gist #4 (`google_ads_field14_domain_binder.py`, `7`-check)](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) · [Gist #7 (`query_b2b_intent_quadrants.py`, `59`-check)](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) · [Gist #8 (`benchmark_ats_hiring_signals.py`, `58`-check)](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) · [Gist #9 (`audit_b2b_google_ads_signals.py`, `60`-check)](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) · [Gist #12 (`audit_b2b_eng_to_gtm_velocity.py`, `62`-check)](https://gist.github.com/tibo-official/19481e11d47856992ff1066d5de55a19) · [Gist #14 (`match_b2b_abm_stealth_signals.py`, `71`-check)](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a).
 - **Interactive Tools**: [B2B Stealth Radar (`/b2b-radar/`)](https://tibo-official.github.io/b2b-radar/) · [Custom Quote Estimator (`/estimator/`)](https://tibo-official.github.io/estimator/) · [DuckDB / SQL DDL Hub (`/schema/`)](https://tibo-official.github.io/schema/).
 - **ATS Platforms (`412` strict-v4 boards)**: Ashby **`275`** · Greenhouse **`107`** · Lever **`21`** · Workday **`9`** (`13,598` open roles, `4,161` remote).
 - **5 GTM Quadrants (fail-closed)**: `dual_blitzscaler` **`208`** · `stealth_hiring_zero_ads` **`100`** (`87.0%` Ashby) · `paid_ads_no_ats` **`246`** · `quiet_verified` **`214`** · `hiring_ads_unprobed` **`104`** (`ads_probed=false`, never coerced to `0`).
@@ -227,9 +298,9 @@ delivery_reply.md                      # Human receipt + copy-paste shasum / tar
 (
   set -euo pipefail
 
-  # 1. Runnable demo: fetch & SHA-256 verify Gist #6, then run its 54-check tampered-archive self-test (exit 0 = VERIFIED):
+  # 1. Runnable demo: fetch & SHA-256 verify Gist #6, then run its 56-check tampered-archive self-test (exit 0 = VERIFIED):
   curl -fsSL "https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py" -o "/tmp/verify_tibo_sample_or_bundle.py"
-  printf '%s  %s\n' "1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0" "/tmp/verify_tibo_sample_or_bundle.py" | shasum -a 256 -c -
+  printf '%s  %s\n' "f8e896602bed879df910fb4bfa68c5c22679641b03950d5e724e3e249d4faf4e" "/tmp/verify_tibo_sample_or_bundle.py" | shasum -a 256 -c -
   python3 -B "/tmp/verify_tibo_sample_or_bundle.py" self-test --json
 
   # 2. Offline post-delivery cryptographic audit (set values from delivery_manifest.json; exit 0 = VERIFIED, 2 = TAMPERED):
