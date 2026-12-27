@@ -4,12 +4,18 @@
     python3 -B scripts/quote_and_verify.py list-slices [--sku SKU] [--json]
     python3 -B scripts/quote_and_verify.py verify-local [--samples-dir DIR] [--slices-json FILE] [--json]
     python3 -B scripts/quote_and_verify.py quote --slice SLICE_ID --rail RAIL_ID --channel {issue,email} [--json]
+        [--targets stripe.com,unknownxyz.example] [--match-file my-targets.txt] [--samples-dir samples]
     python3 -B scripts/quote_and_verify.py --self-test
 
 Python 3.9+ standard library only, zero pip installs, zero network imports: the script never opens a socket and
 never sends anything. `quote` only prints a prefilled public GitHub Issue URL (--channel issue) or a private mailto
 URL (--channel email) that you open yourself. Embedded catalog snapshot: 2026-12-26T12:34:22Z (33 slices, 5 SKUs).
-Generated file; regenerate instead of hand-editing (the embedded catalog is SHA-256 pinned by --self-test).
+The embedded catalog is SHA-256 pinned by --self-test. With --targets / --match-file the quote is bound to your targets,
+matched offline against the SHA-256-pinned local sample CSVs: any unmatched domain or wallet (mixed hit+miss lists
+included) turns the quote into a quote-first custom live harvest scope request (fulfillment_mode=custom_harvest,
+no_pay=true) with zero payment instructions (V32-04); the private mailto carries one `Target: <domain>` line per matched
+domain and zero wallet addresses (V32-03 / V27-02). Live pointers: GitHub Release v0.9.1 buyer bundle, Release v0.7.0
+free demo and 27 Public Gists (#1-#27).
 """
 import argparse
 import ast
@@ -22,9 +28,10 @@ import os
 import re
 import stat
 import sys
+import tempfile
 import urllib.parse
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 QUOTE_SCHEMA = "polyedge-audit-quote/v1"
 VERIFY_SCHEMA = "polyedge-audit-verify-local/v1"
 MICRO = 1000000
@@ -37,6 +44,63 @@ CHECKOUT_URL = "https://tibo-official.github.io/checkout/"
 SITE_SLICES_URL = "https://tibo-official.github.io/checkout/sample-slices.json"
 SITE_SAMPLES_URL = "https://tibo-official.github.io/samples/"
 LIVE_HARVEST = "custom live harvest"
+RELEASE_BASE = "https://github.com/tibo-official/polyedge-audit/releases/"
+BUYER_BUNDLE = {"release": "v0.9.1", "archive": "polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz", "bytes": 127729,
+                "sha256": "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10",
+                "release_url": RELEASE_BASE + "tag/v0.9.1",
+                "download_url": RELEASE_BASE + "download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz"}
+DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.7.0.tar.gz", "bytes": 4660,
+               "sha256": "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17",
+               "release_url": RELEASE_BASE + "tag/v0.7.0",
+               "download_url": RELEASE_BASE + "download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
+GIST_ROWS = (
+    (1, "4512c0ee13a391d9e200e0d3cd75f686", "polymarket_word_boundary_classifier.py", "Polymarket word-boundary sector classifier"),
+    (2, "241deb26a9296a2129154d6aa8ab54fd", "polymarket_maker_rebate_mirage_filter.py", "Polymarket maker-rebate mirage filter"),
+    (3, "75ab24846ce8d27a481a8af49814c977", "multi_ats_33x_delta_poller.py", "Multi-ATS 33.3x delta poller"),
+    (4, "a6328ec6f3ea69205a4522b9c159a73c", "google_ads_field14_domain_binder.py", "Google Ads field-14 domain binder"),
+    (5, "0a343c8bba98c93d6e6ade47aa81044f", "reproduce_polymarket_decay.py", "Polymarket execution-delay decay reproducer"),
+    (6, "13991cbe6e2676798c55dd29042ff759", "verify_tibo_sample_or_bundle.py", "Sample CSV and bundle verifier"),
+    (7, "e7c08ac7c05326ce2a2e78b96aa6d03d", "query_b2b_intent_quadrants.py", "B2B ATS x Google Ads quadrant explorer"),
+    (8, "0df665aa8f1d24114ab6ad8bb2d71109", "benchmark_ats_hiring_signals.py", "ATS hiring velocity benchmark"),
+    (9, "596669ff84cecf1ad56b161143359648", "audit_b2b_google_ads_signals.py", "Google Ads creative density vs hiring audit"),
+    (10, "4bc7f5d6ea177d836e025b6079950c03", "audit_polymarket_sector_bleed.py", "Polymarket sector bleed auditor"),
+    (11, "71c573082017b0738a98cdd9f61525e2", "audit_polymarket_kelly_drawdown.py", "Polymarket fractional-Kelly drawdown auditor"),
+    (12, "19481e11d47856992ff1066d5de55a19", "audit_b2b_eng_to_gtm_velocity.py", "B2B engineering-to-GTM velocity audit"),
+    (13, "f960335da353b442250e1385792b7e0c", "audit_polymarket_negrisk_fee_drag.py", "Polymarket NegRisk fee-drag auditor"),
+    (14, "b71aa812a6b9e15db003c57dfca9543a", "match_b2b_abm_stealth_signals.py", "B2B stealth ABM domain matcher"),
+    (15, "cc30853c178451ef4b33be47d58bf37d", "query_tibo_samples_sql.py", "Zero-clone SQLite sample evaluator"),
+    (16, "e8511ce09366e0d1a81cf0c30becfc58", "audit_b2b_blitzscaler_ad_efficiency.py", "B2B blitzscaler ad-efficiency audit"),
+    (17, "586f30b31abfe182157b12db100531d1", "audit_polymarket_maker_rebate_illusion.py", "Polymarket maker-rebate illusion auditor"),
+    (18, "71e140c87cfc23acb8daf3b025cb67a9", "try_tibo_buyer_fit.py", "Zero-clone buyer-fit evaluator"),
+    (19, "ab8214601086f3c452dfcc50aa15368e", "match_b2b_872_targets.py", "872-domain batch target matcher"),
+    (20, "13f9fbc071c698f33c4d5b93cc28fce5", "screen_polymarket_followed_wallets.py", "Polymarket followed-wallet screener"),
+    (21, "0b493f11432aac008e8f81efbfdb8a03", "preview_and_order_tibo_slice.py", "5-SKU slice previewer and order composer"),
+    (22, "3d2c8d50df374dce7b93f92731a15c73", "calc_b2b_abm_signal_roi.py", "B2B ABM signal ROI calculator"),
+    (23, "2295d2c809a1ddade62d7d5a4bc91ce4", "match_b2b_928_expanded_targets.py", "928-company expanded B2B matcher"),
+    (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py", "Polymarket basket NegRisk auditor"),
+    (25, "1d3f68205c0f38c51ef3767ee624c9b5", "inspect_and_order_from_v080_release.py", "Release v0.8.0 tarball inspector and order CLI"),
+    (26, "2c4e8094400e6666d33326239aa24ebb", "screen_active_polymarket_50_cliffs.py", "Active 50-market Polymarket liquidity-cliff screener"),
+    (27, "5d454b849bafbf9b9c7ac9c79f5f1841", "inspect_and_order_from_v090_release.py", "Release v0.9.0 cliff bundle inspector and order CLI"))
+PUBLIC_GISTS = tuple({"number": n, "gist_id": g, "short_id": g[:8], "filename": f, "title": t,
+                      "url": "https://gist.github.com/tibo-official/" + g} for n, g, f, t in GIST_ROWS)
+TARGET_LINE_PREFIX, CUSTOM_LINE_PREFIX = "Target: ", "Custom harvest target: "
+TARGET_BEARING_PREFIXES = (TARGET_LINE_PREFIX, CUSTOM_LINE_PREFIX)
+TARGET_CAP, MAX_TARGETS = 25, 5000
+NO_PAY_LINE = ("Payment: none with this request. No wallet connection, address or transfer is needed; the desk "
+               "confirms the scope and the deliverable row count (it can be 0) first.")
+FULFILL_NO_PAY_LINE = ("Fulfillment: custom_harvest (no_pay=true). At least one target is outside the verified "
+                       "sample, so this whole ask is a quote-first custom live harvest.")
+NO_PAY_FORBIDDEN = ("payment instruction", "send exactly", "settlement network", "receive address", "single transfer",
+                    "token contract")
+TARGET_CSVS = {"b2b-verified-coverage.csv": "domain", "ats-snapshot-25-sample.csv": "company_domain",
+               "ads-radar-25-sample.csv": "target_domain"}
+POLY_CSV = "poly-audit-50-sample.csv"
+_SPLIT_RE = re.compile(r"[\s,;|\"'<>(){}\[\]]+")
+_DOMAIN_RE = re.compile(r"(?=.{3,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
+_POLY_ID_RE = re.compile(r"0x[0-9a-fA-F]{4}\.\.\.[0-9a-fA-F]{4}")
+_WALLET_FIND_RE = re.compile(r"(?<![0-9A-Za-z])0x[0-9a-fA-F]{40}(?![0-9A-Za-z])")
+_WALLET_LIKE_RE = re.compile(r"0x[0-9a-fA-F]{4,}|(?<![0-9A-Za-z])(?:T[1-9A-HJ-NP-Za-km-z]{33}|"
+                             r"[1-9A-HJ-NP-Za-km-z]{32,44})(?![0-9A-Za-z])")
 # Why: V10-03 / V13-02 - the public Issue promises a public thread reply and never a private / email-only one; the
 # mailto promises a private email reply and never a public thread. Each URL carries exactly one channel.
 ISSUE_REPLY = ("Reply channel: public GitHub Issue. The quote reply will be posted on this public GitHub Issue "
@@ -1538,7 +1602,7 @@ def _enc(value):
     return urllib.parse.quote(value, safe="")
 
 
-def build_quote(slice_id, rail_key, channel):
+def build_quote(slice_id, rail_key, channel, match=None):
     s, rail = resolve_slice(slice_id), resolve_rail(rail_key)
     if channel not in CHANNELS:
         raise CliError("UNKNOWN_CHANNEL", "channel must be one of %s" % ", ".join(CHANNELS))
@@ -1561,6 +1625,8 @@ def build_quote(slice_id, rail_key, channel):
         "Settlement network: " + rail["label"],
         instruction,
         "Checkout: " + CHECKOUT_URL + s["hash"],
+    ] + (target_block(match, channel) + ["Fulfillment: in_stock (no_pay=false); every submitted target matched the "
+                                         "verified sample."] if match else []) + [
         "Request: please confirm the quote for this ticket.",
     ]
     short = " \u00b7 ".join([s["ticket_request_id"], s["sku"], s["scope"], s["label"]])
@@ -1588,7 +1654,193 @@ def build_quote(slice_id, rail_key, channel):
         "base_amount_micro": base, "salt_micro": salt, "salt_nonce": nonce, "amount_due_micro": due,
         "amount_due": amount, "payment_instruction": instruction, "stock_line": stock_line(s),
         "channel": channel, "url_kind": url_kind, "url": url, "body": body,
+        "fulfillment": fulfillment(match), "no_pay": False, "live_links": live_links(),
     }
+
+
+def fulfillment(match):
+    m = match or {"matched": [], "unmatched": [], "wallets": 0, "wallets_unmatched": 0}
+    unmatched = len(m["unmatched"]) + m["wallets_unmatched"]
+    return {"fulfillment_mode": "custom_harvest" if unmatched else "in_stock", "no_pay": bool(unmatched),
+            "matched_count": len(m["matched"]), "unmatched_count": unmatched,
+            "unmatched_targets": list(m["unmatched"][:TARGET_CAP]), "matched_wallets": m["wallets"] - m["wallets_unmatched"],
+            "unmatched_wallets": m["wallets_unmatched"]}
+
+
+def target_block(match, channel):
+    """Public Issue: counts only (V10-03). Private mailto: one Target line per matched domain (V32-03), zero wallets."""
+    m = match
+    lines = ["Targets: %d submitted (%d domains, %d wallets); %d matched, %d custom harvest." % (
+        len(m["matched"]) + len(m["unmatched"]) + m["wallets"], len(m["matched"]) + len(m["unmatched"]), m["wallets"],
+        len(m["matched"]) + m["wallets"] - m["wallets_unmatched"], len(m["unmatched"]) + m["wallets_unmatched"])]
+    if channel == "issue":
+        return lines + ["Target names are withheld from this public thread; wallet addresses are never included."]
+    sample = m["matched"][:TARGET_CAP]
+    lines.append("Matched domains: %d (%d listed below)" % (len(m["matched"]), len(sample)))
+    lines += [TARGET_LINE_PREFIX + d for d in sample]
+    lines += [CUSTOM_LINE_PREFIX + d for d in m["unmatched"][:TARGET_CAP]]
+    more = max(len(m["matched"]) - TARGET_CAP, 0) + max(len(m["unmatched"]) - TARGET_CAP, 0)
+    if more:
+        lines.append("Targets not listed: %d more (I will attach the full list)." % more)
+    if m["wallets"]:
+        lines.append("Wallets: %d submitted (%d matched by sample fingerprint, %d custom harvest); addresses withheld, "
+                     "shared privately on request." % (m["wallets"], m["wallets"] - m["wallets_unmatched"],
+                                                       m["wallets_unmatched"]))
+    return lines
+
+
+def custom_stock_line(unmatched, total):
+    return ("Stock: %s \u2014 %d of %d target(s) are outside the verified sample, so this whole ask is quoted as a %s. "
+            "Nothing is due now; the desk confirms the scope and states the deliverable row count (it can be 0) "
+            "before any quote." % (LIVE_HARVEST, unmatched, total, LIVE_HARVEST))
+
+
+def build_scope_request(slice_id, channel, match):
+    """V32-04 / V27-01: quote-first custom harvest scope request - no rail, amount, price or payment instruction."""
+    s = resolve_slice(slice_id)
+    if channel not in CHANNELS:
+        raise CliError("UNKNOWN_CHANNEL", "channel must be one of %s" % ", ".join(CHANNELS))
+    fill = fulfillment(match)
+    total = len(match["matched"]) + len(match["unmatched"]) + match["wallets"]
+    ref_fields = {"ticket": s["ticket_request_id"], "slice": s["id"], "snapshot_utc": SNAPSHOT_UTC,
+                  "fulfillment_mode": fill["fulfillment_mode"], "unmatched_count": fill["unmatched_count"]}
+    scope_ref = "S-" + sha256_hex(canonical_dumps(ref_fields).encode("utf-8"))[:12].upper()
+    stock = custom_stock_line(fill["unmatched_count"], total)
+    lines = ["Self-serve scope ticket: " + s["ticket_request_id"],
+             "Scope request reference: " + scope_ref,
+             "SKU: " + s["sku"],
+             "Scope: %s (%s)" % (s["label"], s["id"]),
+             "Catalog snapshot (UTC): " + SNAPSHOT_UTC,
+             stock] + target_block(match, channel) + [
+             FULFILL_NO_PAY_LINE, NO_PAY_LINE,
+             "Request: please confirm the scope and the deliverable row count for this ticket before any quote."]
+    short = " \u00b7 ".join([s["ticket_request_id"], s["sku"], s["scope"], "scope confirmation"])
+    if channel == "issue":
+        body = "\n".join(lines + [ISSUE_REPLY, ISSUE_SAFETY])
+        # Why: the Issue Form `sku` dropdown option embeds the flat price, so a no-pay request leaves it unset.
+        params = [("template", ISSUE_TEMPLATE), ("title", ISSUE_TITLE_PREFIX + short), ("targets", body)]
+        url = ISSUE_BASE + "?" + "&".join("%s=%s" % (k, _enc(v)) for k, v in params)
+        url_kind = "github_issue"
+    else:
+        body = "\n".join(lines + [EMAIL_REPLY])
+        subject = "%s | Scope confirmation, no payment | %s | %s" % (s["ticket_request_id"], s["sku"], s["scope"])
+        url = "mailto:%s?subject=%s&body=%s" % (CONTACT_EMAIL, _enc(subject), _enc(body))
+        url_kind = "mailto"
+    return {"schema": QUOTE_SCHEMA, "tool_version": TOOL_VERSION, "snapshot_utc": SNAPSHOT_UTC,
+            "quote_ref": scope_ref, "slice": s["id"], "sku": s["sku"], "label": s["label"],
+            "ticket_request_id": s["ticket_request_id"], "price_usd": s["price_usd"],
+            "stock_status": "custom_live_harvest", "preview_slice_rows": s["preview_slice_rows"],
+            "matched_total": s["matched_total"], "preview_rows_sha256": s["preview_rows_sha256"], "rail": None,
+            "base_amount_micro": None, "salt_micro": None, "salt_nonce": None, "amount_due_micro": None,
+            "amount_due": None, "payment_instruction": None, "stock_line": stock, "channel": channel,
+            "url_kind": url_kind, "url": url, "body": body, "fulfillment": fill, "no_pay": True,
+            "target_sample": match["matched"][:TARGET_CAP] if channel == "email" else [], "live_links": live_links()}
+
+
+def compose(slice_id, rail_key, channel, match=None):
+    """Any unmatched target forces the no-pay scope request; only an all-matched (or target-free) ask is priced."""
+    if match and fulfillment(match)["no_pay"]:
+        return build_scope_request(slice_id, channel, match)
+    if rail_key is None:
+        raise CliError("RAIL_REQUIRED", "pass --rail for a priced quote (an all-matched or target-free ask)")
+    q = build_quote(slice_id, rail_key, channel, match)
+    q["target_sample"] = match["matched"][:TARGET_CAP] if match and channel == "email" else []
+    return q
+
+
+def live_links():
+    return {"releases": [dict(BUYER_BUNDLE, role="buyer quickstart bundle"),
+                         dict(DEMO_BUNDLE, role="free demo preview bundle")],
+            "public_gists": [dict(g) for g in PUBLIC_GISTS]}
+
+
+def live_link_lines():
+    out = ["Live downloads and companion tools (verify offline; no wallet, nothing to pay):"]
+    out += ["  GitHub Release %s %s %s (%d bytes, SHA-256 %s): %s" % (
+        r["release"], r["role"], r["archive"], r["bytes"], r["sha256"], r["release_url"]) for r in live_links()["releases"]]
+    out.append("  %d live Public Gists (#1-#%d), stdlib-only, verify offline:" % (len(PUBLIC_GISTS), len(PUBLIC_GISTS)))
+    out += ["  Public Gist #%d (%s) %s, %s: %s" % (g["number"], g["short_id"], g["filename"], g["title"], g["url"])
+            for g in PUBLIC_GISTS]
+    return out
+
+
+def strip_pinned_gists(text):
+    # Why: Gists #2/#3/#9/#27 have 0-free 32-hex ids that look Base58; only these exact pinned ids are exempt.
+    for g in PUBLIC_GISTS:
+        text = text.replace(g["gist_id"], "")
+    return text
+
+
+# ---------------------------------------------------------------- targets (offline, pinned local samples)
+
+def normalize_host(raw):
+    d = re.sub(r"^[a-z][a-z0-9+.-]*://", "", str(raw or "").strip().lower()).lstrip("/")
+    d = re.split(r"[/?#\\]", d)[0].rsplit("@", 1)[-1].split(":")[0].rstrip(".")
+    while d.startswith("www.") and d.count(".") > 1:
+        d = d[4:]
+    return d if _DOMAIN_RE.match(d) else ""
+
+
+def scan_targets(text):
+    """(domains, wallets) in first-seen order; wallet-like non-addresses are dropped, never echoed."""
+    domains, wallets = {}, {}
+    for line in text.replace("\\/", "/").splitlines():
+        for w in _WALLET_FIND_RE.findall(line):
+            wallets.setdefault(w.lower(), True)
+        for tok in _SPLIT_RE.split(_WALLET_FIND_RE.sub(" ", line)):
+            host = normalize_host(tok) if "." in tok else ""
+            if host and not _WALLET_LIKE_RE.search(host):
+                domains.setdefault(host, True)
+    if len(domains) + len(wallets) > MAX_TARGETS:
+        raise CliError("TOO_MANY_TARGETS", "at most %d targets per quote" % MAX_TARGETS)
+    return list(domains), list(wallets)
+
+
+def load_target_catalog(samples_dir, pins=None):
+    """Domain + wallet-fingerprint catalog from the pinned sample CSVs; any missing / tampered file fails closed."""
+    pins = pins or SAMPLE_CSVS
+    if samples_dir is None or not os.path.isdir(str(samples_dir)):
+        raise CliError("SAMPLES_REQUIRED", "--targets / --match-file need the public sample CSVs: run inside a "
+                       "polyedge-audit clone or pass --samples-dir DIR", 2)
+    domains, fingerprints = {}, set()
+    for name in sorted(set(TARGET_CSVS) | {POLY_CSV}):
+        blob = _read_limited(os.path.join(str(samples_dir), name))
+        if sha256_hex(blob) != pins[name]["sha256"]:
+            raise CliError("TAMPERED", "SHA-256 mismatch %s: refusing to match targets" % name, 2)
+        rows = list(csv.DictReader(io.StringIO(blob.decode("utf-8-sig"), newline="")))
+        if name == POLY_CSV:
+            fingerprints.update((r.get("wallet") or "")[2:6].lower() + (r.get("wallet") or "")[-4:].lower()
+                                for r in rows if _POLY_ID_RE.fullmatch(r.get("wallet") or ""))
+            continue
+        for r in rows:
+            host = normalize_host(r.get(TARGET_CSVS[name]) or "")
+            if host:
+                domains.setdefault(host, name)
+    return {"domains": domains, "fingerprints": fingerprints}
+
+
+def match_targets(catalog, domains, wallets):
+    matched, unmatched = set(), []
+    for host in domains:
+        labels = host.split(".")
+        hit = next((".".join(labels[i:]) for i in range(len(labels) - 1) if ".".join(labels[i:]) in catalog["domains"]),
+                   None)
+        matched.add(hit) if hit else unmatched.append(host)
+    # Why: the public sample keeps only first4...last4 hex of each wallet, so a full address matches on that fingerprint.
+    w_miss = sum(1 for w in wallets if (w[2:6] + w[-4:]) not in catalog["fingerprints"])
+    return {"matched": sorted(matched), "unmatched": unmatched, "wallets": len(wallets), "wallets_unmatched": w_miss}
+
+
+def read_match_inputs(targets=None, match_file=None):
+    text = (targets or "").replace(",", "\n")
+    if match_file:
+        if os.path.splitext(str(match_file))[1].lower() not in (".txt", ".csv", ".jsonl"):
+            raise CliError("BAD_MATCH_FILE", "--match-file must be a .txt, .csv or .jsonl file")
+        text += "\n" + _read_limited(match_file).decode("utf-8-sig", "replace")
+    domains, wallets = scan_targets(text)
+    if not domains and not wallets:
+        raise CliError("NO_TARGETS", "no domains or 0x wallet addresses found in --targets / --match-file")
+    return domains, wallets
 
 
 def split_url(url):
@@ -1883,6 +2135,72 @@ def audit_quote(q):
         errs.append("V13-04 live-stock slice wording")
     for what, text in (("quote URL", q["url"]), ("payment instruction", q["payment_instruction"])):
         errs.extend("%s %s %s" % (code, what, detail) for code, detail in markup_problems(text))
+    return errs
+
+
+def audit_scope_request(q, private_names=()):
+    """V32-04 / V27-02: a custom harvest scope request carries zero amounts, rails, prices or payment instructions."""
+    errs = []
+    fill = q.get("fulfillment") or {}
+    if (fill.get("fulfillment_mode"), fill.get("no_pay"), q.get("no_pay")) != ("custom_harvest", True, True) or \
+            fill.get("unmatched_count", 0) <= 0 or q.get("stock_status") != "custom_live_harvest":
+        errs.append("V32-04 scope request must be fulfillment_mode=custom_harvest, no_pay=true with unmatched targets")
+    if any(q.get(k) is not None for k in ("rail", "amount_due", "amount_due_micro", "payment_instruction")):
+        errs.append("V32-04 scope request must not carry a rail, amount or payment instruction")
+    decoded = _url_text(q["url"])
+    lines = decoded.split("\n")
+    plain = "\n".join(x for x in lines if not x.startswith(TARGET_BEARING_PREFIXES))
+    layers = decode_layers(plain)
+    if any(_AMOUNT_RE.search(v) or _ASSET_AMOUNT_RE.search(v) or _DOLLAR_AMOUNT_RE.search(v) or "$" in v or
+           _PAY_AMOUNT_RE.search(v) for v in layers):
+        errs.append("V32-04 scope request carries an amount or price")
+    if any(w in fold_words(v) for v in layers for w in (fold_words(x) for x in NO_PAY_FORBIDDEN)):
+        errs.append("V32-04 scope request carries payment-instruction wording")
+    if FULFILL_NO_PAY_LINE not in plain or NO_PAY_LINE not in plain or q["stock_line"] not in plain:
+        errs.append("V32-04 scope request must state custom_harvest / no payment")
+    full = decode_url_text(q["url"])
+    if _EVM_ADDR_RE.search(full) or _TRON_ADDR_RE.search(full) or _B58_RUN_RE.search(strip_pinned_gists(full)) or \
+            any(r["contract_address"].lower() in full.lower() or r["contract_address_masked"].lower() in full.lower()
+                for r in RAILS):
+        errs.append("V27-02 scope request URL carries a wallet / contract address")
+    listed = [x[len(TARGET_LINE_PREFIX):] for x in lines if x.startswith(TARGET_LINE_PREFIX)]
+    if listed != list(q.get("target_sample", [])) or listed != sorted(set(listed)):
+        errs.append("V32-03 Target lines must be exactly the sorted matched-domain sample")
+    split = split_url(q["url"])
+    params = urllib.parse.parse_qsl(split.query, keep_blank_values=True) if split else []
+    low = decoded.lower()
+    if q["channel"] == "issue":
+        if not q["url"].startswith(ISSUE_BASE + "?") or [k for k, _v in params] != ["template", "title", "targets"]:
+            errs.append("V10-03 scope request Issue URL shape")
+        if ISSUE_REPLY not in decoded or not _PUBLIC_REPLY_RE.search(decoded):
+            errs.append("V10-03 public Issue must promise a public thread reply")
+        bad = [p for p in ISSUE_FORBIDDEN if p in low] + issue_url_private_wording(q["url"])
+        if bad or CONTACT_EMAIL in low:
+            errs.append("V13-02 private / email wording in public Issue URL: %s" % ",".join(bad or ["contact"]))
+        if listed or any(x.startswith(TARGET_BEARING_PREFIXES) for x in lines) or \
+                any(re.search(r"(?<![a-z0-9.-])%s(?![a-z0-9-])" % re.escape(n), low) for n in private_names):
+            errs.append("V10-03 public Issue URL leaks a raw target name")
+    else:
+        if split is None or split.scheme != "mailto" or urllib.parse.unquote(split.path) != CONTACT_EMAIL or \
+                [k for k, _v in params] != ["subject", "body"]:
+            errs.append("V16-05 mailto recipient / fields")
+        errs.extend("%s mailto URL %s" % p for p in mailto_url_problems(q["url"]) if p[0] == "V19-03")
+        if EMAIL_REPLY not in decoded or _PUBLIC_REPLY_RE.search(decoded):
+            errs.append("V10-03 mailto must promise only a private email reply")
+    errs.extend("%s scope request URL %s" % (code, detail) for code, detail in markup_problems(q["url"]))
+    return errs
+
+
+def audit_any(q, private_names=()):
+    if q.get("no_pay"):
+        return audit_scope_request(q, private_names)
+    errs = audit_quote(q)
+    listed = [x[len(TARGET_LINE_PREFIX):] for x in _url_text(q["url"]).split("\n") if x.startswith(TARGET_LINE_PREFIX)]
+    if listed != list(q.get("target_sample", [])):
+        errs.append("V32-03 Target lines must be exactly the sorted matched-domain sample")
+    if q["channel"] == "issue" and any(re.search(r"(?<![a-z0-9.-])%s(?![a-z0-9-])" % re.escape(n),
+                                                 _url_text(q["url"]).lower()) for n in private_names):
+        errs.append("V10-03 public Issue URL leaks a raw target name")
     return errs
 
 
@@ -2446,8 +2764,94 @@ def self_test(source=None):
                                                                 "%26%2348%3B"))),
         ("strict JSON rejects NaN and duplicate keys", _rejects('{"a": NaN}') and _rejects('{"a": 1, "a": 2}')),
         ("zero network imports", network_imports(source) == []),
-    ]
+    ] + _v32_checks()
     return [(name, bool(ok)) for name, ok in checks]
+
+
+SELF_TEST_TARGET_CSVS = {
+    "b2b-verified-coverage.csv": "domain,in_ats_pool\nacme.co.uk,true\nbeta.com,true\n",
+    "ats-snapshot-25-sample.csv": "company_domain\ngamma.io\n", "ads-radar-25-sample.csv": "target_domain\nbeta.com\n",
+    POLY_CSV: "wallet,user_name\n0x9b3d...7422,sample_trader_01\n"}
+
+
+def _v32_checks():
+    """V32-03 / V32-04 / V27-02 + v0.9.1 / 27-Gist pointers against a synthetic, self-pinned samples directory."""
+    sid = "b2b-intent-25:quadrant:dual_blitzscaler"
+    out = []
+
+    def case(name, fn):
+        try:
+            out.append((name, bool(fn())))
+        except Exception as exc:  # noqa: BLE001 - every failure must surface as a failed check
+            out.append(("%s (%s: %s)" % (name, type(exc).__name__, exc), False))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in SELF_TEST_TARGET_CSVS.items():
+            with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
+                fh.write(body)
+        pins = dict((n, {"sha256": sha256_hex(b.encode("utf-8"))}) for n, b in SELF_TEST_TARGET_CSVS.items())
+        cat = load_target_catalog(tmp, pins)
+
+        def ask(text, channel="email", rail=None):
+            d, w = read_match_inputs(text)
+            m = match_targets(cat, d, w)
+            q = compose(sid, rail, channel, m)
+            return q, audit_any(q, tuple(d))
+
+        mix, mix_errs = ask("https://jobs.acme.co.uk/x, unknownxyz.example")
+        body = _url_text(mix["url"]).split("\n")
+        case("V32-04 mixed hit+miss --targets -> custom_harvest / no_pay, zero rail / amount / instruction", lambda: (
+            not mix_errs and (mix["fulfillment"]["fulfillment_mode"], mix["no_pay"]) == ("custom_harvest", True) and
+            mix["rail"] is None and mix["amount_due"] is None and not _AMOUNT_RE.search(_url_text(mix["url"])) and
+            "$" not in _url_text(mix["url"])))
+        case("V32-03 one Target line per matched domain; misses are Custom harvest target lines", lambda: (
+            [x for x in body if x.startswith(TARGET_LINE_PREFIX)] == ["Target: acme.co.uk"] and
+            CUSTOM_LINE_PREFIX + "unknownxyz.example" in body))
+        pub, pub_errs = ask("acme.co.uk,unknownxyz.example", "issue")
+        case("V10-03 public Issue scope request: counts only, no sku price option, zero target names", lambda: (
+            not pub_errs and "acme.co.uk" not in _url_text(pub["url"]) and
+            "unknownxyz" not in _url_text(pub["url"]) and "sku=" not in pub["url"]))
+        hit, hit_errs = ask("acme.co.uk,beta.com,gamma.io", rail="base-usdc")
+        case("V32-04 pure all-matched list stays in_stock with exactly one salted amount", lambda: (
+            not hit_errs and (hit["fulfillment"]["fulfillment_mode"], hit["no_pay"]) == ("in_stock", False) and
+            _AMOUNT_RE.findall(_url_text(hit["url"])) == [hit["amount_due"]] and
+            [x for x in _url_text(hit["url"]).split("\n") if x.startswith(TARGET_LINE_PREFIX)] ==
+            ["Target: acme.co.uk", "Target: beta.com", "Target: gamma.io"]))
+        wal, wal_errs = ask("beta.com 0x9b3d%s7422 0x%s" % ("ab" * 16, "cd" * 20))
+        case("V27-02 mixed domains + wallets: unmatched wallet forces no_pay, zero wallet strings", lambda: (
+            not wal_errs and wal["fulfillment"]["unmatched_wallets"] == 1 and wal["no_pay"] is True and
+            "9b3d" not in canonical_dumps(wal) and "cdcdcd" not in canonical_dumps(wal)))
+        case("scope request audit rejects an amount / price / instruction / wallet / in_stock flag", lambda: all(
+            audit_scope_request(x, ("unknownxyz.example",)) for x in (
+                dict(mix, url=mix["url"] + _enc("\nsend exactly 59.001234 USDC")),
+                dict(mix, url=mix["url"] + _enc("\nPrice: $59")),
+                dict(mix, url=mix["url"] + _enc("\nPayment instruction: later")),
+                dict(mix, url=mix["url"] + _enc("\n0x" + "ab" * 20)),
+                dict(mix, url=mix["url"] + _enc("\nTarget: unknownxyz.example")),
+                dict(mix, fulfillment=dict(mix["fulfillment"], fulfillment_mode="in_stock")),
+                dict(mix, rail={"key": "base-usdc"}))))
+        case("priced quote without --rail and tampered / missing samples fail closed", lambda: (
+            _raises_cli(lambda: ask("acme.co.uk")) and
+            _raises_cli(lambda: load_target_catalog(tmp, dict(pins, **{POLY_CSV: {"sha256": "0" * 64}}))) and
+            _raises_cli(lambda: load_target_catalog(os.path.join(tmp, "missing"), pins)) and
+            _raises_cli(lambda: read_match_inputs("hello world"))))
+    links = live_links()
+    text = "\n".join(live_link_lines() + [build_parser().format_help()])
+    case("live GitHub Release v0.9.1 + v0.7.0 and 27 Public Gists #1-#27, zero wallet strings", lambda: (
+        [r["release"] for r in links["releases"]] == ["v0.9.1", "v0.7.0"] and
+        BUYER_BUNDLE["sha256"] == "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10" and
+        [g["number"] for g in links["public_gists"]] == list(range(1, 28)) and
+        all(g["url"] in text for g in PUBLIC_GISTS) and BUYER_BUNDLE["release_url"] in text and
+        not _B58_RUN_RE.search(strip_pinned_gists(text)) and not _EVM_ADDR_RE.search(text)))
+    return out
+
+
+def _raises_cli(fn):
+    try:
+        fn()
+    except CliError:
+        return True
+    return False
 
 
 def _rejects(text):
@@ -2465,7 +2869,8 @@ def build_parser():
                                 description="Offline polyedge-audit sample verifier and stablecoin quote composer.",
                                 formatter_class=argparse.RawDescriptionHelpFormatter,
                                 epilog="Related: `python3 scripts/match_my_targets.py --help` checks your own domains "
-                                       "or Polymarket filters\nagainst the same catalog offline before you quote.")
+                                       "or Polymarket filters\nagainst the same catalog offline before you quote.\n\n" +
+                                       "\n".join(live_link_lines()))
     p.add_argument("--self-test", action="store_true", help="run the built-in offline self-test and exit")
     p.add_argument("--version", action="version", version="%(prog)s " + TOOL_VERSION + " (snapshot " +
                    SNAPSHOT_UTC + ")")
@@ -2479,14 +2884,38 @@ def build_parser():
     vl.add_argument("--json", action="store_true")
     q = sub.add_parser("quote", help="compose a deterministic single-amount stablecoin quote request")
     q.add_argument("--slice", required=True, help="slice id from list-slices (a #checkout= hash also works)")
-    q.add_argument("--rail", required=True, help="one of: " + ", ".join(r["key"] for r in RAILS))
+    q.add_argument("--rail", help="one of: %s (required for a priced quote; ignored for a no-pay custom harvest)"
+                   % ", ".join(r["key"] for r in RAILS))
     q.add_argument("--channel", required=True, choices=CHANNELS,
                    help="issue = public GitHub Issue thread reply; email = private email reply")
+    q.add_argument("--targets", help="comma-separated domains/URLs and/or 0x wallets, e.g. stripe.com,unknownxyz.example")
+    q.add_argument("--match-file", help="local .txt/.csv/.jsonl of target domains/URLs and/or 0x wallets")
+    q.add_argument("--samples-dir", help="directory holding the pinned public sample CSVs (default: auto-discover)")
     q.add_argument("--json", action="store_true")
     return p
 
 
+def render_scope_request(q):
+    fill = q["fulfillment"]
+    chan = ("public GitHub Issue (world-readable thread reply)" if q["channel"] == "issue"
+            else "private email to %s (private email reply)" % CONTACT_EMAIL)
+    lines = ["quote_and_verify.py quote (offline: nothing was sent)",
+             "Slice:    %s \u2014 %s" % (q["slice"], q["label"]),
+             "SKU:      %s" % q["sku"],
+             "Stock:    " + q["stock_line"][len("Stock: "):],
+             "Fulfillment: %s (no_pay=%s, matched=%d, unmatched=%d)" % (
+                 fill["fulfillment_mode"], fill["no_pay"], fill["matched_count"], fill["unmatched_count"]),
+             "Ticket:   %s   Scope ref: %s" % (q["ticket_request_id"], q["quote_ref"]),
+             "Channel:  " + chan, "",
+             "NO PAYMENT: quote-first custom live harvest scope request with zero payment instructions (V32-04).", "",
+             ("Open this prefilled public GitHub Issue (review it before submitting):" if q["channel"] == "issue" else
+              "Open this prefilled mailto URL in your mail client (this script never sends mail):"), q["url"], ""]
+    return "\n".join(lines + live_link_lines()) + "\n"
+
+
 def render_quote(q):
+    if q.get("no_pay"):
+        return render_scope_request(q)
     rail = q["rail"]
     chan = ("public GitHub Issue (world-readable thread reply)" if q["channel"] == "issue"
             else "private email to %s (private email reply)" % CONTACT_EMAIL)
@@ -2510,7 +2939,9 @@ def render_quote(q):
                   "Want a private reply instead? Re-run with --channel email."]
     else:
         lines += ["Open this prefilled mailto URL in your mail client (this script never sends mail):", q["url"]]
-    return "\n".join(lines) + "\n"
+    if q["fulfillment"]["matched_count"] or q["fulfillment"]["matched_wallets"]:
+        lines += ["", "Fulfillment: in_stock (no_pay=False, matched=%d, unmatched=0)" % q["fulfillment"]["matched_count"]]
+    return "\n".join(lines + [""] + live_link_lines()) + "\n"
 
 
 def _emit_json(obj):
@@ -2543,8 +2974,13 @@ def main(argv=None):
                 sys.stdout.write(render_verify(rep))
             return 0 if rep["status"] == "VERIFIED" else 2
         if args.command == "quote":
-            q = build_quote(args.slice, args.rail, args.channel)
-            errs = audit_quote(q)
+            match, names = None, ()
+            if args.targets or args.match_file:
+                domains, wallets = read_match_inputs(args.targets, args.match_file)
+                catalog = load_target_catalog(args.samples_dir or discover_inputs()[0])
+                match, names = match_targets(catalog, domains, wallets), tuple(domains)
+            q = compose(args.slice, args.rail, args.channel, match)
+            errs = audit_any(q, names)
             if errs:
                 raise CliError("COMPLIANCE", "; ".join(errs), 2)
             if args.json:

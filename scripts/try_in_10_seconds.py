@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""polyedge-audit 10-second quickstart (Python 3.9+, stdlib only, offline): verify samples, print proofs, quote."""
+"""polyedge-audit 10-second quickstart (Python 3.9+, stdlib only, offline): verify samples, print proofs, quote.
+
+Any unmatched domain or wallet (--domain / --targets / --match-file, mixed hit+miss lists included) turns the whole ask
+into a quote-first custom live harvest: fulfillment_mode=custom_harvest, no_pay=true, zero payment instructions
+(V32-04). Private mailto bodies carry one `Target: <domain>` line per matched domain (V32-03) and zero wallets (V27-02).
+Live pointers: GitHub Release v0.9.1 buyer bundle, Release v0.7.0 free demo and 27 Public Gists (#1-#27).
+"""
 import sys
 sys.dont_write_bytecode = True
 
@@ -15,7 +21,7 @@ PINS = {
 EMAIL = "tibo95271@gmail.com"
 ISSUE_BASE = "https://github.com/tibo-official/polyedge-audit/issues/new"
 TEMPLATE = "sample-quote-request.yml"
-ORDER_SCHEMA, ORDER_CAP, ORDER_COUNT_MAX, TOOL_VERSION = "polyedge-audit-order-request/v1", 25, 5000, "1.1.0"
+ORDER_SCHEMA, ORDER_CAP, ORDER_COUNT_MAX, TOOL_VERSION = "polyedge-audit-order-request/v1", 25, 5000, "1.2.0"
 # Why: inquiry_desk.parse_embedded_order_request_json() rejects any top-level key outside this exact 18-key allowlist.
 ORDER_KEYS = ("cohort_sha256", "free_demo_bundle_release_v070", "in_stock_or_custom_no_pay", "matched_domain_count",
               "matched_domains_sample", "mode", "price_usd", "private_email_mailto_url", "public_github_issue_url",
@@ -28,15 +34,47 @@ DEMO_SHA256 = "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17"
 DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.7.0.tar.gz", "bytes": 4660,
                "sha256": DEMO_SHA256, "release_url": DEMO_URL,
                "download_url": RELEASE_BASE + "download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
-BUYER_URL = RELEASE_BASE + "tag/v0.8.0"
-BUYER_BUNDLE = {"release": "v0.8.0", "archive": "polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz", "bytes": 34895,
-                "sha256": "28c08bcdd63b76cd96ea27fe637d48e1a902c9944b21e5b4206fa15559ed7bd4", "release_url": BUYER_URL,
-                "download_url": RELEASE_BASE + "download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz"}
+BUYER_URL = RELEASE_BASE + "tag/v0.9.1"
+BUYER_BUNDLE = {"release": "v0.9.1", "archive": "polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz", "bytes": 127729,
+                "sha256": "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10", "release_url": BUYER_URL,
+                "download_url": RELEASE_BASE + "download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz"}
+# Why: agent_order_protocol_cli / inquiry_desk accept only this 5-key v0.7.0 pin; Release v0.9.1 and the Gists stay in stdout / --json.
+ORDER_DEMO_KEYS = ("archive", "bytes", "download_url", "release", "sha256")
+GIST_ROWS = (
+    (1, "4512c0ee13a391d9e200e0d3cd75f686", "polymarket_word_boundary_classifier.py", "Polymarket word-boundary sector classifier"),
+    (2, "241deb26a9296a2129154d6aa8ab54fd", "polymarket_maker_rebate_mirage_filter.py", "Polymarket maker-rebate mirage filter"),
+    (3, "75ab24846ce8d27a481a8af49814c977", "multi_ats_33x_delta_poller.py", "Multi-ATS 33.3x delta poller"),
+    (4, "a6328ec6f3ea69205a4522b9c159a73c", "google_ads_field14_domain_binder.py", "Google Ads field-14 domain binder"),
+    (5, "0a343c8bba98c93d6e6ade47aa81044f", "reproduce_polymarket_decay.py", "Polymarket execution-delay decay reproducer"),
+    (6, "13991cbe6e2676798c55dd29042ff759", "verify_tibo_sample_or_bundle.py", "Sample CSV and bundle verifier"),
+    (7, "e7c08ac7c05326ce2a2e78b96aa6d03d", "query_b2b_intent_quadrants.py", "B2B ATS x Google Ads quadrant explorer"),
+    (8, "0df665aa8f1d24114ab6ad8bb2d71109", "benchmark_ats_hiring_signals.py", "ATS hiring velocity benchmark"),
+    (9, "596669ff84cecf1ad56b161143359648", "audit_b2b_google_ads_signals.py", "Google Ads creative density vs hiring audit"),
+    (10, "4bc7f5d6ea177d836e025b6079950c03", "audit_polymarket_sector_bleed.py", "Polymarket sector bleed auditor"),
+    (11, "71c573082017b0738a98cdd9f61525e2", "audit_polymarket_kelly_drawdown.py", "Polymarket fractional-Kelly drawdown auditor"),
+    (12, "19481e11d47856992ff1066d5de55a19", "audit_b2b_eng_to_gtm_velocity.py", "B2B engineering-to-GTM velocity audit"),
+    (13, "f960335da353b442250e1385792b7e0c", "audit_polymarket_negrisk_fee_drag.py", "Polymarket NegRisk fee-drag auditor"),
+    (14, "b71aa812a6b9e15db003c57dfca9543a", "match_b2b_abm_stealth_signals.py", "B2B stealth ABM domain matcher"),
+    (15, "cc30853c178451ef4b33be47d58bf37d", "query_tibo_samples_sql.py", "Zero-clone SQLite sample evaluator"),
+    (16, "e8511ce09366e0d1a81cf0c30becfc58", "audit_b2b_blitzscaler_ad_efficiency.py", "B2B blitzscaler ad-efficiency audit"),
+    (17, "586f30b31abfe182157b12db100531d1", "audit_polymarket_maker_rebate_illusion.py", "Polymarket maker-rebate illusion auditor"),
+    (18, "71e140c87cfc23acb8daf3b025cb67a9", "try_tibo_buyer_fit.py", "Zero-clone buyer-fit evaluator"),
+    (19, "ab8214601086f3c452dfcc50aa15368e", "match_b2b_872_targets.py", "872-domain batch target matcher"),
+    (20, "13f9fbc071c698f33c4d5b93cc28fce5", "screen_polymarket_followed_wallets.py", "Polymarket followed-wallet screener"),
+    (21, "0b493f11432aac008e8f81efbfdb8a03", "preview_and_order_tibo_slice.py", "5-SKU slice previewer and order composer"),
+    (22, "3d2c8d50df374dce7b93f92731a15c73", "calc_b2b_abm_signal_roi.py", "B2B ABM signal ROI calculator"),
+    (23, "2295d2c809a1ddade62d7d5a4bc91ce4", "match_b2b_928_expanded_targets.py", "928-company expanded B2B matcher"),
+    (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py", "Polymarket basket NegRisk auditor"),
+    (25, "1d3f68205c0f38c51ef3767ee624c9b5", "inspect_and_order_from_v080_release.py", "Release v0.8.0 tarball inspector and order CLI"),
+    (26, "2c4e8094400e6666d33326239aa24ebb", "screen_active_polymarket_50_cliffs.py", "Active 50-market Polymarket liquidity-cliff screener"),
+    (27, "5d454b849bafbf9b9c7ac9c79f5f1841", "inspect_and_order_from_v090_release.py", "Release v0.9.0 cliff bundle inspector and order CLI"))
 GISTS = tuple({"number": n, "short_id": g[:8], "filename": f, "title": t, "url": "https://gist.github.com/tibo-official/" + g}
-              for n, g, f, t in ((23, "2295d2c809a1ddade62d7d5a4bc91ce4", "match_b2b_928_expanded_targets.py",
-                                  "928-company expanded B2B matcher"),
-                                 (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py",
-                                  "Polymarket basket NegRisk auditor")))
+              for n, g, f, t in GIST_ROWS)
+TARGET_PREFIX, CUSTOM_PREFIX = "Target: ", "Custom harvest target: "
+NO_PAY_LINE = ("Payment: none with this request. No wallet connection, address or transfer is needed; the desk confirms the "
+               "scope and the deliverable row count (it can be 0) first.")
+PAY_WORDS_RE = re.compile(r"(?i)send exactly|payment instruction|receive address|settlement network|pay now|"
+                          r"(?<![0-9.])[0-9]+\.[0-9]{6}(?![0-9])|\$[0-9]")
 MAX_BYTES, MATCH_BYTES, MATCH_CAP = 8 * 1024 * 1024, 2 * 1024 * 1024, 10000
 # Why: output must never carry a wallet, token contract or truncated wallet (0x9b3d...), on any chain.
 WALLET_RE = re.compile(r"0x[0-9a-fA-F]{4,}|\b(?:T[1-9A-HJ-NP-Za-km-z]{33}|[1-9A-HJ-NP-Za-km-z]{32,44})\b")
@@ -50,6 +88,12 @@ class VerifyError(Exception):
     hint = " (run inside a polyedge-audit clone or pass --repo-root)"
 
 InputError = type("InputError", (VerifyError,), {"hint": ""})
+
+def wallet_hit(text):
+    # Why: Gists #2/#3/#9/#27 have 0-free 32-hex ids that look Base58; exempt only these exact pinned URLs.
+    for g in GISTS:
+        text = text.replace(g["url"], "")
+    return WALLET_RE.search(text) or WALLET_RE.search(urllib.parse.unquote(text))
 
 def safe_read(path, cap=MAX_BYTES, err=VerifyError):
     try:
@@ -144,19 +188,41 @@ def match_domain(domain, rows, idx=None):
     return dict({"domain": domain, "match": "exact" if hit["domain"] == domain else "registrable",
                  "matched_domain": hit["domain"]}, **{k: hit.get(k, "") for k in HIT_KEYS})
 
-def read_targets(path):
-    path, found, skipped = Path(path), {}, 0
-    if (kind := path.suffix.lower().lstrip(".")) not in ("txt", "csv", "jsonl"):
-        raise ValueError("--match-file must be a .txt, .csv or .jsonl file")
-    for cell in (blob := safe_read(path, MATCH_BYTES, InputError)).decode("utf-8-sig", "replace").replace("\\/", "/").splitlines():
+def scan_targets(text, kind, nbytes):
+    found, skipped = {}, 0
+    for cell in text.replace("\\/", "/").splitlines():
         found.update({w.lower(): "wallet" for w in EVM_RE.findall(cell) if w.lower() not in found})
         for d in (normalize_domain(t, strict=False) for t in SPLIT_RE.split(EVM_RE.sub(" ", cell)) if "." in t):
             skipped += bool(WALLET_RE.search(d))  # Why: never echo a wallet-like token, even disguised as a hostname
             found.setdefault(d, "domain") if d and not WALLET_RE.search(d) and TLD_RE.search(d) else None
+    return {"format": kind, "bytes": nbytes, "found": found, "skipped": skipped}
+
+def finish_targets(parts, flag):
+    found, skipped = {}, 0
+    for part in parts:
+        skipped += part["skipped"]
+        for k, v in part["found"].items():
+            found.setdefault(k, v)
     if not (keys := list(found)):
-        raise ValueError("no domains or 0x wallet addresses found in --match-file")
-    return {"format": kind, "bytes": len(blob), "stats": {"unique_found": len(keys), "truncated": len(keys) > MATCH_CAP,
-            "skipped_wallet_like": skipped}, **{k + "s": [x for x in keys[:MATCH_CAP] if found[x] == k] for k in ("domain", "wallet")}}
+        raise ValueError("no domains or 0x wallet addresses found in %s" % flag)
+    return {"format": "+".join(p["format"] for p in parts), "bytes": sum(p["bytes"] for p in parts),
+            "stats": {"unique_found": len(keys), "truncated": len(keys) > MATCH_CAP, "skipped_wallet_like": skipped},
+            **{k + "s": [x for x in keys[:MATCH_CAP] if found[x] == k] for k in ("domain", "wallet")}}
+
+def scan_file(path):
+    path = Path(path)
+    if (kind := path.suffix.lower().lstrip(".")) not in ("txt", "csv", "jsonl"):
+        raise ValueError("--match-file must be a .txt, .csv or .jsonl file")
+    blob = safe_read(path, MATCH_BYTES, InputError)
+    return scan_targets(blob.decode("utf-8-sig", "replace"), kind, len(blob))
+
+def scan_cli(text):
+    if len(text.encode("utf-8")) > MATCH_BYTES:
+        raise ValueError("--targets is larger than %d bytes; use --match-file" % MATCH_BYTES)
+    return scan_targets(text.replace(",", "\n"), "cli", len(text.encode("utf-8")))
+
+def read_targets(path):
+    return finish_targets([scan_file(path)], "--match-file")
 
 def match_targets(doc, rows, t):
     idx, n_dom, n_wal = domain_index(rows), len(t["domains"]), len(t["wallets"])
@@ -165,8 +231,9 @@ def match_targets(doc, rows, t):
     idx[1].update({k: dict(dict.fromkeys(HIT_KEYS, "-"), domain=k) for k in ats_n + ads_n if k not in idx[1]})  # sample-only
     poly = {(r["wallet"][2:6] + r["wallet"][-4:]).lower(): r for r in rows["poly-audit-50-sample.csv"]
             if POLY_ID_RE.fullmatch(r.get("wallet") or "")}  # Why: public rows keep only first4...last4 hex
-    hits = [h for h in (dict(match_domain(d, rows, idx), sample_ats_rows=ats_n[registrable(d)], sample_ads_rows=ads_n[
-        registrable(d)]) for d in t["domains"]) if h["match"] != "none"]
+    every = [dict(match_domain(d, rows, idx), sample_ats_rows=ats_n[registrable(d)], sample_ads_rows=ads_n[registrable(d)])
+             for d in t["domains"]]
+    hits = [h for h in every if h["match"] != "none"]
     whits = [{"trader": r.get("user_name") or "anon", "match": "fingerprint", "post_fee_roi_pct": post_fee_roi(r), **{k: r.get(
         k, "") for k in ("copy_eligible", "leaderboard_rank")}} for r in filter(None, (poly.get(w[2:6] + w[-4:]) for w in t["wallets"]))]
     price = {s.get("code"): s for s in doc["skus"] if 39 <= num(str(s.get("price_usd"))) <= 179}
@@ -185,21 +252,41 @@ def match_targets(doc, rows, t):
             "recommended": {"sku": picks[0]["code"], "price_usd": picks[0].get("price_usd"), "title": picks[0].get("title"),
                             "reason": "%d domains (ATS signal=%s, Ads signal=%s), %d wallets" % (n_dom, ats, ads, n_wal),
                             "also": ["%s $%s" % (x["code"], x.get("price_usd")) for x in picks[1:]]} if picks else None,
-            "mailto_scope": list(dict.fromkeys([h["domain"] for h in hits] + t["domains"]))[:25], "_matched": [h["domain"] for h in hits]}
+            "mailto_scope": list(dict.fromkeys([h["domain"] for h in hits] + t["domains"]))[:25], "_matched": [h["domain"] for h in hits],
+            "_unmatched": [h["domain"] for h in every if h["match"] == "none"], "_wallets_unmatched": n_wal - len(whits)}
 
-def links(doc, sku, domain, total_rows, pub="", priv=""):
+def fill_lines(fill, has_targets):
+    if fill["no_pay"]:
+        return ["Fulfillment: custom_harvest (no_pay=true): %d target(s) are outside the verified free preview, so the "
+                "whole list is a quote-first custom live harvest." % fill["unmatched_count"], NO_PAY_LINE]
+    return ["Fulfillment: in_stock (no_pay=false): %s. Quote first; nothing is due until the desk confirms the scope." % (
+        "all %d target(s) matched the verified free preview" % fill["matched_count"] if has_targets else "catalog sample quote")]
+
+def links(doc, sku, total_rows, label=None, fill=None, sample=(), unmatched=(), public_lines=(), private_lines=()):
     rec = next(s for s in doc["skus"] if s.get("code") == sku)
     url = ((doc.get("slices") or {}).get(rec.get("default_slice") or "") or {}).get("issue_url") or ""
     option = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)).get("sku") or ""
-    option, target, q = option if option.startswith(sku + " (") else sku, domain or "(add your targets here)", urllib.parse.quote
-    proof = "Quickstart proof: 4 pinned sample CSVs verified (%d rows). SKU: %s. Target: %s." % (total_rows, sku, target)
-    issue = "%s?template=%s&title=%s&sku=%s&targets=%s" % (
-        ISSUE_BASE, TEMPLATE, q("[Sample & Quote]: %s quickstart · %s" % (sku, target), safe=""), q(option, safe=""),
-        q(proof + pub + "\nReply channel: public GitHub Issue thread, visible to anyone. Never paste private keys.", safe=""))
-    mail = "mailto:%s?subject=%s&body=%s" % (EMAIL, q("Private quote lock | %s | %s" % (sku, target), safe=""),
-                                            q(proof + priv + "\nReply channel: private email. Please send the locked quote "
-                                              "by private email reply.", safe=""))
+    option, scope, q = option if option.startswith(sku + " (") else sku, label or "(add your targets here)", urllib.parse.quote
+    fill = fill or {"no_pay": False, "matched_count": 0, "unmatched_count": 0}
+    proof = "Quickstart proof: 4 pinned sample CSVs verified (%d rows). SKU: %s. Scope: %s." % (total_rows, sku, scope)
+    tail = fill_lines(fill, bool(label))
+    # Why: V32-03 - one `Target: <domain>` line per matched_domains_sample entry, as agent_order_protocol_cli parses them.
+    private = list(private_lines) + [TARGET_PREFIX + d for d in sample] + [CUSTOM_PREFIX + d for d in unmatched[:ORDER_CAP]]
+    if len(unmatched) > ORDER_CAP:
+        private.append("Custom harvest targets not listed: %d more (I will attach the full list)." % (len(unmatched) - ORDER_CAP))
+    issue = "%s?template=%s&title=%s%s&targets=%s" % (
+        ISSUE_BASE, TEMPLATE, q("[Sample & Quote]: %s quickstart · %s" % (sku, scope), safe=""),
+        "" if fill["no_pay"] else "&sku=" + q(option, safe=""),  # Why: the form's sku option embeds the flat price
+        q("\n".join([proof] + list(public_lines) + tail + [
+            "Reply channel: public GitHub Issue thread, visible to anyone. Never paste private keys."]), safe=""))
+    mail = "mailto:%s?subject=%s&body=%s" % (EMAIL, q("Private quote lock | %s | %s" % (sku, scope), safe=""),
+                                            q("\n".join([proof] + private + tail + [
+                                                "Reply channel: private email. Please send the locked quote by private "
+                                                "email reply."]), safe=""))
     return {"issue_url": issue, "mailto_url": mail}
+
+def mail_body_lines(url):
+    return dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)).get("body", "").split("\n")
 
 def render(r):
     p, out = r["proofs"], ["polyedge-audit quickstart: VERIFIED %d sample CSVs, %d rows" % (len(r["files"]), r["rows_total"])]
@@ -217,40 +304,47 @@ def render(r):
     out += ["Domain %s: " % m["domain"] + (m.get("note") or "{match} match {matched_domain} | ats={in_ats_pool} {ats_platform} "
             "roles={open_roles_count} | ads_active={ads_active} creatives={ads_domain_bound_creatives}".format(**m))] if m else []
     if (mf := r.get("match")):
-        out.append("Match file ({format}, {bytes} bytes): {summary}".format(**mf))
+        out.append(("Target list" if "cli" in mf["format"] else "Match file") + " ({format}, {bytes} bytes): {summary}".format(**mf))
         out += ["  {domain} -> {matched_domain} ({match}) | ATS {in_ats_pool} {ats_platform} {open_roles_count} roles | Ads "
                 "{ads_active} {ads_domain_bound_creatives} creatives | sample rows {sample_ats_rows}/{sample_ads_rows}".format(**d)
                 for d in mf["top_domain_hits"]]
         out += ["  wallet {trader} ({match}) copy={copy_eligible} post-fee ROI {post_fee_roi_pct}%".format(**w) for w in mf["top_wallet_hits"]]
         out += ["Recommended lowest-cost SKU: {sku} ${price_usd} ({reason})".format(**rec) + " + ".join([""] + rec["also"])
                 ] if (rec := mf["recommended"]) else []
-    out.append("SKUs (USDC/USDT, quote first, pay nothing until the desk confirms):")
+    fl = r["fulfillment"]
+    out.append("Fulfillment: {fulfillment_mode} (no_pay={no_pay}, matched={matched_count}, unmatched={unmatched_count})".format(**fl)
+               + (": quote-first custom live harvest, zero payment instructions" if fl["no_pay"] else ""))
+    out.append("SKUs (catalog reference only; custom live harvest is quote-first, no payment requested):" if fl["no_pay"]
+               else "SKUs (USDC/USDT, quote first, pay nothing until the desk confirms):")
     out += ["  %s %-18s $%-4s %s" % ("*" if s["code"] == r["sku"] else " ", s["code"], s["price_usd"], s["title"])
             for s in r["skus"]]
     out += ["Order scope JSON (zero wallet, sha256 %s...): %s" % (o["sha256"][:12], o["file"])] if (o := r.get("order_json")) else []
     return "\n".join(out + ["Public Issue Form (zero wallet): " + r["links"]["issue_url"],
-                            "Private quote lock: " + r["links"]["mailto_url"]] + [
+                            "Private quote lock: " + r["links"]["mailto_url"],
+                            "%d live Public Gists (#1-#%d), stdlib-only, verify offline:" % (len(GISTS), len(GISTS))] + [
         "Public Gist #{number} ({short_id}) {filename}, {title}: {url}".format(**g) for g in GISTS] + [
-        "Buyer quickstart bundle (GitHub Release v0.8.0 %s, sha256 %s..., no wallet, no pay): %s" % (
-            BUYER_BUNDLE["archive"], BUYER_BUNDLE["sha256"][:12], BUYER_URL),
+        "Buyer quickstart bundle (GitHub Release %s %s, sha256 %s..., no wallet, no pay): %s" % (
+            BUYER_BUNDLE["release"], BUYER_BUNDLE["archive"], BUYER_BUNDLE["sha256"][:12], BUYER_URL),
         "Free demo bundle (GitHub Release v0.7.0 .tar.gz, no wallet, no pay): " + DEMO_URL])
 
 def live_links():
     return {"releases": [dict(DEMO_BUNDLE), dict(BUYER_BUNDLE)], "public_gists": [dict(g) for g in GISTS]}
 
 def order_scope(doc, res, matched, n_tgt):
-    rec, cap = next(s for s in doc["skus"] if s.get("code") == res["sku"]), lambda n: min(n, ORDER_COUNT_MAX)
-    sample = [] if res["sku"] == "POLY-AUDIT-50" else matched[:ORDER_CAP]  # Why: desk rejects domains on a wallet SKU
-    # Why: v0.8.0 + Gists #23/#24 nest inside the allowlisted v070 key; a new top-level key would be ORDER_JSON_KEYS.
+    rec, cap, fill = next(s for s in doc["skus"] if s.get("code") == res["sku"]), lambda n: min(n, ORDER_COUNT_MAX), res["fulfillment"]
+    poly = res["sku"] == "POLY-AUDIT-50"
+    sample = [] if poly else matched[:ORDER_CAP]  # Why: desk rejects domains on a wallet SKU
+    custom = fill["no_pay"] or (bool(n_tgt) and not matched and not poly)  # Why: V32-04 / V27-01 - any miss is no-pay
     order = {"schema": ORDER_SCHEMA, "tool_version": TOOL_VERSION, "recommended_sku": res["sku"],
-             "price_usd": rec.get("price_usd"), "target_count": cap(n_tgt), "matched_domain_count": cap(len(matched)),
+             "price_usd": rec.get("price_usd"), "target_count": cap(n_tgt), "matched_domain_count": 0 if poly else cap(len(matched)),
              "matched_domains_sample": sample, "wallet_address_count": 0,
-             "in_stock_or_custom_no_pay": {"status": "in_stock" if matched or not n_tgt else "custom_live_harvest",
+             "in_stock_or_custom_no_pay": {"status": "custom_live_harvest" if custom else "in_stock",
                                            "unmatched_targets_custom_live_harvest": cap(max(n_tgt - len(matched), 0)),
                                            "payment_due_now": False, "wallet_connection_required": False},
-             "free_demo_bundle_release_v070": dict(DEMO_BUNDLE, buyer_quickstart_bundle_release_v080=dict(BUYER_BUNDLE),
-                                                   public_gists=[dict(g) for g in GISTS]),
+             "free_demo_bundle_release_v070": {k: DEMO_BUNDLE[k] for k in ORDER_DEMO_KEYS},
              "public_github_issue_url": res["links"]["issue_url"], "private_email_mailto_url": res["links"]["mailto_url"]}
+    if [x[len(TARGET_PREFIX):] for x in mail_body_lines(order["private_email_mailto_url"]) if x.startswith(TARGET_PREFIX)] != sample:
+        raise VerifyError("refused order JSON: mailto Target lines differ from matched_domains_sample")
     slice_id = rec.get("default_slice")
     if isinstance(slice_id, str) and SLICE_RE.fullmatch(slice_id) and slice_id.startswith(res["sku"].lower() + ":"):
         order["recommended_slice"] = slice_id
@@ -259,7 +353,7 @@ def order_scope(doc, res, matched, n_tgt):
     if set(order) - set(ORDER_KEYS):
         raise VerifyError("refused order JSON: keys outside the 18-key order-request/v1 allowlist")
     text = json.dumps(order, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-    if WALLET_RE.search(text) or WALLET_RE.search(urllib.parse.unquote(text)):
+    if wallet_hit(text):
         raise VerifyError("refused order JSON: contains a wallet-like string")
     return text.encode("ascii")
 
@@ -281,10 +375,11 @@ def write_order(path, blob):
             os.unlink(tmp)
         raise exc if isinstance(exc, InputError) else InputError("refused %s: %s" % (path.name, exc.strerror or "cannot write"))
 
-def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None, order_path=None):
+def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None, order_path=None, targets=None):
     doc, rows, files = verify(root, pins)
     codes, slices = [s.get("code") for s in doc["skus"]], doc.get("slices") or {}
-    mf = match_targets(doc, rows, read_targets(match_file)) if match_file else None
+    parts = ([scan_file(match_file)] if match_file else []) + ([scan_cli(targets)] if targets else [])
+    mf = match_targets(doc, rows, finish_targets(parts, "--match-file / --targets")) if parts else None
     sku = sku or ((mf or {}).get("recommended") or {}).get("sku") or (domain and "B2B-INTENT-25" in codes and "B2B-INTENT-25") or (slices.get(doc.get("default_slice") or "") or {}).get("sku") or codes[0]
     if sku not in codes:
         raise ValueError("unknown --sku %r; choose from %s" % (sku, ", ".join(codes)))
@@ -293,20 +388,38 @@ def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None, 
            "live_links": live_links()}
     if domain:
         res["domain_match"] = match_domain(normalize_domain(domain), rows)
-    dm, n_tgt = res.get("domain_match"), (mf["targets"]["domains"] if mf else 0) + bool(domain)
-    matched = sorted(set((mf or {}).pop("_matched", [])) | ({dm["domain"]} if dm and dm["match"] != "none" else set()))
-    res["links"] = links(doc, sku, res.get("domain_match", {}).get("domain"), res["rows_total"])
+    dm, mf_ = res.get("domain_match"), mf or {}
+    matched = sorted(set(mf_.pop("_matched", [])) | ({dm["domain"]} if dm and dm["match"] != "none" else set()))
+    unmatched = [d for d in dict.fromkeys(mf_.pop("_unmatched", []) + ([dm["domain"]] if dm and dm["match"] == "none" else []))
+                 if d not in matched]
+    w_total, w_miss = mf_.get("targets", {}).get("wallets", 0), mf_.pop("_wallets_unmatched", 0)
+    n_tgt = len(matched) + len(unmatched)
+    res["fulfillment"] = fill = {"fulfillment_mode": "custom_harvest" if unmatched or w_miss else "in_stock",
+                                 "no_pay": bool(unmatched or w_miss), "matched_count": len(matched),
+                                 "unmatched_count": len(unmatched) + w_miss, "unmatched_targets": unmatched[:ORDER_CAP],
+                                 "matched_wallets": w_total - w_miss, "unmatched_wallets": w_miss}
+    sample = [] if sku == "POLY-AUDIT-50" else matched[:ORDER_CAP]
+    label = "%d-target list" % (n_tgt + w_total) if mf else "1 target" if domain else None
+    pub, priv = [], ["Matched domains: %d (%d listed below)." % (len(matched), len(sample))] if label else []
+    if matched and len(sample) < len(matched):
+        priv.append("Matched domains not listed: %d (%s)." % (len(matched) - len(sample), "outside the POLY-AUDIT-50 wallet "
+                                                               "scope" if not sample else "first %d listed" % ORDER_CAP))
     if mf:  # Why: public Issue gets counts only; wallets never leave this machine, domains go only via private mail.
-        t, s = mf["targets"], "\nMatch file: %s." % mf["summary"]
-        res["match"], res["links"] = mf, links(doc, sku, "%d-target match file" % t["total"], res["rows_total"], s + " Target list "
-                                               "withheld from this public Issue; wallet addresses are never included.", s + "\nDomain "
-                                               "scope (first 25): %s\nWallets: %d addresses withheld; I will share them privately." % (
-                                                   ", ".join(mf["mailto_scope"]) or "(none)", t["wallets"]))
+        pub = ["%s: %s." % ("Target list" if "cli" in mf["format"] else "Match file", mf["summary"]),
+               "Target list withheld from this public Issue; wallet addresses are never included."]
+        priv = pub[:1] + priv + (["Wallets: %d submitted (%d matched by sample fingerprint, %d custom harvest); addresses "
+                                  "withheld, I will share them privately." % (w_total, w_total - w_miss, w_miss)] if w_total else [])
+        res["match"] = mf
+    elif domain:
+        pub = ["Target domain withheld from this public Issue."]
+    res["links"] = links(doc, sku, res["rows_total"], label, fill, sample, unmatched, pub, priv)
+    if fill["no_pay"] and any(PAY_WORDS_RE.search(urllib.parse.unquote(u)) for u in res["links"].values()):
+        raise VerifyError("refused to print: a no-pay custom harvest link carries payment wording")
     if order_path:
         blob = order_scope(doc, res, matched, n_tgt)
         res["order_json"] = {"file": Path(order_path).name, "sha256": hashlib.sha256(blob).hexdigest(), "wallet_address_count": 0}
     text = json.dumps(res, indent=1, ensure_ascii=False) if as_json else render(res)
-    if WALLET_RE.search(text):
+    if wallet_hit(text):
         raise VerifyError("refused to print: output contains a wallet-like string")
     return text if not order_path else write_order(order_path, blob) or text
 
@@ -342,7 +455,7 @@ def self_test():
             except VerifyError:
                 checks.append(True)
             os.unlink(str(target)), os.replace(str(spare), str(target))
-        checks.append(bool(WALLET_RE.search("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")) and not WALLET_RE.search(json.dumps(res)))
+        checks.append(bool(WALLET_RE.search("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913")) and not wallet_hit(json.dumps(res)))
         (root / "t.txt").write_text("https://www.beta.com/jobs\nnope.example\n0x9b3d%s7422\n" % ("0" * 32))
         mf = json.loads(run(root, as_json=True, pins=pins, match_file=root / "t.txt"))
         checks += [mf["match"]["hit_rate_pct"] == 66.7 and mf["match"]["matched"] == {"total": 2, "domains": 1, "wallets": 1},
@@ -352,9 +465,27 @@ def self_test():
                       and order["wallet_address_count"] == 0)
         demo = order["free_demo_bundle_release_v070"]
         checks += [order["schema"] == ORDER_SCHEMA and len(ORDER_KEYS) == len(set(ORDER_KEYS)) == 18
-                   and set(order) <= set(ORDER_KEYS), demo["sha256"] == DEMO_SHA256
-                   and demo["buyer_quickstart_bundle_release_v080"]["release_url"] == BUYER_URL
-                   and [g["short_id"] for g in demo["public_gists"]] == ["2295d2c8", "1a418537"]]
+                   and set(order) <= set(ORDER_KEYS), demo["sha256"] == DEMO_SHA256 and tuple(sorted(demo)) == ORDER_DEMO_KEYS]
+        body = mail_body_lines(order["private_email_mailto_url"])
+        checks += [mf["fulfillment"]["fulfillment_mode"] == "custom_harvest" and mf["fulfillment"]["no_pay"] is True
+                   and order["in_stock_or_custom_no_pay"]["status"] == "custom_live_harvest",
+                   [x for x in body if x.startswith(TARGET_PREFIX)] == ["Target: beta.com"]
+                   and CUSTOM_PREFIX + "nope.example" in body and NO_PAY_LINE in body]
+        mix = json.loads(run(root, as_json=True, pins=pins, targets="acme.co.uk, beta.com,unknownxyz.example"))
+        hit = json.loads(run(root, as_json=True, pins=pins, targets="acme.co.uk,beta.com"))
+        miss_w = json.loads(run(root, as_json=True, pins=pins, targets="beta.com,0x%s" % ("cd" * 20)))
+        checks += [(mix["fulfillment"]["no_pay"], mix["fulfillment"]["unmatched_targets"]) == (True, ["unknownxyz.example"]),
+                   [x for x in mail_body_lines(mix["links"]["mailto_url"]) if x.startswith(TARGET_PREFIX)]
+                   == ["Target: acme.co.uk", "Target: beta.com"],
+                   (hit["fulfillment"]["fulfillment_mode"], hit["fulfillment"]["no_pay"]) == ("in_stock", False),
+                   (miss_w["fulfillment"]["no_pay"], miss_w["fulfillment"]["unmatched_wallets"]) == (True, 1)
+                   and "cdcdcd" not in json.dumps(miss_w),
+                   not any(PAY_WORDS_RE.search(urllib.parse.unquote(u)) for u in mix["links"].values())
+                   and "unknownxyz.example" not in urllib.parse.unquote(mix["links"]["issue_url"])]
+        checks += [[g["number"] for g in GISTS] == list(range(1, 28)) and len({g["url"] for g in GISTS}) == 27,
+                   BUYER_BUNDLE["release"] == "v0.9.1" and BUYER_BUNDLE["sha256"].startswith("6a5d0fb4031da1e1")
+                   and [r["release"] for r in live_links()["releases"]] == ["v0.7.0", "v0.9.1"],
+                   not wallet_hit(render(mix)) and bool(wallet_hit("https://gist.github.com/tibo-official/" + "5d454b849bafbf9b9c7ac9c79f5f1842"))]
         try:
             checks.append(not run(root, pins=pins, order_path=root / "l.json"))
         except InputError:
@@ -370,12 +501,14 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--match-file", type=Path, help="local .txt/.csv/.jsonl of target domains/URLs and/or 0x wallets")
+    ap.add_argument("--targets", help="comma-separated domains/URLs and/or 0x wallets, e.g. stripe.com,unknownxyz.example")
     ap.add_argument("--emit-order-json", type=Path, metavar="PATH", help="write a zero-wallet polyedge-audit-order-request/v1 JSON")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
     try:
-        return print(run(a.repo_root, a.domain, a.sku, a.json, match_file=a.match_file, order_path=a.emit_order_json)) or 0
+        return print(run(a.repo_root, a.domain, a.sku, a.json, match_file=a.match_file, order_path=a.emit_order_json,
+                         targets=a.targets)) or 0
     except VerifyError as exc:
         print("FAIL-CLOSED: %s%s" % (exc, exc.hint), file=sys.stderr)
         return 2
