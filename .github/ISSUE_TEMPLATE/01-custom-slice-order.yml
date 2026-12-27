@@ -1,0 +1,131 @@
+name: "Custom Slice Order (order-request/v1)"
+description: "Order a pre-audited catalog slice or a custom cohort by pasting a zero-wallet polyedge-audit-order-request/v1 block from Gists #21/#23/#24/#25 or Release v0.8.0 (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
+title: "[Custom Slice Order]: "
+labels:
+  - "custom-slice-order"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Custom Slice Order Intake (Issue Form v3) — Public Thread Guardrails
+        - **This GitHub Issue is publicly visible.** Never paste private keys, seed phrases, signing secrets, confidential wallet addresses, private target domain lists, or personal emails here.
+        - **Private custom cohorts or no GitHub account?** Email [tibo95271@gmail.com](mailto:tibo95271@gmail.com) instead (`<5m` auto-reply, private email-only delivery).
+        - **`V27-01` zero upfront**: zero-stock slices and unmatched targets route to `custom_live_harvest` — no payment is due now and no wallet connection is ever required.
+        - **`V27-02` zero public wallets**: receive addresses are never posted on GitHub; your confirmed exact-cents quote arrives privately.
+
+        ### 1. Generate a Zero-Wallet `polyedge-audit-order-request/v1` Block Offline
+        - **Release `v0.8.0` buyer quickstart** ([`polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz) · [Release `v0.8.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) · `34,895` bytes · `9` files · `60` preview rows · SHA-256 `28c08bcdd63b76cd`) — inspect it in memory (never extracted) with **Gist #25** [`inspect_and_order_from_v080_release.py`](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) (`44/44` checks · SHA-256 `b95cee62fc6e2b48`): `python3 -B inspect_and_order_from_v080_release.py --tarball polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz --domain stripe.com --emit-order-json`
+        - **Gist #24** [`audit_polymarket_copy_portfolio.py`](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) (`39/39` checks · NegRisk copy-portfolio & slippage order CLI): `python3 -B audit_polymarket_copy_portfolio.py --archetypes latency_2s_resilient@sports:2,negrisk_conv_multi@politics:1 --emit-order-json`
+        - **Gist #23** [`match_b2b_928_expanded_targets.py`](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) (`42/42` checks · 928-domain B2B expanded overlap matcher): `python3 -B match_b2b_928_expanded_targets.py --domains celonis.com,crusoe.ai,rubrik.com --emit-order-json`
+        - **Gist #21** [`preview_and_order_tibo_slice.py`](https://gist.github.com/tibo-official/0b493f11432aac008e8f81efbfdb8a03) (`38/38` checks · 5-SKU slice previewer & order composer): `python3 -B preview_and_order_tibo_slice.py --sku B2B-INTENT-25 --targets stripe.com,linear.app --json`
+        - **In-repo (cloned `polyedge-audit`)**: `python3 scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --emit-order-json order.json` or `python3 scripts/try_in_10_seconds.py --domain stripe.com --emit-order-json order.json`.
+        - Paste the printed JSON into **Order Request JSON** below; the desk parses it deterministically (zero LLM) and replies on this thread with counts only, never your domain list.
+
+        ### 2. All 25 Live Zero-Dependency Gists (`#1`–`#25` · SHA-256 pinned · `1,098` offline checks)
+
+        | Gist | Script | Self-Test | SHA-256 (16-hex) |
+        | ---: | --- | ---: | --- |
+        | [#1](https://gist.github.com/tibo-official/4512c0ee13a391d9e200e0d3cd75f686) | `polymarket_word_boundary_classifier.py` | `8/8` | `6d8b324e099296d7` |
+        | [#2](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) | `polymarket_maker_rebate_mirage_filter.py` | `6/6` | `e9d885bce1485a9b` |
+        | [#3](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) | `multi_ats_33x_delta_poller.py` | `5/5` | `eea87e349f2265fa` |
+        | [#4](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) | `google_ads_field14_domain_binder.py` | `7/7` | `4f534830c03470b0` |
+        | [#5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) | `reproduce_polymarket_decay.py` | `48/48` | `75453bbbfd32c755` |
+        | [#6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) | `verify_tibo_sample_or_bundle.py` | `56/56` | `f8e896602bed879d` |
+        | [#7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) | `query_b2b_intent_quadrants.py` | `59/59` | `c813097970af16b1` |
+        | [#8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) | `benchmark_ats_hiring_signals.py` | `58/58` | `9aea4ba847048bed` |
+        | [#9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) | `audit_b2b_google_ads_signals.py` | `60/60` | `12043abd4523cd89` |
+        | [#10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) | `audit_polymarket_sector_bleed.py` | `65/65` | `2abdd17f1e77e2d2` |
+        | [#11](https://gist.github.com/tibo-official/71c573082017b0738a98cdd9f61525e2) | `audit_polymarket_kelly_drawdown.py` | `67/67` | `82da33bf1de62592` |
+        | [#12](https://gist.github.com/tibo-official/19481e11d47856992ff1066d5de55a19) | `audit_b2b_eng_to_gtm_velocity.py` | `62/62` | `09497f1929536534` |
+        | [#13](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) | `audit_polymarket_negrisk_fee_drag.py` | `71/71` | `7d8ff188284d5a64` |
+        | [#14](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a) | `match_b2b_abm_stealth_signals.py` | `71/71` | `770192c1dec8aff6` |
+        | [#15](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) | `query_tibo_samples_sql.py` | `36/36` | `abeada59d2f97824` |
+        | [#16](https://gist.github.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58) | `audit_b2b_blitzscaler_ad_efficiency.py` | `45/45` | `737cb996a78b9d2f` |
+        | [#17](https://gist.github.com/tibo-official/586f30b31abfe182157b12db100531d1) | `audit_polymarket_maker_rebate_illusion.py` | `47/47` | `f1cb289133a5e72d` |
+        | [#18](https://gist.github.com/tibo-official/71e140c87cfc23acb8daf3b025cb67a9) | `try_tibo_buyer_fit.py` | `34/34` | `c8e2d428d78ad1d8` |
+        | [#19](https://gist.github.com/tibo-official/ab8214601086f3c452dfcc50aa15368e) | `match_b2b_872_targets.py` | `46/46` | `1ad6e062bb256a0b` |
+        | [#20](https://gist.github.com/tibo-official/13f9fbc071c698f33c4d5b93cc28fce5) | `screen_polymarket_followed_wallets.py` | `44/44` | `60d1b38085059f10` |
+        | [#21](https://gist.github.com/tibo-official/0b493f11432aac008e8f81efbfdb8a03) | `preview_and_order_tibo_slice.py` | `38/38` | `9fd5d9e7030d6eea` |
+        | [#22](https://gist.github.com/tibo-official/3d2c8d50df374dce7b93f92731a15c73) | `calc_b2b_abm_signal_roi.py` | `40/40` | `c77daeaac78f94bd` |
+        | [#23](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) | `match_b2b_928_expanded_targets.py` | `42/42` | `37430595d9218d9c` |
+        | [#24](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) | `audit_polymarket_copy_portfolio.py` | `39/39` | `60cdb2e81808b048` |
+        | [#25](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) | `inspect_and_order_from_v080_release.py` | `44/44` | `b95cee62fc6e2b48` |
+
+        Full-digest `curl -fsSL` + `shasum -a 256 -c -` recipes: [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · `<90s` walkthrough: [`docs/BUYER_QUICK_ORDER_GUIDE.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/BUYER_QUICK_ORDER_GUIDE.md) · storefront: [`/checkout/`](https://tibo-official.github.io/checkout/) · [`/verify/`](https://tibo-official.github.io/verify/) · [`/faq/`](https://tibo-official.github.io/faq/).
+
+  - type: dropdown
+    id: sku
+    attributes:
+      label: "SKU"
+      description: "Select the fixed-scope data pack (must match recommended_sku in your order block). Preselected by order links in docs/BUYER_QUICK_ORDER_GUIDE.md."
+      options:
+        - "POLY-AUDIT-50 ($49 flat — up to 50 Polymarket wallets, 32-col CSV + JSONL)"
+        - "ATS-SNAPSHOT-25 ($39 flat — up to 25 company job boards, 15-col CSV + JSONL)"
+        - "ADS-RADAR-25 ($59 flat — up to 25 Google Ads Transparency domains, 13-col CSV + JSONL)"
+        - "B2B-INTENT-25 ($59 flat — up to 25 dual ATS + US Paid Search Ads domains, 22-col CSV + JSONL)"
+        - "B2B-INTENT-MATRIX ($149 flat — full 872-domain verified ATS + US Paid Search Ads matrix, CSV + JSONL)"
+    validations:
+      required: true
+
+  - type: input
+    id: slice
+    attributes:
+      label: "Catalog Slice ID"
+      description: "Optional catalog slice (one of 33, e.g. poly-audit-50:cohort:latency_2s_resilient or b2b-intent-25:platform:ashby); leave blank to use recommended_slice from your order block."
+      placeholder: "poly-audit-50:cohort:latency_2s_resilient"
+    validations:
+      required: false
+
+  - type: textarea
+    id: order_json
+    attributes:
+      label: "Order Request JSON"
+      description: "Paste the exact --emit-order-json output (polyedge-audit-order-request/v1; zero wallet addresses, salted cohort_sha256, public counts). It names your matched domains, so for confidential lists use its private_email_mailto_url or mailto:tibo95271@gmail.com instead. PUBLIC GITHUB ISSUE: never paste private keys, confidential wallet addresses, private target domain lists, or personal emails."
+      render: json
+    validations:
+      required: false
+
+  - type: textarea
+    id: targets
+    attributes:
+      label: "Targets"
+      description: "Optional public scope only: public company domains, public ATS board URLs, or INQ-SELF-* ticket lines from /checkout/ (one per line). PUBLIC GITHUB ISSUE: do NOT paste private keys, confidential wallet addresses, private target domain lists, or personal emails — use mailto:tibo95271@gmail.com for private custom cohorts."
+      placeholder: "example.com\nboards.greenhouse.io/example\n# Public targets only — no confidential wallet addresses, private target domain lists, or personal emails (use mailto:tibo95271@gmail.com)"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: network
+    attributes:
+      label: "Settlement Network"
+      description: "Preferred chain and stablecoin once your quote is confirmed. Receive addresses are never posted on GitHub; the exact-cents quote arrives privately."
+      default: 0
+      options:
+        - "Base — USDC (default)"
+        - "Base — USDT"
+        - "Arbitrum — USDC"
+        - "Arbitrum — USDT"
+        - "Polygon — USDC"
+        - "Polygon — USDT"
+        - "Solana — USDC"
+        - "Tron (TRC-20) — USDT"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Additional Scope Notes"
+      description: "Optional public delivery notes (format questions, cohort preferences). PUBLIC GITHUB ISSUE: do NOT paste private keys, confidential wallet addresses, private target domain lists, or personal emails — use mailto:tibo95271@gmail.com for private custom cohorts."
+      placeholder: "Optional public notes only — no confidential wallet addresses, private target domain lists, or personal emails (use mailto:tibo95271@gmail.com)"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: public_ack
+    attributes:
+      label: "Public Visibility Confirmation"
+      description: "Confirm this Issue contains no private keys, signing secrets, confidential wallet addresses, private target domain lists, or personal emails. Use mailto:tibo95271@gmail.com for private custom cohorts."
+      options:
+        - label: "I understand this GitHub Issue is publicly visible and contains no private keys, signing secrets, or confidential target lists."
+          required: true
