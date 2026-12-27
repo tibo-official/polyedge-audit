@@ -2,7 +2,7 @@
 
 > **Built for technical quants & B2B data engineers who just ran `git clone https://github.com/tibo-official/polyedge-audit.git`.**
 > **Zero `pip install` · Zero API keys · Zero wallet connect · Snapshot `2026-12-26T12:34:22Z` (`11,088` verified targets: `10,216` Polymarket wallets + `872` B2B domains).**
-> **Pre-Execution SHA-256 Verification (V14-01)**: Every remote Gist command below downloads to `/tmp/<script>.py` with `curl -fsSL`, verifies the exact byte-for-byte SHA-256 digest via `shasum -a 256 -c -` fail-closed before execution, and runs `python3 -B` across all **`256`** live offline self-test checks (`6` Gists).
+> **Pre-Execution SHA-256 Verification (V14-01)**: Every remote Gist command below downloads to `/tmp/<script>.py` with `curl -fsSL`, verifies the exact byte-for-byte SHA-256 digest via `shasum -a 256 -c -` fail-closed before execution, and runs `python3 -B` across all **`282`** live offline self-test checks (`6` Gists).
 > **Zero-Static-Wallet Policy**: Receive-only treasury wallet addresses are **never** published in docs, READMEs, or public GitHub Issues — they are issued strictly point-to-point inside your private confirmed quote email from `tibo95271@gmail.com` and bound in `quote_sha256`.
 
 ## 5-Minute Terminal Checklist
@@ -11,20 +11,20 @@
 | --- | ---: | --- | --- |
 | **Local Sanity Check** | `10s` | Run cloned `polyedge-audit` CLI & offline unit tests | `python3 -m polyedge_audit.cli --help` |
 | [**Recipe 1**](#recipe-1-60s--cryptographically-verify-all-4-sample-csvs--33-checkout-slices-gist-6) | `60s` | SHA-256 verify all `4` public sample CSVs & all `33` live `/checkout/` slices (`346` rows) | [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) (`45`-check verifier) |
-| [**Recipe 2**](#recipe-2-90s--reproduce-polymarket-latency-decay-sector-bleed--audit-notebook-gists-5-10) | `90s` | Reproduce 80-cell `0ms`–`2,000ms` decay, specialist-vs-generalist bleed & open notebook | [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) (`23`-check) · [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) (`42`-check) + `notebooks/polymarket_slippage_and_fee_audit.ipynb` |
+| [**Recipe 2**](#recipe-2-90s--reproduce-polymarket-latency-decay-sector-bleed--audit-notebook-gists-5-10) | `90s` | Reproduce 80-cell `0ms`–`2,000ms` decay, specialist-vs-generalist bleed & open notebook | [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) (`37`-check) · [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) (`54`-check) + `notebooks/polymarket_slippage_and_fee_audit.ipynb` |
 | [**Recipe 3**](#recipe-3-90s--query-872-b2b-companies-x-412-ats-boards-x-google-ads-signals-gists-7-8-9) | `90s` | Query `872` B2B domains x `412` strict-v4 ATS boards x `13,253` Field-`14` US Ads + open notebook | [Gists #7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) (`48`), [#8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) (`48`), [#9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) (`50`) + `notebooks/b2b_hiring_x_google_ads_quadrants.ipynb` |
 | [**Recipe 4**](#recipe-4-60s--inspect-the-5-file-targz-delivery-contract--trigger-an-exact-cents-8-rail-quote) | `60s` | Audit the deterministic 5-file `.tar.gz` contract & trigger an exact-cents 8-rail stablecoin quote | [`docs/PAID_BUNDLE_ANATOMY.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/PAID_BUNDLE_ANATOMY.md) · [`/estimator/`](https://tibo-official.github.io/estimator/) · [`/faq/`](https://tibo-official.github.io/faq/) · All `33` slices + Private Custom Cohorts |
 
-### Pinned Remote Gist SHA-256 & Offline Self-Test Matrix (`256` Total Checks)
+### Pinned Remote Gist SHA-256 & Offline Self-Test Matrix (`282` Total Checks)
 
 | Gist | Script | Bytes | Pinned SHA-256 (full digest verified in commands below) | Offline Self-Test |
 | --- | --- | ---: | --- | ---: |
-| [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) | `reproduce_polymarket_decay.py` | `59,633` | `df2b277fddc967aa7853ab99a8ad4b40ca2b70f2def90cc1bf0ef9610f7041d1` | `23`-check PASS |
+| [Gist #5](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) | `reproduce_polymarket_decay.py` | `82,265` | `bed7692a6cace088ca69c76a3625772952dd5351d079e765a4fd67d172d0b0bf` | `37`-check PASS |
 | [Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) | `verify_tibo_sample_or_bundle.py` | `262,646` | `6d699e536789f5f165dda1ee770187e271cd1f3b1ca843d3357f9082d7fe1894` | `45`-check PASS |
 | [Gist #7](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) | `query_b2b_intent_quadrants.py` | `140,614` | `b8f3a39055814db43a0d7d201f3d3c4b34c7f7606d95bc71d72baefc15c2c67a` | `48`-check PASS |
 | [Gist #8](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) | `benchmark_ats_hiring_signals.py` | `142,385` | `1b6987d4cef8461f7d8b1bc0b9b81afae904a8f5a3d256e2be36120f2196a356` | `48`-check PASS |
 | [Gist #9](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) | `audit_b2b_google_ads_signals.py` | `149,398` | `82bae9020f36d9d443b1574949e09733c4b68489dc6ba6f6518d00e4b1de1e7e` | `50`-check PASS |
-| [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) | `audit_polymarket_sector_bleed.py` | `131,566` | `d846190cdb7088e506852a704e547555c0f486bac44ff869675ab7e706971ff1` | `42`-check PASS |
+| [Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) | `audit_polymarket_sector_bleed.py` | `152,770` | `fdfdca1c49f7414f508101d531d2a2a6707e75e5d0e9d5ee55da47d9cba0386d` | `54`-check PASS |
 
 ### Optional 10-Second Local Repo Sanity Check
 
@@ -70,11 +70,11 @@ python3 -B "/tmp/verify_tibo_sample_or_bundle.py" quote-slice --list
 
 ## Recipe 2 (90s) — Reproduce Polymarket Latency Decay, Sector Bleed & Audit Notebook (Gists #5, #10)
 
-Reproduce the full **80-cell** (`10` sector views x `8` rank bands across `0ms`, `100ms`, `500ms`, `2,000ms` copy-delay horizons) survival & fee-illusion matrix from [`decay-cohorts.json`](https://tibo-official.github.io/simulator/decay-cohorts.json) via **Gist #5** ([`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) · [View Gist](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · `23`-check) and benchmark **specialist-vs-generalist sector bleed** across all `7` Polymarket sectors via **Gist #10** ([`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · [View Gist](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · `42`-check), then open the zero-install Jupyter/Colab audit notebook shipped in this repo.
+Reproduce the full **80-cell** (`10` sector views x `8` rank bands across `0ms`, `100ms`, `500ms`, `2,000ms` copy-delay horizons) survival & fee-illusion matrix from [`decay-cohorts.json`](https://tibo-official.github.io/simulator/decay-cohorts.json) via **Gist #5** ([`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) · [View Gist](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · `37`-check) and benchmark **specialist-vs-generalist sector bleed** across all `7` Polymarket sectors via **Gist #10** ([`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · [View Gist](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · `54`-check), then open the zero-install Jupyter/Colab audit notebook shipped in this repo.
 
 ```bash
-# 1. Fetch & SHA-256 verify Gist #5 (23-check origin-pinning & 2 MiB cap self-test)
-curl -fsSL "https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py" -o "/tmp/reproduce_polymarket_decay.py" && printf '%s  %s\n' "df2b277fddc967aa7853ab99a8ad4b40ca2b70f2def90cc1bf0ef9610f7041d1" "/tmp/reproduce_polymarket_decay.py" | shasum -a 256 -c - && python3 -B "/tmp/reproduce_polymarket_decay.py" --self-test --json
+# 1. Fetch & SHA-256 verify Gist #5 (37-check origin-pinning & 2 MiB cap self-test)
+curl -fsSL "https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py" -o "/tmp/reproduce_polymarket_decay.py" && printf '%s  %s\n' "bed7692a6cace088ca69c76a3625772952dd5351d079e765a4fd67d172d0b0bf" "/tmp/reproduce_polymarket_decay.py" | shasum -a 256 -c - && python3 -B "/tmp/reproduce_polymarket_decay.py" --self-test --json
 
 # 2. Reproduce all 6 primary sectors across 0ms / 100ms / 500ms / 2,000ms copy latencies
 python3 -B "/tmp/reproduce_polymarket_decay.py" --compare-sectors
@@ -86,8 +86,8 @@ python3 -B "/tmp/reproduce_polymarket_decay.py" --sector crypto --band 201+ --la
 # 4. Inspect Sports dominance (75.97% [98/129] of all 2,000ms survivors) as strict JSON
 python3 -B "/tmp/reproduce_polymarket_decay.py" --sector sports --json
 
-# 5. Fetch & SHA-256 verify Gist #10 (42-check specialist-vs-generalist sector bleed & router self-test)
-curl -fsSL "https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py" -o "/tmp/audit_polymarket_sector_bleed.py" && printf '%s  %s\n' "d846190cdb7088e506852a704e547555c0f486bac44ff869675ab7e706971ff1" "/tmp/audit_polymarket_sector_bleed.py" | shasum -a 256 -c - && python3 -B "/tmp/audit_polymarket_sector_bleed.py" --self-test --json
+# 5. Fetch & SHA-256 verify Gist #10 (54-check specialist-vs-generalist sector bleed & router self-test)
+curl -fsSL "https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py" -o "/tmp/audit_polymarket_sector_bleed.py" && printf '%s  %s\n' "fdfdca1c49f7414f508101d531d2a2a6707e75e5d0e9d5ee55da47d9cba0386d" "/tmp/audit_polymarket_sector_bleed.py" | shasum -a 256 -c - && python3 -B "/tmp/audit_polymarket_sector_bleed.py" --self-test --json
 
 # 6. Benchmark 7-sector slippage bleed & specialist-vs-generalist alpha decay (Gist #10)
 python3 -B "/tmp/audit_polymarket_sector_bleed.py" --summary
@@ -102,7 +102,7 @@ jupyter lab notebooks/polymarket_slippage_and_fee_audit.ipynb
 ### Verified Benchmarks & Notebook Links (`2026-12-26T12:34:22Z`)
 
 - **Notebook**: [`notebooks/polymarket_slippage_and_fee_audit.ipynb`](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) · [**Open in Google Colab**](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) (`9` cells: `6` stdlib + `1` optional DuckDB/Polars · SHA-256 `165df1ec79366344`).
-- **Gists**: [Gist #5 (`reproduce_polymarket_decay.py`, `23`-check)](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [Gist #10 (`audit_polymarket_sector_bleed.py`, `42`-check)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03).
+- **Gists**: [Gist #5 (`reproduce_polymarket_decay.py`, `37`-check)](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [Gist #10 (`audit_polymarket_sector_bleed.py`, `54`-check)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03).
 - **Interactive Decay Simulator**: [https://tibo-official.github.io/simulator/](https://tibo-official.github.io/simulator/).
 - **Universe Collapse**: `10,216` audited wallets -> `977` conservation-clean -> `169` copy-eligible -> **`129`** `>=2,000ms` survivors (`$4,103,179` at `0ms` -> `$4,098,586` at `2,000ms`, `99.89%` retention; **`81.40%`** [`105/129`] outside Top-200).
 - **Specialist vs Generalist Bleed (Gist #10)**: Single-sector specialists (`6` sectors, `2,772` wallets) hold **`4.51%`** (`125/2,772`) wallet survival (`76.69%` copy-gate) and **`27.34%`** (`146/534`) fee-flip vs Multi-sector generalists (`65` wallets) at **`1.54%`** (`1/65`, `33.33%` copy-gate) and **`62.50%`** (`5/8`) fee-flip.
