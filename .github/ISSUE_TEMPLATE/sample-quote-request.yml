@@ -47,6 +47,7 @@ body:
         - "Arbitrum — USDC"
         - "Arbitrum — USDT"
         - "Polygon — USDC"
+        - "Polygon — USDT"
         - "Solana — USDC"
         - "Tron (TRC-20) — USDT"
     validations:
