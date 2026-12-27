@@ -4,7 +4,7 @@
     python3 -B scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com [--domains-file FILE]
     python3 -B scripts/match_my_targets.py match-polymarket [--sector SECTOR] [--max-latency-ms {500,1000,2000}]
                                                             [--negrisk-only]
-    common options: [--rail RAIL] [--cohort-salt SALT] [--json]
+    common options: [--rail RAIL] [--cohort-salt SALT] [--json] [--emit-order-json PATH]
     python3 -B scripts/match_my_targets.py --self-test
 
 Python 3.9+ stdlib only, zero network imports: your targets never leave this machine. The tool prints two optional
@@ -67,6 +67,18 @@ TARGET_LINE_PREFIX = "Target: "
 COMPANION_TOOL = "scripts/quote_and_verify.py"
 TOTALS_KEYS = ("b2b_domains", "poly_audit_sample_rows", "poly_preview_profiles", "poly_verified_conserved_wallets",
                "preview_rows_total", "rails", "skus", "slices")
+ORDER_SCHEMA = "polyedge-audit-order-request/v1"
+ORDER_SAMPLE_CAP = 25
+ORDER_KEYS = ("cohort_sha256", "free_demo_bundle_release_v070", "in_stock_or_custom_no_pay", "matched_domain_count",
+              "matched_domains_sample", "mode", "price_usd", "private_email_mailto_url", "public_github_issue_url",
+              "recommended_scope_label", "recommended_sku", "recommended_slice", "schema", "snapshot_utc",
+              "target_count", "ticket", "tool_version", "wallet_address_count")
+DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.7.0.tar.gz", "bytes": 4660,
+               "sha256": "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17",
+               "download_url": "https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/"
+                               "polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
+ORDER_NO_PAY = ("Payment: none with this request. No wallet connection, address or transfer is needed; the desk "
+                "replies with a confirmed quote first.")
 
 _LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 _SCHEME_RE = re.compile(r"[a-z][a-z0-9+.-]*://")
@@ -1505,6 +1517,162 @@ def compose_quote(mode, ticket, digest, salt, count, slice_id, rail_key, detail_
             "issue_url": issue_url(ticket, count, digest)}
 
 
+# ---------------------------------------------------------------- order request JSON
+
+def order_mailto(rep, sample, matched_count):
+    q = rep["quote"]
+    s = SLICES[q["slice"]]
+    lines = ["Order request ticket: " + q["ticket"],
+             "Tool: match_my_targets.py %s, offline, catalog snapshot (UTC) %s" % (TOOL_VERSION, SNAPSHOT_UTC),
+             "Cohort SHA-256 (salted): " + q["cohort_sha256"],
+             "Cohort salt: " + q["cohort_salt"],
+             "Target count: %d" % q["target_count"],
+             "Recommended scope: %s ($%d flat) \u2014 %s (%s)" % (s["sku"], s["price_usd"], s["label"], s["id"]),
+             stock_line(s),
+             "Matched domains: %d (%d listed below)" % (matched_count, len(sample))]
+    lines += [TARGET_LINE_PREFIX + d for d in sample]
+    lines += ["Free demo bundle %s verified first: %s, %d bytes, SHA-256 %s" % (
+                  DEMO_BUNDLE["release"], DEMO_BUNDLE["archive"], DEMO_BUNDLE["bytes"], DEMO_BUNDLE["sha256"]),
+              ORDER_NO_PAY,
+              "Request: please confirm the scope, stock and quote for this order request.",
+              EMAIL_REPLY]
+    subject = "%s | Order request | %s | %s" % (q["ticket"], s["sku"], s["scope"])
+    return "mailto:%s?subject=%s&body=%s" % (CONTACT_EMAIL, _enc(subject), _enc("\n".join(lines)))
+
+
+def build_order_request(rep):
+    """Zero-wallet order scope: no amount, no rail, no contract or wallet address; only the flat SKU price."""
+    q = rep["quote"]
+    s = SLICES[q["slice"]]
+    targets = rep.get("targets", [])
+    matched = sorted(set(t["matched_domain"] for t in targets if t["matched_domain"]))
+    sample = matched[:ORDER_SAMPLE_CAP]
+    unmatched = sum(1 for t in targets if not t["matched_domain"])
+    order = {
+        "schema": ORDER_SCHEMA, "tool_version": TOOL_VERSION, "snapshot_utc": SNAPSHOT_UTC, "mode": rep["mode"],
+        "ticket": q["ticket"], "cohort_sha256": q["cohort_sha256"], "target_count": q["target_count"],
+        "recommended_sku": s["sku"], "recommended_slice": s["id"], "recommended_scope_label": s["label"],
+        "price_usd": s["price_usd"], "matched_domain_count": len(matched), "matched_domains_sample": sample,
+        "in_stock_or_custom_no_pay": {
+            "status": "custom_live_harvest" if is_live_harvest(s) else "in_stock",
+            "slice_preview_rows": s["preview_slice_rows"], "slice_matched_rows": s["matched_total"],
+            "unmatched_targets_custom_live_harvest": unmatched,
+            "payment_due_now": False, "wallet_connection_required": False},
+        "free_demo_bundle_release_v070": dict(DEMO_BUNDLE),
+        "public_github_issue_url": q["issue_url"],
+        "private_email_mailto_url": order_mailto(rep, sample, len(matched)),
+        "wallet_address_count": 0,
+    }
+    order["wallet_address_count"] = len(wallet_address_hits(order_json_text(order)))
+    errs = order_request_errors(order, rep)
+    if errs:
+        raise CliError("AUDIT_FAILED", "; ".join(errs[:5]), exit_code=2)
+    return order
+
+
+def order_json_text(order):
+    return json.dumps(order, sort_keys=True, indent=2, ensure_ascii=True, allow_nan=False) + "\n"
+
+
+def wallet_address_hits(text):
+    """Every EVM / Tron / Solana-style address and every pinned contract (full or masked) in any decoded form."""
+    hits = set()
+    for f in decode_forms(text):
+        for rx in (_EVM_ADDR_RE, _TRON_ADDR_RE, _SOL_ADDR_RE):
+            hits.update(m.group(0).lower() for m in rx.finditer(f))
+        low = f.lower()
+        for r in RAILS:
+            for addr in (r["contract_address"], r["contract_address_masked"]):
+                if addr.lower() in low:
+                    hits.add(addr.lower())
+    return sorted(hits)
+
+
+def order_request_errors(order, rep):
+    errs = list(catalog_errors())
+    q = rep["quote"]
+    if sorted(order) != sorted(ORDER_KEYS):
+        return errs + ["ORDER-01 order request keys drifted from %s" % ",".join(ORDER_KEYS)]
+    s = SLICES.get(order["recommended_slice"])
+    if s is None or order["recommended_sku"] != s["sku"] or order["price_usd"] != s["price_usd"] or \
+            order["recommended_slice"] != q["slice"]:
+        errs.append("ORDER-01 recommended SKU / slice / flat price drifted from the catalog")
+    if order["free_demo_bundle_release_v070"] != DEMO_BUNDLE or \
+            not re.fullmatch(r"[0-9a-f]{64}", DEMO_BUNDLE["sha256"]):
+        errs.append("ORDER-02 free demo bundle v0.7.0 pin drifted")
+    sample = order["matched_domains_sample"]
+    if not isinstance(sample, list) or len(sample) > ORDER_SAMPLE_CAP or sample != sorted(set(sample)) or \
+            any(normalize_target(d) != (d, "") or d not in B2B for d in sample) or \
+            not _is_int(order["matched_domain_count"]) or order["matched_domain_count"] < len(sample):
+        errs.append("ORDER-03 matched_domains_sample must be <= %d sorted normalized matched domains"
+                    % ORDER_SAMPLE_CAP)
+    iu = order["public_github_issue_url"]
+    if iu != q["issue_url"] or iu != issue_url(q["ticket"], q["target_count"], q["cohort_sha256"]):
+        errs.append("V10-03 order public Issue URL is not the count + salted hash Issue")
+    names = set(t["target"] for t in rep.get("targets", [])) | set(
+        t["matched_domain"] for t in rep.get("targets", []) if t["matched_domain"])
+    issue_forms = [f.lower() for f in decode_forms(url_values(iu))]
+    if any(_target_pattern(n).search(f) for n in names for f in issue_forms):
+        errs.append("V10-03 order public Issue URL leaks a raw target name")
+    mu = order["private_email_mailto_url"]
+    errs.extend(mailto_url_problems(mu))
+    decoded = url_values(mu)
+    body_lines = decoded.split("\n")
+    non_target = "\n".join(x for x in body_lines if not x.startswith(TARGET_LINE_PREFIX))
+    if [x[len(TARGET_LINE_PREFIX):] for x in body_lines if x.startswith(TARGET_LINE_PREFIX)] != sample:
+        errs.append("ORDER-03 order mailto Target lines differ from matched_domains_sample")
+    if EMAIL_REPLY not in non_target or ORDER_NO_PAY not in non_target or _PUBLIC_REPLY_RE.search(non_target):
+        errs.append("V10-03 order mailto must promise only a private email reply and no payment now")
+    if any(_AMOUNT_RE.findall(f) or _amount_conflicts(f, None, order["price_usd"], True)
+           for f in decode_forms(decoded)):
+        errs.append("ORDER-04 order mailto must not carry any payment amount besides the flat SKU price")
+    errs.extend(payment_text_errors(non_target, "the order mailto"))
+    if numeric_entity_hit(mu) or numeric_entity_hit(iu):
+        errs.append("V23-06 numeric / hex HTML entity inside the order request URLs")
+    hits = wallet_address_hits(order_json_text(order))
+    if hits or order["wallet_address_count"] != 0:
+        errs.append("ORDER-05 order request JSON carries %d wallet / contract address(es)" % len(hits))
+    return list(dict.fromkeys(errs))
+
+
+def write_order_json(path, data):
+    # Why: one O_NOFOLLOW fd (O_NONBLOCK so a FIFO cannot hang the open) is fstat-checked before truncation, so a
+    # symlink / FIFO / device planted at the output path is never followed or clobbered.
+    nofollow = getattr(os, "O_NOFOLLOW", 0)
+    if not nofollow and os.path.islink(str(path)):
+        raise CliError("OUTPUT_IS_SYMLINK", "order JSON output must not be a symlink")
+    flags = os.O_WRONLY | os.O_CREAT | nofollow | getattr(os, "O_NONBLOCK", 0)
+    flags |= getattr(os, "O_BINARY", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        fd = os.open(str(path), flags, 0o644)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise CliError("OUTPUT_IS_SYMLINK", "order JSON output must not be a symlink")
+        if exc.errno in (errno.EISDIR, errno.ENXIO):
+            raise CliError("OUTPUT_NOT_REGULAR", "order JSON output must be a regular file")
+        raise CliError("OUTPUT_UNWRITABLE", "order JSON output cannot be opened (%s)" % (exc.strerror or "OSError"))
+    try:
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise CliError("OUTPUT_NOT_REGULAR", "order JSON output must be a regular file")
+            os.ftruncate(fd, 0)
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view):]
+        except OSError as exc:
+            raise CliError("OUTPUT_UNWRITABLE", "order JSON output cannot be written (%s)"
+                           % (exc.strerror or "OSError"))
+    finally:
+        os.close(fd)
+
+
+def _same_file(a, b):
+    try:
+        return os.path.samefile(str(a), str(b))
+    except OSError:
+        return False
+
+
 # ---------------------------------------------------------------- audits
 
 def split_url(url):
@@ -2199,6 +2367,16 @@ def self_test(source=None):
         lambda: match_polymarket("nope", 2000, False, SELF_TEST_SALT)) and _raises(
         lambda: match_polymarket(None, 750, False, SELF_TEST_SALT)) and _raises(
         lambda: match_domains(sample, SELF_TEST_SALT, "eth-usdc")))
+    big = _quiet(lambda: match_domains(sorted(B2B)[:30], SELF_TEST_SALT))
+    order = _quiet(lambda: build_order_request(big))
+    check("order request JSON: <=25 sample, pinned demo SHA-256, zero wallets, no amount", lambda: (
+        order["matched_domain_count"] == 30 and order["matched_domains_sample"] == sorted(B2B)[:25] and
+        order["wallet_address_count"] == 0 and order["free_demo_bundle_release_v070"]["sha256"] ==
+        DEMO_BUNDLE["sha256"] and not _AMOUNT_RE.search(order_json_text(order)) and
+        order_request_errors(dict(order, private_email_mailto_url=order["private_email_mailto_url"] + _enc(
+            "\nwallet " + RAILS[0]["contract_address"])), big) and
+        order_request_errors(dict(order, public_github_issue_url=order["public_github_issue_url"] + _enc(
+            "\n" + sorted(B2B)[0])), big)))
     return results
 
 
@@ -2231,6 +2409,8 @@ def build_parser():
                         % ", ".join(r["key"] for r in RAILS))
         sp.add_argument("--cohort-salt", default=None, help="reuse a salt to reproduce a cohort hash")
         sp.add_argument("--json", action="store_true")
+        sp.add_argument("--emit-order-json", default=None, metavar="PATH",
+                        help="also write a zero-wallet order-request JSON (symlink targets are refused)")
 
     d = sub.add_parser("match-domains", help="overlap your B2B domains with the verified sample")
     d.add_argument("--domains", default="", help="comma-separated domains or URLs")
@@ -2274,6 +2454,13 @@ def main(argv=None):
         else:
             rep = match_polymarket(args.sector, args.max_latency_ms, args.negrisk_only, salt, args.rail)
             text = render_poly(rep)
+        if args.emit_order_json:
+            if getattr(args, "domains_file", None) and _same_file(args.domains_file, args.emit_order_json):
+                raise CliError("OUTPUT_IS_INPUT", "order JSON output must not overwrite the domains file")
+            data = order_json_text(build_order_request(rep)).encode("utf-8")
+            write_order_json(args.emit_order_json, data)
+            sys.stderr.write("order request JSON written: %s (%d bytes, sha256 %s)\n"
+                             % (Path(args.emit_order_json).name, len(data), sha256_hex(data)))
     except CliError as exc:
         if getattr(args, "json", False):
             sys.stdout.write(json.dumps({"status": "ERROR", "code": exc.code, "detail": exc.detail},
