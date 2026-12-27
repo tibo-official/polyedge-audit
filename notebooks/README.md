@@ -11,19 +11,24 @@ Two self-contained, zero-dependency `nbformat v4.5` buyer notebooks (pure Python
 
 | Notebook | Cells (Stdlib / Optional) | SHA-256 (first 16) | Open in Colab (once published) |
 |---|---:|---|---|
-| `polymarket_slippage_and_fee_audit.ipynb` | `10` (`6` / `1`) | `7e30ae8790c4ed5e` | `https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb` |
-| `b2b_hiring_x_google_ads_quadrants.ipynb` | `9` (`5` / `1`) | `ddce8a151cf4dc8b` | `https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb` |
+| `polymarket_slippage_and_fee_audit.ipynb` | `10` (`6` / `1`) | `8438cb9829aa613c` | `https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb` |
+| `b2b_hiring_x_google_ads_quadrants.ipynb` | `9` (`5` / `1`) | `db2a231e20f29cf9` | `https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb` |
 
-## Offline In-Repo Target Matcher, Stdlib SQL & Quote CLIs + Autonomous AI Buyer Agent Feed (v6.4 / README v6.1)
+## 10-Second Cloner Quickstart, Offline Target Matcher, Stdlib SQL & Quote CLIs + Autonomous AI Buyer Agent Feed (v6.4 / README v6.1)
 
+- **1-Command 10-Second Offline Cloner Quickstart (`scripts/try_in_10_seconds.py`)**: [https://github.com/tibo-official/polyedge-audit/blob/main/scripts/try_in_10_seconds.py](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/try_in_10_seconds.py) ([Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/try_in_10_seconds.py) · `14,155` bytes · SHA-256 `89811455ae0d64cc4ce082866cf97d3be513b932e840d296119bcea69e4b9a93` · `0` network imports · `11` offline self-test checks) — verifies all `4` pinned sample CSVs (`927` rows), prints `3` empirical proof metrics (`8/15` Polymarket post-fee survivors, NegRisk conversions, `208/872` dual-signal B2B domains led by `close.com` `118.00x`), and emits zero-wallet Issue / private `mailto:` quote links.
 - **In-Repo Zero-Dependency Target Matcher CLI (`scripts/match_my_targets.py`, live in `0c9c45e`)**: [https://github.com/tibo-official/polyedge-audit/blob/main/scripts/match_my_targets.py](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/match_my_targets.py) ([Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/match_my_targets.py) · `147,543` bytes · SHA-256 `3be7474ee925ce7d02d6cb8cfd8812bdbedb51b21b941d888e85ad9306903546` · `0` network imports · `27` offline self-test checks across `872` B2B domains, `103` Polymarket preview profiles, and `8` rails; zero target leak on public GitHub Issues).
 - **In-Repo Zero-Dependency Stdlib SQLite Buyer Query CLI (`scripts/run_stdlib_sql_queries.py`) & DuckDB/Polars Recipes (`docs/DUCKDB_POLARS_BUYER_QUERIES.md`)**: [https://github.com/tibo-official/polyedge-audit/blob/main/scripts/run_stdlib_sql_queries.py](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/run_stdlib_sql_queries.py) ([Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/run_stdlib_sql_queries.py) · `30,362` bytes · SHA-256 `2089c27dbd3ee8d87c9f78aaf3d52fb2e8fd696a04d8c1c1a948192a1047a145` · `0` network imports · `11` offline self-test checks & `python3 scripts/run_stdlib_sql_queries.py --query all` across 8 empirical queries with V26-07 honest ROI-proxy columns over all 4 pinned CSVs and 33 slices); matching DuckDB & Polars recipes at [https://github.com/tibo-official/polyedge-audit/blob/main/docs/DUCKDB_POLARS_BUYER_QUERIES.md](https://github.com/tibo-official/polyedge-audit/blob/main/docs/DUCKDB_POLARS_BUYER_QUERIES.md) ([Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/docs/DUCKDB_POLARS_BUYER_QUERIES.md) · `29,435` bytes · SHA-256 `f61a9ccef8fc8b5da5722c3ff47d719a8aa754f403cad382bd45d2b3e6fc007f`).
 - **Zero-Clone Stdlib SQLite Buyer Evaluator — Public Gist #15 (`query_tibo_samples_sql.py`)**: [https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) ([Raw](https://gist.githubusercontent.com/tibo-official/cc30853c178451ef4b33be47d58bf37d/raw/query_tibo_samples_sql.py) · `43,019` bytes · SHA-256 `abeada59d2f97824f17eaa087408098889a1a3ac75f935a65efa5a07bfb7366f` · `36/36` offline checks) — run all 8 empirical SQLite queries directly over HTTPS via `python3 -B query_tibo_samples_sql.py --fetch-live --query all` (same-host redirect lock, `2 MiB` cap, SHA-256-pinned CSVs + 33-slice catalog) without cloning the repository.
+- **B2B Dual-Blitzscaler & Ad-Efficiency Auditor — Public Gist #16 (`audit_b2b_blitzscaler_ad_efficiency.py`)**: [https://gist.github.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58](https://gist.github.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58) ([Raw](https://gist.githubusercontent.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58/raw/audit_b2b_blitzscaler_ad_efficiency.py) · `41,518` bytes · SHA-256 `737cb996a78b9d2fe1eeb0499d7379d0cedecf14e962c5aa8237ab2f701798d7` · `45/45` offline checks) — audits `63` dual-blitzscalers (`34` Ashby `69.97%` remote vs `29` Greenhouse `15.70%` remote) and `161` active advertisers at `>=20x` creative-to-role imbalance (`close.com` `118.00x` ATS-bound).
+- **Polymarket Maker-Rebate & Two-Sided Inventory Illusion Auditor — Public Gist #17 (`audit_polymarket_maker_rebate_illusion.py`)**: [https://gist.github.com/tibo-official/586f30b31abfe182157b12db100531d1](https://gist.github.com/tibo-official/586f30b31abfe182157b12db100531d1) ([Raw](https://gist.githubusercontent.com/tibo-official/586f30b31abfe182157b12db100531d1/raw/audit_polymarket_maker_rebate_illusion.py) · `46,405` bytes · SHA-256 `f1cb289133a5e72d298f2f4b141ba1331ff5cac3ec541497aff9831b48942b69` · `47/47` offline checks) — proves `86.89%` (`106/122`) sample reward concentration in hybrid wallets, `89.47%` (`68/76`) sector preview trap rate, and `99.98%` of `2,000ms` latency bleed coming from traps.
 - **In-Repo Zero-Dependency Quote & Verify CLI (`scripts/quote_and_verify.py`)**: [https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) ([Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/quote_and_verify.py) · `103,324` bytes · SHA-256 `0d72559d4938e41c2466b98b78decc3f9624f9465265dd60669e22bd0629e6bf` · `0` network imports · `33` offline self-test checks across `5` SKUs, `33` slices, `8` rails, and `528` V10-03/V19-03 quote combinations).
-- **12th Static Machine-Readable Feed for AI Buyer Agents (`/agent-procurement.json`)**: [https://tibo-official.github.io/agent-procurement.json](https://tibo-official.github.io/agent-procurement.json) (`tibo-agent-order-protocol/v1` v`1.2.0` · `106,123` bytes · `descriptor_sha256` `3b6b5749ba5fb9c100fd11ed5e96b20fb8cca3f61dbeb1240c04a7c4b2411560` · `5` SKUs, `33` slices, `8` rails, `264` deterministic penny-salted quotes, `528` claim combinations, and `3` tool schemas: `verify_sample_slice`, `compute_salted_quote`, `build_settlement_claim`).
+- **12th Static Machine-Readable Feed for AI Buyer Agents (`/agent-procurement.json`)**: [https://tibo-official.github.io/agent-procurement.json](https://tibo-official.github.io/agent-procurement.json) (`tibo-agent-order-protocol/v1` v`1.2.0` · `106,123` bytes · `descriptor_sha256` `afcfd5599d785f6fee436d08147e99766661d31e63fa5358cdd0ca5c075c619f` · `5` SKUs, `33` slices, `8` rails, `264` deterministic penny-salted quotes, `528` claim combinations, and `3` tool schemas: `verify_sample_slice`, `compute_salted_quote`, `build_settlement_claim`).
 - **Canonical AI Discovery Stack (v6.4)**: [`/llms.txt`](https://tibo-official.github.io/llms.txt) · [`/llms-full.txt`](https://tibo-official.github.io/llms-full.txt) · [`/ai-catalog.json`](https://tibo-official.github.io/ai-catalog.json) · [`/agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json)
 
 ```bash
+python3 scripts/try_in_10_seconds.py
+python3 scripts/try_in_10_seconds.py --self-test
 python3 scripts/match_my_targets.py --self-test
 python3 scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com
 python3 scripts/match_my_targets.py match-polymarket --max-latency-ms 500
@@ -48,16 +53,17 @@ python3 scripts/quote_and_verify.py quote --slice b2b-intent-25:quadrant:stealth
 | **7** | **Self-Serve Checkout** (`/checkout/`) | [https://tibo-official.github.io/checkout/](https://tibo-official.github.io/checkout/) | All 33 pre-packaged preview slices (346 rows) with INQ-SELF-* CRC-32 tickets. |
 | **8** | **Procurement FAQ** (`/faq/`) | [https://tibo-official.github.io/faq/](https://tibo-official.github.io/faq/) | Zero-KYC 8-rail / 5-chain settlement, exact-cents salt, and offline verification FAQ. |
 | **9** | **Quote Estimator** (`/estimator/`) | [https://tibo-official.github.io/estimator/](https://tibo-official.github.io/estimator/) | Custom scope & USD list-price estimator across 5 SKUs, 4 cohort tiers, 2 cadences, and 8 rails. |
-| **10** | **Cloner Cookbook** (`/cookbook/`) | [https://tibo-official.github.io/cookbook/](https://tibo-official.github.io/cookbook/) | Interactive 5-minute terminal cookbook with SHA-256-pinned Gist #5-#15 & 33-slice recipes. |
+| **10** | **Cloner Cookbook** (`/cookbook/`) | [https://tibo-official.github.io/cookbook/](https://tibo-official.github.io/cookbook/) | Interactive 5-minute terminal cookbook with SHA-256-pinned Gist #5-#17 & 33-slice recipes. |
+| **CLI #0** | **10-Second Offline Cloner Quickstart (`scripts/try_in_10_seconds.py`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/try_in_10_seconds.py) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/try_in_10_seconds.py) | Zero-dependency stdlib CLI (`14,155` B, `11` self-tests): verifies 4 pinned CSVs (`927` rows), prints 3 proofs & quote links. |
 | **CLI #1** | **In-Repo Offline Target Matcher CLI (`scripts/match_my_targets.py`, `0c9c45e`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/match_my_targets.py) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/match_my_targets.py) | Zero-network-import stdlib CLI (`27` self-tests): `match-domains`, `match-polymarket`, and `--self-test`. |
 | **CLI #2** | **In-Repo Offline Quote & Verify CLI (`scripts/quote_and_verify.py`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/quote_and_verify.py) | Zero-dependency stdlib CLI (`33` self-tests): `--self-test`, `list-slices`, `verify-local`, and `quote`. |
 | **CLI #3** | **In-Repo Stdlib SQLite Buyer Queries CLI (`scripts/run_stdlib_sql_queries.py`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/run_stdlib_sql_queries.py) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/run_stdlib_sql_queries.py) | Zero-dependency stdlib `sqlite3` CLI (`11` self-tests): `--query all` across 8 empirical queries & 33 slices. |
 | **Feed #12** | **AI Buyer Agent Procurement Descriptor (`/agent-procurement.json`)** | [https://tibo-official.github.io/agent-procurement.json](https://tibo-official.github.io/agent-procurement.json) | `tibo-agent-order-protocol/v1` x402/MCP feed: `264` penny-salted quotes & `528` claims across `8` rails. |
-| **Doc** | **5-Minute Cloner CLI Cookbook (`docs/CLONER_5MIN_COOKBOOK.md`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/docs/CLONER_5MIN_COOKBOOK.md) | 4-recipe 300s terminal guide covering all 4 sample CSVs, 33 slices, and SHA-256-pinned Gists `#5`–`#15`. |
+| **Doc** | **5-Minute Cloner CLI Cookbook (`docs/CLONER_5MIN_COOKBOOK.md`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/docs/CLONER_5MIN_COOKBOOK.md) | 4-recipe 300s terminal guide covering all 4 sample CSVs, 33 slices, and SHA-256-pinned Gists `#5`–`#17`. |
 | **Doc** | **DuckDB & Polars Buyer Queries (`docs/DUCKDB_POLARS_BUYER_QUERIES.md`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/docs/DUCKDB_POLARS_BUYER_QUERIES.md) · [Raw](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/docs/DUCKDB_POLARS_BUYER_QUERIES.md) | Column-for-column DuckDB v1.0+ & Polars v1.0+ parity for all 8 queries in `scripts/run_stdlib_sql_queries.py` & Gist `#15`. |
 | **Doc** | **Paid Bundle Anatomy Walkthrough (`docs/PAID_BUNDLE_ANATOMY.md`)** | [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/docs/PAID_BUNDLE_ANATOMY.md) | Exact 5-file `.tar.gz` delivery envelope and 8 fail-closed offline verification checks. |
 
-## All 15 Live Runnable Public Gists (`#1`–`#15`, Stdlib Python 3.9+)
+## All 17 Live Runnable Public Gists (`#1`–`#17`, Stdlib Python 3.9+)
 
 | # | Gist & Script | Bytes | Pinned SHA-256 (16-hex) | Self-Test |
 |---:|---|---:|---|---:|
@@ -76,8 +82,10 @@ python3 scripts/quote_and_verify.py quote --slice b2b-intent-25:quadrant:stealth
 | **#13** | [Polymarket NegRisk Multi-Outcome Arb Fee-Drag & Conservation Auditor CLI](https://gist.github.com/tibo-official/f960335da353b442250e1385792b7e0c) · [`audit_polymarket_negrisk_fee_drag.py`](https://gist.githubusercontent.com/tibo-official/f960335da353b442250e1385792b7e0c/raw/audit_polymarket_negrisk_fee_drag.py) | `195,723` | `7d8ff188284d5a64` | `71-check` |
 | **#14** | [B2B Stealth ABM Domain Matcher & Hiring/Ad Signal Audit CLI](https://gist.github.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a) · [`match_b2b_abm_stealth_signals.py`](https://gist.githubusercontent.com/tibo-official/b71aa812a6b9e15db003c57dfca9543a/raw/match_b2b_abm_stealth_signals.py) | `243,998` | `770192c1dec8aff6` | `71-check` |
 | **#15** | [Zero-Clone Buyer SQLite Evaluator CLI (8 Empirical Queries over 4 Sample CSVs & 33 Slices)](https://gist.github.com/tibo-official/cc30853c178451ef4b33be47d58bf37d) · [`query_tibo_samples_sql.py`](https://gist.githubusercontent.com/tibo-official/cc30853c178451ef4b33be47d58bf37d/raw/query_tibo_samples_sql.py) | `43,019` | `abeada59d2f97824` | `36-check` |
+| **#16** | [B2B Dual-Blitzscaler & Creative-to-Role Ad-Efficiency Audit CLI](https://gist.github.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58) · [`audit_b2b_blitzscaler_ad_efficiency.py`](https://gist.githubusercontent.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58/raw/audit_b2b_blitzscaler_ad_efficiency.py) | `41,518` | `737cb996a78b9d2f` | `45-check` |
+| **#17** | [Polymarket Maker-Rebate & Two-Sided Inventory Copy-Trade Illusion Audit CLI](https://gist.github.com/tibo-official/586f30b31abfe182157b12db100531d1) · [`audit_polymarket_maker_rebate_illusion.py`](https://gist.githubusercontent.com/tibo-official/586f30b31abfe182157b12db100531d1/raw/audit_polymarket_maker_rebate_illusion.py) | `46,405` | `f1cb289133a5e72d` | `47-check` |
 
-### Pre-Execution SHA-256 Verified CLI Self-Tests (Gists `#5`–`#15` · V16-01 / V14-01 / V14-03 / V14-04)
+### Pre-Execution SHA-256 Verified CLI Self-Tests (Gists `#5`–`#17` · V16-01 / V14-01 / V14-03 / V14-04)
 
 ```bash
 (
@@ -161,6 +169,22 @@ python3 scripts/quote_and_verify.py quote --slice b2b-intent-25:quadrant:stealth
   printf '%s  %s\n' "$EXPECTED_SHA256" "$SCRIPT_PATH" | shasum -a 256 -c -
   python3 -B "$SCRIPT_PATH" --self-test --json
   # Optional zero-clone live 8-query SQLite run: python3 -B "$SCRIPT_PATH" --fetch-live --query all
+
+  # Gist #16: audit_b2b_blitzscaler_ad_efficiency.py (45-check offline self-test)
+  SCRIPT_PATH="$WORKDIR/audit_b2b_blitzscaler_ad_efficiency.py"
+  EXPECTED_SHA256="737cb996a78b9d2fe1eeb0499d7379d0cedecf14e962c5aa8237ab2f701798d7"
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/e8511ce09366e0d1a81cf0c30becfc58/raw/audit_b2b_blitzscaler_ad_efficiency.py" -o "$SCRIPT_PATH"
+  printf '%s  %s\n' "$EXPECTED_SHA256" "$SCRIPT_PATH" | shasum -a 256 -c -
+  python3 -B "$SCRIPT_PATH" --self-test --json
+  # Optional zero-clone live B2B dual-blitzscaler & ad-efficiency audit: python3 -B "$SCRIPT_PATH" --fetch-live
+
+  # Gist #17: audit_polymarket_maker_rebate_illusion.py (47-check offline self-test)
+  SCRIPT_PATH="$WORKDIR/audit_polymarket_maker_rebate_illusion.py"
+  EXPECTED_SHA256="f1cb289133a5e72d298f2f4b141ba1331ff5cac3ec541497aff9831b48942b69"
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/586f30b31abfe182157b12db100531d1/raw/audit_polymarket_maker_rebate_illusion.py" -o "$SCRIPT_PATH"
+  printf '%s  %s\n' "$EXPECTED_SHA256" "$SCRIPT_PATH" | shasum -a 256 -c -
+  python3 -B "$SCRIPT_PATH" --self-test --json
+  # Optional zero-clone live Polymarket maker-rebate & two-sided illusion audit: python3 -B "$SCRIPT_PATH" --fetch-live
 )
 ```
 
@@ -171,7 +195,7 @@ python3 scripts/quote_and_verify.py quote --slice b2b-intent-25:quadrant:stealth
 - **Sports vs Crypto Top-200 at `2,000ms`**: Sports holds **`75.97%`** (`98/129`) of all `2,000ms` survivors (`6.84%` of `1,433` Sports wallets), while Crypto Top-200 (`#1-#200`) collapses to **`0.40%`** (`1/249`) vs **`4.22%`** (`22/521`, `22.0x` more) at `#201+`.
 - **Taker Fee-Illusion Flip Rate**: **`26.88%`** (`154/573` pre-fee winners flip negative post-fee; Crypto `34.72%`, Crypto Top-200 `47.06%`, Sports `22.76%`).
 - **Maker-Rebate Dependence & Privacy Suppression**: **`14.99%`** (`1,531/10,216`) rebate-dependent wallets; **`54/80`** cells USD-suppressed (`48` primary `<3` + `6` complementary; `26` published).
-- **Sample CSV Audit**: `poly-audit-50-sample.csv` (`15` masked rows: `10` `copy_eligible=true` vs `5` disqualified market-maker / HFT-scalper / negative-edge traps).
+- **Sample CSV Audit & Gist #17 Maker-Rebate Trap Check**: `poly-audit-50-sample.csv` (`15` masked rows: `10` `copy_eligible=true` vs `5` disqualified traps) splits into `4` clean directional wallets (`+$1,102,778.75` post-fee), `5` maker-rebate/two-sided hybrid wallets capturing `106/122` (`86.89%`) of sample rewards, `2` fee-illusion flips (`+$2,717.44` -> `-$6,025.43`), and `2` disqualified two-sided market makers (`$158.61M` reported volume).
 
 ### 2. B2B Hiring x Google Ads Quadrants (`b2b_hiring_x_google_ads_quadrants.ipynb`)
 
@@ -179,6 +203,7 @@ python3 scripts/quote_and_verify.py quote --slice b2b-intent-25:quadrant:stealth
 - **`BLITZSCALING`** (`dual_blitzscaler`): `208` companies, `9,414` open roles, `6,194` Field-14 ads (`stripe.com`, `databricks.com`, `anthropic.com`).
 - **`STEALTH_BUILD`** (`stealth_hiring_zero_ads`): `100` companies, `789` open roles, `0` verified ads (`87/100 = 87.00%` on Ashby; `adaptyvbio.com`, `versemedical.com`, `akidolabs.com`).
 - **`CASH_COW_ADS`** (`paid_ads_no_ats`): `246` verified / `245` listed companies, `0` bound ATS roles, `7,059` verified Field-14 ads (`ironcladapp.com`, `juicebox.ai`, `legora.com`, `posthog.com`, `usepylon.com`, `vanta.com`).
+- **Gist #16 Dual-Blitzscaler & Ad-Efficiency Check**: `161` active advertisers exceed `20.0x` creative-to-role imbalance and `23` ATS-bound domains exceed `10.0x` (`close.com` #1 at `118.00x` = `118` creatives / `1` role); `63` dual-blitzscalers (`>=15` roles & `>=25` ads; `7,069` roles, `28.94%` remote, `2,979` ads) split `34` Ashby (`69.97%` remote) vs `29` Greenhouse (`15.70%` remote).
 
 ## Pinned Dataset SHA-256 Digests
 
