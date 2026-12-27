@@ -15,10 +15,12 @@ import argparse
 import ast
 import csv
 import hashlib
+import html
 import io
 import json
 import os
 import re
+import stat
 import sys
 import urllib.parse
 
@@ -67,6 +69,26 @@ _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 _EVM_ADDR_RE = re.compile(r"0x[0-9a-fA-F]{40}")
 _TRON_ADDR_RE = re.compile(r"T[1-9A-HJ-NP-Za-km-z]{33}")
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+# Why: V22-01 - `[first half](#)second half` renders as one joined address / amount, so labels are kept inline and
+# targets are scanned on their own lines. V23-01 - targets may nest balanced parentheses (`(https://x.test/a(b(c)))`);
+# a character scanner follows them up to MD_LINK_MAX_PAREN_DEPTH levels and fails closed beyond that.
+MD_LINK_PASSES = 4
+MD_LINK_MAX_PAREN_DEPTH = 16
+HTML_UNESCAPE_PASSES = 3
+# Why: V23-06 - numeric character references decode to any digit / letter and are never producer output, so they are
+# rejected unconditionally, even when surrounded by whitespace.
+_NUMERIC_CHAR_REF_RE = re.compile(r"&#(?:[0-9]+|[xX][0-9a-fA-F]+);?")
+_MD_EMPHASIS_RE = re.compile(r"[*_~`]+")
+_EVM_LIKE_RE = re.compile(r"0x[0-9a-fA-F]{40}")
+_B58_RUN_RE = re.compile(r"(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![0-9A-Za-z])")
+_NUM = r"[0-9]+(?:[.,][0-9]+)*"
+_PAY_AMOUNT_RE = re.compile(
+    r"\b(?:pay|send|transfer|remit|deposit|wire)\b[ \t\u00a0]*[:=]?[ \t\u00a0]*"
+    r"(?:(?:exactly|only|just|now|then|us|me|the|a|total|of|another|extra)[ \t\u00a0]+){0,3}"
+    r"(%s)(?!\w|[.,][0-9])" % _NUM, re.IGNORECASE)
+_ASSET_AMOUNT_RE = re.compile(r"(?<![\w.,])(%s)[ \t\u00a0]*(?:USDC|USDT|USD|dollars?)\b|"
+                              r"\b(?:USDC|USDT|USD)[ \t\u00a0]*(%s)(?![\w.,])" % (_NUM, _NUM), re.IGNORECASE)
+_DOLLAR_AMOUNT_RE = re.compile(r"\$[ \t\u00a0]*(%s)(?![\w.,])" % _NUM)
 
 EMBEDDED_SHA256 = "56688ba11711392720f2eef90715fa735cd8b7f0949e778d47eb1d1cc3ca5684"
 EMBEDDED_JSON = r"""{
@@ -1609,6 +1631,175 @@ def _url_text(url):
     return "\n".join(v for _k, v in urllib.parse.parse_qsl(query, keep_blank_values=True))
 
 
+# ---------------------------------------------------------------- markup (V22-01 / V23-01 / V23-06)
+
+def _md_paren_pairs(text):
+    """Linear pre-pass: each `(` -> (index of its balancing `)` or -1, deepest inner nesting); a backslash escapes."""
+    pairs, stack = {}, []
+
+    def close(end):
+        opened, deepest = stack.pop()
+        pairs[opened] = (end, deepest)
+        if stack:
+            stack[-1][1] = max(stack[-1][1], deepest + 1)
+
+    j, n = 0, len(text)
+    while j < n:
+        ch = text[j]
+        if ch == "\\" and j + 1 < n:
+            j += 2
+            continue
+        if ch == "(":
+            stack.append([j, 0])
+        elif ch == ")" and stack:
+            close(j)
+        j += 1
+    while stack:
+        close(-1)
+    return pairs
+
+
+def _scan_md_links(text):
+    """One pass over innermost `[label](target)` / `![label](target)` links -> (rendered, targets, too deep)."""
+    out, targets, overflow, pairs = [], [], False, None
+    i, n = 0, len(text)
+    while i < n:
+        lb = text.find("[", i)
+        if lb < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:lb])
+        close = lb + 1
+        while close < n and text[close] not in "[]":
+            close += 1
+        if close + 1 >= n or text[close] != "]" or text[close + 1] != "(":
+            out.append("[")
+            i = lb + 1
+            continue
+        if pairs is None:
+            pairs = _md_paren_pairs(text)
+        end, deepest = pairs.get(close + 1, (-1, 0))
+        overflow = overflow or deepest > MD_LINK_MAX_PAREN_DEPTH
+        if end < 0:
+            out.append("[")
+            i = lb + 1
+            continue
+        if lb > i and text[lb - 1] == "!":
+            out[-1] = out[-1][:-1]
+        out.append(text[lb + 1:close])
+        targets.append(text[close + 2:end])
+        i = end + 1
+    return "".join(out), targets, overflow
+
+
+def render_md_links(text):
+    """V22-01 / V23-01: (text with every link replaced by its label, extracted targets, a target nested deeper than
+    MD_LINK_MAX_PAREN_DEPTH parentheses)."""
+    targets, overflow = [], False
+    for _ in range(MD_LINK_PASSES):
+        if "](" not in text:
+            break
+        nxt, found, deep = _scan_md_links(text)
+        targets.extend(found)
+        overflow = overflow or deep
+        if nxt == text:
+            break
+        text = nxt
+    return text, targets, overflow
+
+
+def decode_layers(text):
+    """Every percent (unquote_plus) x HTML-unescape decoding layer of `text`, up to 3 passes each."""
+    seen, order, frontier = set(), [], [(text, 0, 0)]
+    while frontier:
+        nxt = []
+        for t, p, h in frontier:
+            if t in seen:
+                continue
+            seen.add(t)
+            order.append(t)
+            if p < URL_DECODE_PASSES:
+                nxt.append((urllib.parse.unquote_plus(t), p + 1, h))
+            if h < HTML_UNESCAPE_PASSES:
+                nxt.append((html.unescape(t), p, h + 1))
+        frontier = nxt
+    return order
+
+
+def payload_tokens(text):
+    """Address-like runs, pinned token contracts and money amounts a reader would copy out of `text`."""
+    toks = [("address", m.group(0)) for rx in (_EVM_LIKE_RE, _B58_RUN_RE) for m in rx.finditer(text)]
+    low = text.lower()
+    for r in RAILS:
+        toks += [("contract", r["contract_address"])] * low.count(r["contract_address"].lower())
+    for rx in (_PAY_AMOUNT_RE, _ASSET_AMOUNT_RE, _DOLLAR_AMOUNT_RE, _AMOUNT_RE):
+        for m in rx.finditer(text):
+            toks.append(("amount", next((g for g in m.groups() if g), m.group(0))))
+    return toks
+
+
+def _new_tokens(before, after):
+    have = {}
+    for t in payload_tokens(before):
+        have[t] = have.get(t, 0) + 1
+    out = []
+    for t in payload_tokens(after):
+        if have.get(t, 0):
+            have[t] -= 1
+        elif t not in out:
+            out.append(t)
+    return out
+
+
+def _describe(tokens):
+    shown = ["%s %r" % (k, v if len(v) <= 14 else v[:8] + "..." + v[-4:]) for k, v in tokens[:3]]
+    return ", ".join(shown) + (" (+%d more)" % (len(tokens) - 3) if len(tokens) > 3 else "")
+
+
+def markup_problems(text):
+    """V22-01 / V23-01 / V23-06 on every percent x HTML decoding layer; [(code, detail)], [] = clean."""
+    if not isinstance(text, str) or not ("&" in text or "%" in text or "](" in text):
+        return []
+    out, hidden, in_targets, deep = [], [], [], False
+    layers = decode_layers(text)
+    if any(_NUMERIC_CHAR_REF_RE.search(v) for v in layers):
+        out.append(("V23-06", "carries a numeric HTML character reference (&#...; / &#x...;)"))
+    for v in layers:
+        if "](" not in v:
+            continue
+        rendered, targets, overflow = render_md_links(v)
+        deep = deep or overflow
+        for tok in _new_tokens(_MD_EMPHASIS_RE.sub("", v), _MD_EMPHASIS_RE.sub("", rendered)):
+            if tok not in hidden:
+                hidden.append(tok)
+        for tok in payload_tokens("\n".join(_MD_EMPHASIS_RE.sub("", t) for t in targets)):
+            if tok[0] != "amount" and tok not in in_targets:
+                in_targets.append(tok)
+    if deep:
+        out.append(("V23-01", "nests a Markdown link target deeper than %d parentheses" % MD_LINK_MAX_PAREN_DEPTH))
+    if hidden:
+        out.append(("V22-01", "hides %s behind Markdown link wrappers" % _describe(hidden)))
+    if in_targets:
+        out.append(("V22-01", "carries %s inside a Markdown link target" % _describe(in_targets)))
+    return out
+
+
+def iter_strings(obj, path):
+    """(path, text) for every string value and object key below `obj`."""
+    stack = [(path, obj)]
+    while stack:
+        p, o = stack.pop()
+        if isinstance(o, str):
+            yield p, o
+        elif isinstance(o, dict):
+            for k in sorted((k for k in o if isinstance(k, str)), reverse=True):
+                yield "%s{key}" % p, k
+                stack.append(("%s.%s" % (p, k), o[k]))
+        elif isinstance(o, list):
+            for i in range(len(o) - 1, -1, -1):
+                stack.append(("%s[%d]" % (p, i), o[i]))
+
+
 def mailto_url_problems(url):
     """V16-05 / V19-03: one exact recipient before '?' and only subject/body keys; [(code, detail)], [] = clean."""
     if not isinstance(url, str):
@@ -1690,6 +1881,8 @@ def audit_quote(q):
             errs.append("V13-04 zero-stock slice claims stock")
     elif LIVE_HARVEST in low or "live stock" not in low:
         errs.append("V13-04 live-stock slice wording")
+    for what, text in (("quote URL", q["url"]), ("payment instruction", q["payment_instruction"])):
+        errs.extend("%s %s %s" % (code, what, detail) for code, detail in markup_problems(text))
     return errs
 
 
@@ -1745,11 +1938,30 @@ def render_slice_table(rows, sku=None):
 # ---------------------------------------------------------------- verify-local
 
 def _read_limited(path):
-    with open(path, "rb") as fh:
-        data = fh.read(MAX_INPUT_BYTES + 1)
-    if len(data) > MAX_INPUT_BYTES:
-        raise CliError("INPUT_TOO_LARGE", "%s exceeds %d bytes" % (os.path.basename(path), MAX_INPUT_BYTES), 2)
-    return data
+    """V23-05: O_NOFOLLOW open, fstat S_ISREG, then a bounded MAX_INPUT_BYTES + 1 read from the same fd."""
+    name = os.path.basename(str(path))
+    # Why: O_NONBLOCK keeps a planted FIFO from hanging open(); fstat then rejects it as non-regular.
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        fd = os.open(str(path), flags)
+    except OSError as exc:
+        raise CliError("UNSAFE_INPUT", "V23-05 %s cannot be opened safely (symlink, missing or unreadable: %s)"
+                       % (name, exc.strerror or exc), 2)
+    chunks, total = [], 0
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise CliError("UNSAFE_INPUT", "V23-05 %s is not a regular file" % name, 2)
+        while total <= MAX_INPUT_BYTES:
+            chunk = os.read(fd, MAX_INPUT_BYTES + 1 - total)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+    finally:
+        os.close(fd)
+    if total > MAX_INPUT_BYTES:
+        raise CliError("INPUT_TOO_LARGE", "V23-05 %s exceeds %d bytes" % (name, MAX_INPUT_BYTES), 2)
+    return b"".join(chunks)
 
 
 def csv_data_rows(blob):
@@ -1763,7 +1975,7 @@ def verify_samples_dir(path):
         rep["errors"].append("V16-03 samples directory not found: %s" % path)
         return rep
     names = sorted(n for n in os.listdir(path)
-                   if n.lower().endswith(".csv") and os.path.isfile(os.path.join(path, n)))
+                   if n.lower().endswith(".csv") and not os.path.isdir(os.path.join(path, n)))
     if not names:
         rep["errors"].append("V16-03 empty samples directory: no *.csv files to verify")
         return rep
@@ -1772,7 +1984,12 @@ def verify_samples_dir(path):
         if pin is None:
             rep["files"].append({"name": name, "status": "UNPINNED"})
             continue
-        blob = _read_limited(os.path.join(path, name))
+        try:
+            blob = _read_limited(os.path.join(path, name))
+        except CliError as exc:
+            rep["files"].append({"name": name, "status": "UNSAFE"})
+            rep["errors"].append(exc.detail)
+            continue
         digest = sha256_hex(blob)
         try:
             rows = csv_data_rows(blob)
@@ -1869,6 +2086,9 @@ def _verify_slice(sid, s, csv_digests):
             errs.append("V13-01 slice %s public_sample_csv_* differs from the pinned sample CSV" % sid)
         elif csv_digests and name in csv_digests and csv_digests[name] != s["public_sample_csv_sha256"]:
             errs.append("V13-01 slice %s public_sample_csv_sha256 does not match local %s" % (sid, name))
+    for path, text in iter_strings(s, "$"):
+        for code, detail in markup_problems(text):
+            errs.append("%s slice %s %s %s" % (code, sid, path[2:] if path.startswith("$.") else path, detail))
     return errs
 
 
@@ -1924,6 +2144,9 @@ def verify_slices_doc(doc, csv_digests=None):
                                                 if isinstance(v, dict) and isinstance(v.get("rows"), list)):
         errs.append("V16-04 totals.preview_rows_total does not match the preview rows")
     errs.extend(_catalog_totals_errors(doc, slices, not rep["missing"] and bool(slices)))
+    for path, text in iter_strings(dict((k, v) for k, v in doc.items() if k != "slices"), "$"):
+        for code, detail in markup_problems(text):
+            errs.append("%s sample-slices.json %s %s" % (code, path, detail))
     return rep
 
 
@@ -1931,6 +2154,10 @@ def _catalog_totals_errors(doc, slices, full):
     errs = []
     want = EMBEDDED["totals"]
     present = [k for k in TOTALS_KEYS if k in doc]
+    # Why: V22-04 - a 33-slice document must carry its own `totals` object; `catalog_totals` alone cannot stand in.
+    if (full or len(slices) == want["slices"]) and not isinstance(doc.get("totals"), dict):
+        errs.append("V22-04 %d-slice catalog document needs `totals` as a JSON object (got %s)"
+                    % (len(slices), type(doc.get("totals")).__name__ if "totals" in doc else "nothing"))
     if full:
         if len(slices) != want["slices"]:
             errs.append("V20-05 full catalog document holds %d slices, expected exactly %d"
@@ -1959,12 +2186,18 @@ def _catalog_totals_errors(doc, slices, full):
 
 
 def verify_slices_file(path, csv_digests=None):
-    if not os.path.isfile(path):
+    if not os.path.lexists(path):
         rep = verify_slices_doc(None)
         rep["errors"] = ["V16-03 sample-slices.json not found: %s" % path]
         return rep
     try:
-        doc = strict_json_loads(_read_limited(path).decode("utf-8"))
+        raw = _read_limited(path)
+    except CliError as exc:
+        rep = verify_slices_doc(None)
+        rep["errors"] = [exc.detail]
+        return rep
+    try:
+        doc = strict_json_loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         rep = verify_slices_doc(None)
         rep["errors"] = ["V16-06 sample-slices.json is not strict UTF-8 JSON (%s)" % exc]
@@ -2023,7 +2256,7 @@ def render_verify(rep):
     if sm is not None:
         lines.append("[samples] %s" % sm["path"])
         for f in sm["files"]:
-            extra = "" if f["status"] == "UNPINNED" else "  sha256=%s  rows=%d" % (f["sha256"], f["data_rows"])
+            extra = "" if "sha256" not in f else "  sha256=%s  rows=%d" % (f["sha256"], f["data_rows"])
             lines.append("  %-9s %s%s" % (f["status"], f["name"], extra))
         for name in sm["missing"]:
             lines.append("  %-9s %s (not present locally)" % ("MISSING", name))
@@ -2036,8 +2269,9 @@ def render_verify(rep):
         if sl["missing"] and sl["slices_present"]:
             lines.append("  %d catalog slices not present in this file" % len(sl["missing"]))
         lines.append("  guards: V16-03 non-empty, V16-04 preview_slice_rows, V16-05 mailto recipient, "
-                     "V16-06 JSON types, V19-03 subject/body-only single-recipient mailto, V20-05 totals.slices == "
-                     "len(slices) == %d" % len(SLICES))
+                     "V16-06 JSON types, V19-03 subject/body-only single-recipient mailto, V20-05 / V22-04 totals.slices "
+                     "== len(slices) == %d, V22-01 / V23-01 Markdown-link-hidden addresses and amounts, V23-06 numeric "
+                     "HTML references, V23-05 regular non-symlink inputs" % len(SLICES))
     for e in rep["errors"]:
         lines.append("  ERROR " + e)
     lines.append("RESULT: " + rep["status"])
@@ -2076,7 +2310,7 @@ def _zero_stock_doc():
     return {"default_slice": SKUS[0]["default_slice"], "contact": {"email": CONTACT_EMAIL}, "slices": slices}
 
 
-def _full_doc_errors(mutate):
+def _full_doc_errors(mutate, code="V20-05"):
     # Why: the embedded catalog carries digests, not rows, so non-zero slices add V13-01 noise; only V20-05 must appear.
     slices = dict((sid, {"id": sid, "sku": s["sku"], "price_usd": s["price_usd"], "columns": list(s["columns"]),
                          "rows": [], "preview_slice_rows": 0, "preview_rows_sha256": s["preview_rows_sha256"]})
@@ -2084,7 +2318,16 @@ def _full_doc_errors(mutate):
     doc = {"slices": slices}
     mutate(doc)
     errs = verify_slices_doc(doc)["errors"]
-    return any(e.startswith("V20-05") for e in errs) and all(e.startswith(("V20-05", "V13-01")) for e in errs)
+    return any(e.startswith(code) for e in errs) and all(e.startswith(("V20-05", "V22-04", "V13-01")) for e in errs)
+
+
+def nested_url(depth):
+    """`https://x.test/a(b(c))` for depth 2: a link target nesting `depth` balanced parentheses."""
+    return "https://x.test/a" + "".join("(" + chr(98 + i % 24) for i in range(depth)) + ")" * depth
+
+
+def _split_contract(c):
+    return "[%s](%s)[%s](%s)%s" % (c[:9], nested_url(2), c[9:20], nested_url(6), c[20:])
 
 
 def _guard_case(mutate, code):
@@ -2112,6 +2355,13 @@ def self_test(source=None):
         doc["slices"][zero_id]["rows"] = [["x"] * len(doc["slices"][zero_id]["columns"])]
         doc["slices"][zero_id]["preview_slice_rows"] = 1
         return any(e.startswith("V13-01") for e in verify_slices_doc(doc)["errors"])
+
+    def text_case(text, code):
+        return _guard_case(lambda d: d["slices"][zero_id].__setitem__("request_text", text), code)
+
+    half = "A" * 22
+    hidden_quote = build_quote(zero_id, "base-usdc", "issue")
+    hidden_quote = dict(hidden_quote, url=hidden_quote["url"] + _enc("\nPay [**50**](https://x.test/a(b))"))
 
     checks = [
         ("embedded catalog SHA-256 pin", sha256_hex(EMBEDDED_JSON.encode("utf-8")) == EMBEDDED_SHA256),
@@ -2177,6 +2427,23 @@ def self_test(source=None):
             lambda d: None, lambda d: d.__setitem__("totals", {"preview_rows_total": 0}),
             lambda d: d["slices"].__setitem__("extra:slice", dict(next(iter(d["slices"].values())), id="extra:slice")),
             lambda d: d.__setitem__("catalog_totals", {"slices": 34, "preview_rows_total": 0})))),
+        ("V22-04 33-slice document with only catalog_totals (no totals object) is rejected", all(
+            _full_doc_errors(m, "V22-04") for m in (
+                lambda d: d.__setitem__("catalog_totals", dict(EMBEDDED["totals"])),
+                lambda d: d.__setitem__("totals", [dict(EMBEDDED["totals"])])))),
+        ("V22-01 / V23-01 first22A nested-link split and `Pay [**50**](...)` are rejected", all(
+            text_case(t, "V22-01") for t in ("[%s](https://x.test/a(b(c)))%s" % (half, half),
+                                              "Pay [**50**](https://x.test/a(b))", "Pay [5](%s)0" % nested_url(5),
+                                              "See [docs](https://x.test/0x%s) now" % ("ab" * 20))) and
+         any(e.startswith("V22-01 quote URL") for e in audit_quote(hidden_quote))),
+        ("V22-01 / V23-01 8 token contracts split across nested links are rejected",
+         all(text_case("Token: " + _split_contract(r["contract_address"]), "V22-01") for r in RAILS)),
+        ("V23-01 link targets nest up to 16 parentheses; 17 fails closed",
+         not verify_slices_doc(dict(_zero_stock_doc(), note="See [docs](%s) now" % nested_url(16)))["errors"] and
+         text_case("See [docs](%s) now" % nested_url(17), "V23-01")),
+        ("V23-06 numeric / hex HTML character references are rejected even between spaces", all(
+            text_case("Pay %s now" % ref, "V23-06") for ref in ("&#48;", " &#x30; ", "&#X4A", "&amp;#48;",
+                                                                "%26%2348%3B"))),
         ("strict JSON rejects NaN and duplicate keys", _rejects('{"a": NaN}') and _rejects('{"a": 1, "a": 2}')),
         ("zero network imports", network_imports(source) == []),
     ]
@@ -2195,7 +2462,10 @@ def _rejects(text):
 
 def build_parser():
     p = argparse.ArgumentParser(prog="quote_and_verify.py",
-                                description="Offline polyedge-audit sample verifier and stablecoin quote composer.")
+                                description="Offline polyedge-audit sample verifier and stablecoin quote composer.",
+                                formatter_class=argparse.RawDescriptionHelpFormatter,
+                                epilog="Related: `python3 scripts/match_my_targets.py --help` checks your own domains "
+                                       "or Polymarket filters\nagainst the same catalog offline before you quote.")
     p.add_argument("--self-test", action="store_true", help="run the built-in offline self-test and exit")
     p.add_argument("--version", action="version", version="%(prog)s " + TOOL_VERSION + " (snapshot " +
                    SNAPSHOT_UTC + ")")
