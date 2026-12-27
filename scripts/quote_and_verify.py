@@ -45,6 +45,12 @@ EMAIL_REPLY = ("Reply channel: private email. Please send the quote by private e
                "or handle needed.")
 ISSUE_FORBIDDEN = ("mailto", "@", "e-mail", "private email", "email only", "email reply", "reply by email",
                    "private quote", "private reply", "private custom cohort")
+# Why: V18-04 - same six phrases as buyer_bundle_verifier_cli.py, matched on up-to-3x URL-decoded, lowercase
+# alnum-folded text so %2520 / + / punctuation / doubled whitespace cannot split a phrase.
+ISSUE_URL_FORBIDDEN_WORDING = ("reply by email only", "private email reply only", "private custom cohort quote",
+                               "email only", "reply channel private email", "no github account or handle needed")
+ISSUE_URL_KEYS = ("issue_url", "github_issue_url")
+URL_DECODE_PASSES = 3
 LIVE_HARVEST_FORBIDDEN = ("live stock", "instant", "exact match", "in stock")
 NETWORK_MODULES = ('socket', 'ssl', 'http', 'urllib.request', 'urllib.error', 'urllib.response', 'ftplib', 'smtplib', 'poplib', 'imaplib', 'telnetlib', 'nntplib', 'xmlrpc', 'asyncio', 'subprocess', 'webbrowser', 'requests', 'urllib3', 'httpx', 'aiohttp', 'selectors', 'multiprocessing', 'ctypes', 'importlib', 'socketserver', 'wsgiref', 'email.mime', 'smtpd')
 _EMAIL_ONLY_RE = re.compile(r"\be-?mail\b[^.\n]{0,40}\bonly\b|\bonly\b[^.\n]{0,24}\bby\s+(?:private\s+)?e-?mail\b",
@@ -1557,8 +1563,43 @@ def build_quote(slice_id, rail_key, channel):
     }
 
 
+def split_url(url):
+    """urlsplit that returns None instead of raising (V18-06: e.g. 'https://[' -> ValueError Invalid IPv6 URL)."""
+    try:
+        return urllib.parse.urlsplit(url)
+    except ValueError:
+        return None
+
+
+def fold_words(text):
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+
+
+def decode_url_text(url):
+    text = url
+    for _ in range(URL_DECODE_PASSES):
+        decoded = urllib.parse.unquote_plus(text)
+        if decoded == text:
+            break
+        text = decoded
+    return text
+
+
+def issue_url_private_wording(url):
+    """V18-04: banned private / email-only promises inside a public Issue URL (empty list = clean)."""
+    decoded = decode_url_text(url)
+    folded = fold_words(decoded)
+    found = [w for w in ISSUE_URL_FORBIDDEN_WORDING if fold_words(w) in folded]
+    if "private custom cohort" in folded and "private custom cohort quote" not in found:
+        found.append("private custom cohort")
+    if _EMAIL_ONLY_RE.search(decoded) and "email only" not in found:
+        found.append("email-only")
+    return found
+
+
 def _url_text(url):
-    query = urllib.parse.urlsplit(url).query
+    split = split_url(url)
+    query = split.query if split is not None else ""
     return "\n".join(v for _k, v in urllib.parse.parse_qsl(query, keep_blank_values=True))
 
 
@@ -1582,7 +1623,10 @@ def audit_quote(q):
         errs.append("V16-02 URL must carry exactly one amount, got %r" % url_amounts)
     if _EVM_ADDR_RE.search(decoded) or any(r["contract_address"] in decoded for r in RAILS):
         errs.append("V10-03 full address inside a prefilled URL")
-    split = urllib.parse.urlsplit(q["url"])
+    split = split_url(q["url"])
+    if split is None:
+        errs.append("V18-06 quote URL is not a parseable URL")
+        split = urllib.parse.SplitResult("", "", "", "", "")
     params = urllib.parse.parse_qsl(split.query, keep_blank_values=True)
     low = decoded.lower()
     if q["channel"] == "issue":
@@ -1595,7 +1639,7 @@ def audit_quote(q):
             errs.append("V10-03 Issue Form fields drift")
         if ISSUE_REPLY not in decoded or not _PUBLIC_REPLY_RE.search(decoded):
             errs.append("V10-03 public Issue must promise a public thread reply")
-        bad = [p for p in ISSUE_FORBIDDEN if p in low] + (["email-only"] if _EMAIL_ONLY_RE.search(decoded) else [])
+        bad = [p for p in ISSUE_FORBIDDEN if p in low] + issue_url_private_wording(q["url"])
         if bad or CONTACT_EMAIL in low:
             errs.append("V13-02 private / email wording in public Issue URL: %s" % ",".join(bad or ["contact"]))
     else:
@@ -1723,7 +1767,9 @@ def _scalar(v):
 def _check_mailto(url):
     if not isinstance(url, str):
         return False
-    split = urllib.parse.urlsplit(url)
+    split = split_url(url)
+    if split is None:
+        return False
     keys = [k.lower() for k, _v in urllib.parse.parse_qsl(split.query, keep_blank_values=True)]
     return (split.scheme == "mailto" and urllib.parse.unquote(split.path) == CONTACT_EMAIL and
             not set(keys) - {"subject", "body"})
@@ -1769,16 +1815,27 @@ def _verify_slice(sid, s, csv_digests):
         for key in ("sku", "price_usd", "ticket_request_id"):
             if key in s and s[key] != pin[key]:
                 errs.append("V13-01 slice %s %s differs from the embedded catalog" % (sid, key))
-    if "mailto_url" in s and not _check_mailto(s["mailto_url"]):
-        errs.append("V16-05 slice %s mailto_url is not bound to %s" % (sid, CONTACT_EMAIL))
-    if "issue_url" in s:
-        url = s["issue_url"]
-        if not isinstance(url, str) or not url.startswith(ISSUE_BASE + "?"):
-            errs.append("V10-03 slice %s issue_url is not the polyedge-audit Issue Form" % sid)
-        else:
-            low = urllib.parse.unquote(url).lower()
-            if _EMAIL_ONLY_RE.search(low) or "private custom cohort" in low or "reply by email only" in low:
-                errs.append("V13-02 slice %s public issue_url promises a private / email-only reply" % sid)
+    if "mailto_url" in s:
+        mailto = s["mailto_url"]
+        if isinstance(mailto, str) and split_url(mailto) is None:
+            errs.append("V18-06 slice %s mailto_url is not a parseable URL" % sid)
+        elif not _check_mailto(mailto):
+            errs.append("V16-05 slice %s mailto_url is not bound to %s" % (sid, CONTACT_EMAIL))
+    for key in ISSUE_URL_KEYS:
+        if key not in s:
+            continue
+        url = s[key]
+        split = split_url(url) if isinstance(url, str) else None
+        if isinstance(url, str) and split is None:
+            errs.append("V18-06 slice %s %s is not a parseable URL" % (sid, key))
+        elif split is None or not url.startswith(ISSUE_BASE + "?") or \
+                "%s://%s%s" % (split.scheme, split.netloc, split.path) != ISSUE_BASE:
+            errs.append("V10-03 slice %s %s is not the polyedge-audit Issue Form" % (sid, key))
+        if isinstance(url, str):
+            bad = issue_url_private_wording(url)
+            if bad:
+                errs.append("V18-04 slice %s public %s promises a private / email-only reply: %s"
+                            % (sid, key, ",".join(bad)))
     if "public_sample_csv" in s:
         name = s["public_sample_csv"]
         cpin = SAMPLE_CSVS.get(name) if isinstance(name, str) else None
@@ -1827,7 +1884,10 @@ def verify_slices_doc(doc, csv_digests=None):
                     errs.append("V13-01 %s price_usd differs from the embedded catalog" % code)
     for sid in sorted(k for k in slices if isinstance(k, str)):
         rep["slices_present"] += 1
-        found = _verify_slice(sid, slices[sid], csv_digests)
+        try:
+            found = _verify_slice(sid, slices[sid], csv_digests)
+        except ValueError as exc:
+            found = ["V18-06 slice %s could not be parsed (%s)" % (sid, exc)]
         errs.extend(found)
         if not found:
             rep["slices_verified"] += 1
@@ -2019,6 +2079,14 @@ def self_test(source=None):
         ("V16-06 unhashable preview cell is rejected", _guard_case(
             lambda d: d["slices"][zero_id].__setitem__("rows", [[{"x": 1}] * len(d["slices"][zero_id]["columns"])]),
             "V16-06")),
+        ("V18-04 %2520 double-encoded email-only promise in issue_url / github_issue_url is rejected", all(
+            _guard_case(lambda d, k=k: d["slices"][zero_id].__setitem__(
+                k, ISSUE_BASE + "?template=x&body=reply%2520by%2520email%2520only"), "V18-04")
+            for k in ISSUE_URL_KEYS)),
+        ("V18-06 unparseable issue / mailto URL is a structured failure", all(
+            _guard_case(lambda d, k=k, u=u: d["slices"][zero_id].__setitem__(k, u), "V18-06")
+            for k, u in (("issue_url", "https://["), ("github_issue_url", "https://["),
+                         ("mailto_url", "mailto://[")))),
         ("strict JSON rejects NaN and duplicate keys", _rejects('{"a": NaN}') and _rejects('{"a": 1, "a": 2}')),
         ("zero network imports", network_imports(source) == []),
     ]

@@ -16,7 +16,7 @@ python3 -B scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latenc
 python3 -B scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail tron-usdt --channel issue --json
 ```
 
-`--self-test` runs 21 offline checks (catalog pin, V13-01 digests, all 528 slice x rail x channel quotes, verify-local guards, zero network imports) and exits 0 only if every check passes.
+`--self-test` runs 23 offline checks (catalog pin, V13-01 digests, all 528 slice x rail x channel quotes, verify-local guards, zero network imports) and exits 0 only if every check passes.
 
 ## Commands
 
