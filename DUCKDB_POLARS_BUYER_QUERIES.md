@@ -3,7 +3,7 @@
 > **Zero-login local evaluation pack for quants and B2B data engineers.**
 > Reproduces all **8** empirical buyer evaluation queries across the **4** SHA-256-pinned public sample CSVs (`samples/*.csv`) and the **33**-slice checkout catalog (`checkout/sample-slices.json`, snapshot `2026-12-26T12:34:22Z`, `346` preview rows).
 > Every command below runs from the root of a `polyedge-audit` checkout (`samples/`, `checkout/`, `scripts/` side by side). Every shell snippet runs inside a **V16-01 fail-closed `( set -euo pipefail; ... )`** subshell and pins exact byte-for-byte SHA-256 digests before touching any CSV.
-> DuckDB and Polars outputs return the **same column names, column order and row ranking** as `scripts/run_stdlib_sql_queries.py` for Q1..Q8; the Polars block asserts this against the stdlib JSON before printing.
+> DuckDB and Polars outputs return the **same column names, column order and row ranking** as `scripts/run_stdlib_sql_queries.py` for Q1..Q8; the Polars block asserts complete rows across every column against the stdlib JSON (numerics within `1e-6`) before printing. Q6 `sample_formats` is a deterministic ascending, comma-joined distinct list in all three engines.
 
 ## 1. Pinned Sample Artifacts (`snapshot_utc = 2026-12-26T12:34:22Z`)
 
@@ -220,7 +220,7 @@ WITH sample_ads AS (
   SELECT
     target_domain,
     COUNT(*) AS sample_csv_creatives,
-    string_agg(DISTINCT creative_format, ',') AS sample_formats
+    string_agg(DISTINCT creative_format, ',' ORDER BY creative_format ASC) AS sample_formats
   FROM read_csv_auto('samples/ads-radar-25-sample.csv')
   GROUP BY target_domain
 )
@@ -311,7 +311,7 @@ ORDER BY CASE WHEN verified_rows > 0 THEN 0 ELSE 1 END, usd_per_verified_row ASC
 
 ## 4. Polars Equivalent Pipeline (All 8 Queries in One Fail-Closed Subshell)
 
-Run this **V16-01** block from the `polyedge-audit` root in any environment with `polars` (v1.0+) installed. It verifies all 4 pinned SHA-256 digests first and aborts immediately on any checksum mismatch, then asserts every Polars frame has the exact column list and first-column ranking emitted by `scripts/run_stdlib_sql_queries.py --query all --json`:
+Run this **V16-01** block from the `polyedge-audit` root in any environment with `polars` (v1.0+) installed. It verifies all 4 pinned SHA-256 digests first and aborts immediately on any checksum mismatch, then asserts every Polars frame matches `scripts/run_stdlib_sql_queries.py --query all --json` column-for-column and row-for-row across **all columns** (strings/NULLs exact, numerics within `1e-6` absolute tolerance):
 
 ```bash
 (
@@ -325,6 +325,7 @@ Run this **V16-01** block from the `polyedge-audit` root in any environment with
 
   PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY'
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -477,12 +478,25 @@ q8 = (pl.DataFrame(q8_rows)
 ref = json.loads(subprocess.run(
     [sys.executable, '-B', 'scripts/run_stdlib_sql_queries.py', '--query', 'all', '--json'],
     check=True, capture_output=True, text=True).stdout)
+
+
+def same_cell(got, want, tol=1e-6):
+    if got is None or want is None:
+        return got is None and want is None
+    if isinstance(got, (int, float)) and isinstance(want, (int, float)):
+        return math.isclose(float(got), float(want), rel_tol=0.0, abs_tol=tol)
+    return got == want
+
+
 for idx, df in enumerate((q1, q2, q3, q4, q5, q6, q7, q8), 1):
     want = ref['queries'][idx - 1]
     assert df.columns == want['columns'], (idx, df.columns, want['columns'])
-    key = want['columns'][0]
-    assert df.get_column(key).to_list() == [r[key] for r in want['rows']], (idx, key)
-    print(f'=== Polars Q{idx} ({df.height} rows, columns + ranking == stdlib) ===')
+    got_rows = df.rows(named=True)
+    assert len(got_rows) == len(want['rows']), (idx, len(got_rows), len(want['rows']))
+    for pos, (g, w) in enumerate(zip(got_rows, want['rows'])):
+        bad = [c for c in want['columns'] if not same_cell(g[c], w[c])]
+        assert not bad, (idx, pos, bad, {c: (g[c], w[c]) for c in bad})
+    print(f'=== Polars Q{idx} ({df.height} rows x {df.width} cols, full rows == stdlib within 1e-6) ===')
     print(df.head(5))
 PY
 )

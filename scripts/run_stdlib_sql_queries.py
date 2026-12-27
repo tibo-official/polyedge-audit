@@ -96,8 +96,12 @@ QUERY_SPECS: Dict[int, Dict[str, str]] = {
         " e.eng_roles_sampled, e.gtm_roles_sampled, e.eng_share_pct, e.eng_to_gtm_ratio"
         " FROM cov c LEFT JOIN eng e ON e.ats_platform = c.ats_platform ORDER BY c.verified_companies DESC, c.ats_platform ASC")},
     6: {"title": "High-intensity Google Ads SaaS scalers", "sql": (
-        "WITH sample_ads AS (SELECT target_domain, COUNT(*) AS sample_creatives,"
-        " GROUP_CONCAT(DISTINCT creative_format) AS sample_formats FROM ads_radar_sample GROUP BY target_domain)"
+        # Why: SQLite <3.44 lacks GROUP_CONCAT(... ORDER BY); an ordered DISTINCT subquery pins format order across engines.
+        "WITH sample_fmt AS (SELECT target_domain, GROUP_CONCAT(creative_format, ',') AS sample_formats"
+        " FROM (SELECT DISTINCT target_domain, creative_format FROM ads_radar_sample ORDER BY target_domain ASC, creative_format ASC)"
+        " GROUP BY target_domain),"
+        " sample_ads AS (SELECT r.target_domain, COUNT(*) AS sample_creatives, f.sample_formats FROM ads_radar_sample r"
+        " JOIN sample_fmt f ON f.target_domain = r.target_domain GROUP BY r.target_domain, f.sample_formats)"
         " SELECT b.domain, b.gtm_quadrant, b.ats_platform, b.open_roles_count, b.ads_domain_bound_creatives,"
         " COALESCE(a.sample_creatives, 0) AS sample_csv_creatives, COALESCE(a.sample_formats, '') AS sample_formats"
         " FROM b2b_verified_coverage b LEFT JOIN sample_ads a ON a.target_domain = b.domain"
