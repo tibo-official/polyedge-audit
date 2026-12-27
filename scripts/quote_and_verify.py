@@ -50,6 +50,7 @@ ISSUE_FORBIDDEN = ("mailto", "@", "e-mail", "private email", "email only", "emai
 ISSUE_URL_FORBIDDEN_WORDING = ("reply by email only", "private email reply only", "private custom cohort quote",
                                "email only", "reply channel private email", "no github account or handle needed")
 ISSUE_URL_KEYS = ("issue_url", "github_issue_url")
+TOTALS_KEYS = ("totals", "catalog_totals")
 URL_DECODE_PASSES = 3
 # Why: V19-03 - a mailto may carry exactly one recipient and only these query keys; cc / bcc / to / reply-to / from /
 # sender (or anything else) could silently copy the request to a third party, so the allowlist fails closed.
@@ -1922,7 +1923,39 @@ def verify_slices_doc(doc, csv_digests=None):
             totals["preview_rows_total"] != sum(len(v.get("rows") or []) for v in slices.values()
                                                 if isinstance(v, dict) and isinstance(v.get("rows"), list)):
         errs.append("V16-04 totals.preview_rows_total does not match the preview rows")
+    errs.extend(_catalog_totals_errors(doc, slices, not rep["missing"] and bool(slices)))
     return rep
+
+
+def _catalog_totals_errors(doc, slices, full):
+    errs = []
+    want = EMBEDDED["totals"]
+    present = [k for k in TOTALS_KEYS if k in doc]
+    if full:
+        if len(slices) != want["slices"]:
+            errs.append("V20-05 full catalog document holds %d slices, expected exactly %d"
+                        % (len(slices), want["slices"]))
+        if not present:
+            errs.append("V20-05 full catalog document is missing totals.slices")
+        skus = doc.get("skus")
+        if isinstance(skus, list) and len(skus) != want["skus"]:
+            errs.append("V20-05 full catalog document lists %d SKUs, expected %d" % (len(skus), want["skus"]))
+    for key in present:
+        t = doc[key]
+        if not isinstance(t, dict):
+            errs.append("V20-05 %s must be a JSON object" % key)
+            continue
+        for field, required in (("slices", True), ("skus", False), ("preview_rows_total", True)):
+            if field not in t:
+                if required:
+                    errs.append("V20-05 %s.%s is missing" % (key, field))
+                continue
+            v = t[field]
+            if not _is_int(v) or v != want[field] or (field == "slices" and full and v != len(slices)):
+                errs.append("V20-05 %s.%s = %s, expected %d%s" % (
+                    key, field, json.dumps(v, allow_nan=True)[:40], want[field],
+                    " == len(slices)" if field == "slices" else ""))
+    return errs
 
 
 def verify_slices_file(path, csv_digests=None):
@@ -2003,7 +2036,8 @@ def render_verify(rep):
         if sl["missing"] and sl["slices_present"]:
             lines.append("  %d catalog slices not present in this file" % len(sl["missing"]))
         lines.append("  guards: V16-03 non-empty, V16-04 preview_slice_rows, V16-05 mailto recipient, "
-                     "V16-06 JSON types, V19-03 subject/body-only single-recipient mailto")
+                     "V16-06 JSON types, V19-03 subject/body-only single-recipient mailto, V20-05 totals.slices == "
+                     "len(slices) == %d" % len(SLICES))
     for e in rep["errors"]:
         lines.append("  ERROR " + e)
     lines.append("RESULT: " + rep["status"])
@@ -2040,6 +2074,17 @@ def _zero_stock_doc():
                            "preview_rows_sha256": s["preview_rows_sha256"],
                            "mailto_url": "mailto:%s?subject=x&body=y" % CONTACT_EMAIL}
     return {"default_slice": SKUS[0]["default_slice"], "contact": {"email": CONTACT_EMAIL}, "slices": slices}
+
+
+def _full_doc_errors(mutate):
+    # Why: the embedded catalog carries digests, not rows, so non-zero slices add V13-01 noise; only V20-05 must appear.
+    slices = dict((sid, {"id": sid, "sku": s["sku"], "price_usd": s["price_usd"], "columns": list(s["columns"]),
+                         "rows": [], "preview_slice_rows": 0, "preview_rows_sha256": s["preview_rows_sha256"]})
+                  for sid, s in SLICES.items())
+    doc = {"slices": slices}
+    mutate(doc)
+    errs = verify_slices_doc(doc)["errors"]
+    return any(e.startswith("V20-05") for e in errs) and all(e.startswith(("V20-05", "V13-01")) for e in errs)
 
 
 def _guard_case(mutate, code):
@@ -2122,6 +2167,16 @@ def self_test(source=None):
         ("V19-03 hyphen / underscore e-mail-only wording in a public Issue URL is rejected", all(
             _guard_case(lambda d, t=t: d["slices"][zero_id].__setitem__(
                 "issue_url", ISSUE_BASE + "?template=x&body=" + t), "V18-04") for t in ("E-mail--Only", "e_mail_only", "E%2520-%2520mail%2520only"))),
+        ("V20-05 totals / catalog_totals slices=34, missing slices, skus!=5 or preview_rows_total!=346 is rejected",
+         all(_guard_case(lambda d, k=k, t=t: d.__setitem__(k, t), "V20-05") for k in TOTALS_KEYS for t in (
+             dict(EMBEDDED["totals"], slices=34), {"preview_rows_total": EMBEDDED["totals"]["preview_rows_total"]},
+             dict(EMBEDDED["totals"], skus=6), dict(EMBEDDED["totals"], preview_rows_total=345),
+             dict(EMBEDDED["totals"], slices="33"), [])) and
+         not verify_slices_doc(dict(_zero_stock_doc(), totals=dict(EMBEDDED["totals"])))["errors"]),
+        ("V20-05 full catalog document needs totals.slices == len(slices) == 33", all(_full_doc_errors(m) for m in (
+            lambda d: None, lambda d: d.__setitem__("totals", {"preview_rows_total": 0}),
+            lambda d: d["slices"].__setitem__("extra:slice", dict(next(iter(d["slices"].values())), id="extra:slice")),
+            lambda d: d.__setitem__("catalog_totals", {"slices": 34, "preview_rows_total": 0})))),
         ("strict JSON rejects NaN and duplicate keys", _rejects('{"a": NaN}') and _rejects('{"a": 1, "a": 2}')),
         ("zero network imports", network_imports(source) == []),
     ]

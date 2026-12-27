@@ -1,12 +1,12 @@
 # Paid Bundle Anatomy Walkthrough — Exact 5-File `.tar.gz` Archive & Offline Verification Contract
 
-> **Scope & Snapshot**: Authoritative technical reference pinned to catalog snapshot `2026-12-26T12:34:22Z` across all **5 quotable SKUs**, **33 checkout preview slices** (`346` rows), **10 live zero-login micro-apps**, **10 live runnable Gists**, and `buyer_bundle_verifier_cli.py` v`1.0.0` (`54-check` Gist #6 self-test).
+> **Scope & Snapshot (v6.4 / README v6.0)**: Authoritative technical reference pinned to catalog snapshot `2026-12-26T12:34:22Z` across all **5 quotable SKUs**, **33 checkout preview slices** (`346` rows), **10 live zero-login micro-apps**, **12 static machine-readable JSON feeds** (including [`/agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json)), **10 live runnable Gists**, in-repo zero-dependency CLI [`scripts/quote_and_verify.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) (`28`-check self-test), and `buyer_bundle_verifier_cli.py` v`1.0.0` (`54-check` Gist #6 self-test).
 > **Synthetic Sample & Zero-Static-Wallet Notice**: Every record shown below is a clearly marked **synthetic 3-row demo record** (RFC 2606 `*.example.*` domains, `trader_001..003` pseudonyms, `0x000...0101..0103` placeholder addresses) with **zero sensitive data, zero private keys, and zero static treasury wallet addresses**. Receive-only settlement addresses are issued exclusively inside private point-to-point confirmed quotes from `tibo95271@gmail.com`.
-> **Pre-Execution SHA-256 Verification & Shell Hygiene (V14-01 / V14-03 / V14-04)**: Every terminal snippet below fetches remote Gists with `curl -fsSL` into a fresh `mktemp -d` directory, verifies the exact live 64-hex SHA-256 via `shasum -a 256 -c -` before executing `python3 -B`, quotes all shell variables (`"$VAR"`), and contains zero bare `<placeholder>` tokens.
+> **Fail-Closed Remote Script Verification & Shell Hygiene (V16-01 / V14-01 / V14-03 / V14-04)**: Every terminal snippet fetching remote Gists runs inside a strict `( set -euo pipefail ... )` fail-closed subshell, downloads with `curl -fsSL` into a fresh `mktemp -d` directory, verifies the exact live 64-hex SHA-256 via `shasum -a 256 -c -` before executing `python3 -B`, quotes all shell variables (`"$VAR"`), and contains zero bare `<placeholder>` tokens.
 
-## Quick Verification & Inspection Links (All 10 Live Zero-Login Micro-Apps + Cloner Cookbook)
+## Quick Verification & Inspection Links (All 10 Micro-Apps, In-Repo Quote CLI & 12th AI Agent Feed)
 
-| # | Zero-Login Micro-App / Companion Doc | Live URL | Purpose |
+| # | Zero-Login Micro-App / Companion Doc / Machine Feed | Live URL | Purpose |
 |---:|---|---|---|
 | **1** | **Storefront Explorer** (`/`) | [https://tibo-official.github.io/](https://tibo-official.github.io/) | Zero-login data storefront, audited KPIs, and pinned public CSV samples. |
 | **2** | **Copy-Decay Simulator** (`/simulator/`) | [https://tibo-official.github.io/simulator/](https://tibo-official.github.io/simulator/) | Interactive 80-cell Polymarket 0ms-2,000ms execution-delay half-life & fee-flip simulator. |
@@ -18,13 +18,27 @@
 | **8** | **Procurement FAQ** (`/faq/`) | [https://tibo-official.github.io/faq/](https://tibo-official.github.io/faq/) | Zero-KYC 8-rail / 5-chain settlement, exact-cents salt, and offline verification FAQ. |
 | **9** | **Quote Estimator** (`/estimator/`) | [https://tibo-official.github.io/estimator/](https://tibo-official.github.io/estimator/) | Custom scope & USD list-price estimator across 5 SKUs, 4 cohort tiers, 2 cadences, and 8 rails. |
 | **10** | **Cloner Cookbook** (`/cookbook/`) | [https://tibo-official.github.io/cookbook/](https://tibo-official.github.io/cookbook/) | Interactive 5-minute terminal cookbook with SHA-256-pinned Gist #5-#10 & 33-slice recipes. |
+| **CLI** | **In-Repo Zero-Dependency Quote & Verify CLI (`scripts/quote_and_verify.py`)** | [View on GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) · [Raw Python CLI](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/scripts/quote_and_verify.py) | Zero-network-import stdlib CLI (`90,836` bytes · SHA-256 `7159607d3730edcd` · `28` self-test checks): `--self-test`, `list-slices`, `verify-local`, and `quote` (`528` slice x rail x channel combinations). |
+| **Feed #12** | **AI Buyer Agent Procurement Descriptor (`/agent-procurement.json`)** | [https://tibo-official.github.io/agent-procurement.json](https://tibo-official.github.io/agent-procurement.json) | `tibo-agent-order-protocol/v1` v`1.2.0` x402/MCP descriptor (`5` SKUs, `33` slices, `8` rails, `264` penny-salted quotes, `528` claims, `descriptor_sha256` `2e980331b49fcd30`). |
 | **Doc** | **5-Minute Cloner CLI Cookbook (`docs/CLONER_5MIN_COOKBOOK.md`)** | [View on GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · [Raw Markdown](https://raw.githubusercontent.com/tibo-official/polyedge-audit/main/docs/CLONER_5MIN_COOKBOOK.md) | 4-recipe 300s terminal verification guide covering all 4 sample CSVs, 33 slices, and SHA-256-pinned Gists `#5`–`#10`. |
 
+- **Canonical AI Discovery Stack (v6.4, 12 Static Feeds)**: [`/llms.txt`](https://tibo-official.github.io/llms.txt) · [`/llms-full.txt`](https://tibo-official.github.io/llms-full.txt) · [`/ai-catalog.json`](https://tibo-official.github.io/ai-catalog.json) · [`/agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json) (tools: `verify_sample_slice`, `compute_salted_quote`, `build_settlement_claim`)
 - **Gist #6 Standalone Offline Verifier CLI (`verify_tibo_sample_or_bundle.py`, `54-check`)**: [View Gist #6](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) · [Raw Python CLI](https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py) · SHA-256 `1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0`
-- **Gist #10 Polymarket Specialist-vs-Generalist Sector Bleed CLI (`audit_polymarket_sector_bleed.py`, `60-check`)**: [View Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [Raw Python CLI](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · SHA-256 `4d693beea4add753e06389d65fe25ef8f2bf20401fbfb8af46decc9825a2ef42`
+- **Gist #10 Polymarket Specialist-vs-Generalist Sector Bleed CLI (`audit_polymarket_sector_bleed.py`, `63-check`)**: [View Gist #10](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [Raw Python CLI](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) · SHA-256 `7f76d49990b7d9fc54a295863e57db79b18844b164804767b35d5f2727ff3b37`
 - **All 10 Live Runnable Public Gists (`#1`–`#10`)**: see [Section 6](#6-all-10-live-runnable-public-gists-110-stdlib-python-39) below (including `#8 benchmark_ats_hiring_signals.py`, `#9 audit_b2b_google_ads_signals.py`, and `#10 audit_polymarket_sector_bleed.py`).
 
-> **Channel-Specific Contact & Privacy (V10-03)**: **Private Email Reply** (`tibo95271@gmail.com`, `<5m` auto-reply, zero GitHub account) sends the quote by private email reply only and is required for private wallet/domain cohorts and point-to-point receive addresses. **Public GitHub Issue Thread** (`template=sample-quote-request.yml`) posts the quote reply publicly on that GitHub Issue thread, visible to anyone — for private wallet or domain cohorts, switch to `mailto:tibo95271@gmail.com` instead.
+### 30-Second In-Repo Offline Quote & Sample Verifier CLI (`scripts/quote_and_verify.py`)
+
+Inside a cloned [`tibo-official/polyedge-audit`](https://github.com/tibo-official/polyedge-audit) checkout, verify the embedded 33-slice catalog and compose deterministic V10-03 / V19-03 quotes offline with zero network calls:
+
+```bash
+python3 scripts/quote_and_verify.py --self-test
+python3 scripts/quote_and_verify.py list-slices
+python3 scripts/quote_and_verify.py verify-local
+python3 scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail base-usdc --channel email
+```
+
+> **Channel-Specific Contact & Privacy (V10-03 / V19-03)**: **Private Email Reply** (`tibo95271@gmail.com`, `<5m` auto-reply, zero GitHub account; `mailto:` strictly uses `subject` and `body` parameters only with zero `cc`/`bcc`) sends the quote by private email reply only and is required for private wallet/domain cohorts and point-to-point receive addresses. **Public GitHub Issue Thread** (`template=sample-quote-request.yml`) posts the quote reply publicly on that GitHub Issue thread, visible to anyone — for private wallet or domain cohorts, switch to `mailto:tibo95271@gmail.com` instead.
 > **Preview-vs-CSV Digest Provenance (V10-02)**: For every checkout slice, `preview_slice_rows` / `preview_rows_sha256` cover **preview rows only**. For catalog-wide SKUs (`ADS-RADAR-25` and `B2B-INTENT-MATRIX`), quote templates and JSON records also cite `public_sample_csv_rows` / `public_sample_csv_sha256` (**full public sample CSV file bytes**) and `catalog_universe_rows` so preview digests are never confused with full public sample CSV file digests.
 
 ---
@@ -102,34 +116,41 @@ Every delivered archive passes **8 fail-closed offline checks** (`0` = `VERIFIED
 | `conservation` | POLY-AUDIT-50 (32-col & 52-col) | Every row must satisfy 0.0 <= conservation_unknown_ratio <= 0.20 AND round(conservation_unknown_conditions / (conserved_conditions + conservation_unknown_conditions), 6) == round(conservation_unknown_ratio, 6). |
 | `summary` | summary.json cross-binding | Validates known SKU, optional --expect-sku match, price_usd == SKU profile, columns == data.csv header, column_count == len(columns), rows_exported == CSV/JSONL row count, csv_validation.ok == True, and ISO-8601 UTC snapshot_at. |
 
-### Copy-Paste Offline Verification Commands (V14-01 / V14-03 / V14-04 Hardened)
+### Copy-Paste Offline Verification Commands (V16-01 / V14-01 / V14-03 / V14-04 Hardened)
 
 ```bash
-# 0. Set archive metadata from your paired delivery_manifest.json / delivery_reply.md
-ARCHIVE_FILE="./poly-audit-50-INQ-DEMO-POLY-32COL.tar.gz"
-EXPECTED_SKU="POLY-AUDIT-50"
-EXPECTED_ARCHIVE_SHA256="292fd0e4385ac6b677abda053b4ecd692b6a2f07925b85181f4d000103ef29d7"
+(
+  set -euo pipefail
+  # 0. Set archive metadata from your paired delivery_manifest.json / delivery_reply.md
+  ARCHIVE_FILE="./poly-audit-50-INQ-DEMO-POLY-32COL.tar.gz"
+  EXPECTED_SKU="POLY-AUDIT-50"
+  EXPECTED_ARCHIVE_SHA256="292fd0e4385ac6b677abda053b4ecd692b6a2f07925b85181f4d000103ef29d7"
 
-# 1. Verify outer archive digest against delivery_manifest.json (Linux: sha256sum "$ARCHIVE_FILE")
-shasum -a 256 "$ARCHIVE_FILE"
+  # 1. Verify outer archive digest against delivery_manifest.json (Linux: sha256sum "$ARCHIVE_FILE")
+  shasum -a 256 "$ARCHIVE_FILE"
 
-# 2. Extract into a fresh temp staging dir and verify POSIX SHA256SUMS.txt across all 4 peer files
-STAGE_DIR="$(mktemp -d)"
-tar -xzf "$ARCHIVE_FILE" -C "$STAGE_DIR" && (cd "$STAGE_DIR" && shasum -a 256 -c SHA256SUMS.txt)
+  # 2. Extract into a fresh temp staging dir and verify POSIX SHA256SUMS.txt across all 4 peer files
+  STAGE_DIR="$(mktemp -d)"
+  tar -xzf "$ARCHIVE_FILE" -C "$STAGE_DIR"
+  (
+    cd "$STAGE_DIR"
+    shasum -a 256 -c SHA256SUMS.txt
+  )
 
-# 3. Fetch & pre-execution SHA-256 verify Gist #6 (54-check self-test) before executing python3 -B (V14-01)
-VERIFIER_DIR="$(mktemp -d)"
-VERIFIER_SCRIPT="$VERIFIER_DIR/verify_tibo_sample_or_bundle.py"
-VERIFIER_SHA256="1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0"
-curl -fsSL "https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py" -o "$VERIFIER_SCRIPT" && \
-  printf '%s  %s\n' "$VERIFIER_SHA256" "$VERIFIER_SCRIPT" | shasum -a 256 -c - && \
+  # 3. Fetch & pre-execution SHA-256 verify Gist #6 (54-check self-test) before executing python3 -B (V16-01)
+  VERIFIER_DIR="$(mktemp -d)"
+  VERIFIER_SCRIPT="$VERIFIER_DIR/verify_tibo_sample_or_bundle.py"
+  VERIFIER_SHA256="1ea56dbbf00c99da8aebcb1a3b978e91215cbfe0682dee21c9a52f2d216e33b0"
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py" -o "$VERIFIER_SCRIPT"
+  printf '%s  %s\n' "$VERIFIER_SHA256" "$VERIFIER_SCRIPT" | shasum -a 256 -c -
   python3 -B "$VERIFIER_SCRIPT" self-test --json
 
-# 4. Audit your delivered archive offline (exit 0 = VERIFIED, 1 = ERROR, 2 = TAMPERED)
-if [ -f "$ARCHIVE_FILE" ]; then
-  python3 -B "$VERIFIER_SCRIPT" verify-archive "$ARCHIVE_FILE" \
-    --expect-sku "$EXPECTED_SKU" --expect-sha256 "$EXPECTED_ARCHIVE_SHA256" --json
-fi
+  # 4. Audit your delivered archive offline (exit 0 = VERIFIED, 1 = ERROR, 2 = TAMPERED)
+  if [ -f "$ARCHIVE_FILE" ]; then
+    python3 -B "$VERIFIER_SCRIPT" verify-archive "$ARCHIVE_FILE" \
+      --expect-sku "$EXPECTED_SKU" --expect-sha256 "$EXPECTED_ARCHIVE_SHA256" --json
+  fi
+)
 ```
 
 ---
@@ -349,30 +370,34 @@ Every benchmark, domain binder, latency reproducer, sector-bleed auditor, and of
 | **#2** | [Polymarket Maker-Rebate Mirage & Copy-Latency Decay Filter](https://gist.github.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd) · [`polymarket_maker_rebate_mirage_filter.py`](https://gist.githubusercontent.com/tibo-official/241deb26a9296a2129154d6aa8ab54fd/raw/polymarket_maker_rebate_mirage_filter.py) | `e9d885bce1485a9b` | Reproduces share-conservation & 0ms-2,000ms decay filtering (10,216 -> 977 conserved -> 129 2s survivors; 126 rebate farmers avg +$95,301.53 vs -$1,969.28 at 2s). |
 | **#3** | [Multi-ATS 33.3x Incremental Delta Poller](https://gist.github.com/tibo-official/75ab24846ce8d27a481a8af49814c977) · [`multi_ats_33x_delta_poller.py`](https://gist.githubusercontent.com/tibo-official/75ab24846ce8d27a481a8af49814c977/raw/multi_ats_33x_delta_poller.py) | `eea87e349f2265fa` | Canonical content-hash delta poller cutting steady-state polling across 412 v4 ATS boards (13,598 roles) from 14,010 naive requests to 421 (33.3x reduction). |
 | **#4** | [Google Ads Transparency RPC Field-14 Domain Binder](https://gist.github.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c) · [`google_ads_field14_domain_binder.py`](https://gist.githubusercontent.com/tibo-official/a6328ec6f3ea69205a4522b9c159a73c/raw/google_ads_field14_domain_binder.py) | `4f534830c03470b0` | Enforces strict Google Ads Transparency RPC field "14" binding across 768 probed domains (454 active, 13,253 creatives; 35.9% DBA stem mismatches). |
-| **#5** | [Polymarket 80-Cell Execution-Delay & Fee-Flip Reproducer CLI](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) | `b4e6b21ca0dbdaa4` | Reproduces all 80 sector x rank-band cells at 0ms/100ms/500ms/2,000ms from decay-cohorts.json (Sports 75.97% vs Crypto Top-200 0.40%; 26.88% fee-flip). (`43-check` self-test) |
+| **#5** | [Polymarket 80-Cell Execution-Delay & Fee-Flip Reproducer CLI](https://gist.github.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f) · [`reproduce_polymarket_decay.py`](https://gist.githubusercontent.com/tibo-official/0a343c8bba98c93d6e6ade47aa81044f/raw/reproduce_polymarket_decay.py) | `c8cbbf842c865b0c` | Reproduces all 80 sector x rank-band cells at 0ms/100ms/500ms/2,000ms from decay-cohorts.json (Sports 75.97% vs Crypto Top-200 0.40%; 26.88% fee-flip). (`46-check` self-test) |
 | **#6** | [Pre-Purchase CSV Sample & Paid .tar.gz Bundle Checksum Verifier CLI](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759) · [`verify_tibo_sample_or_bundle.py`](https://gist.githubusercontent.com/tibo-official/13991cbe6e2676798c55dd29042ff759/raw/verify_tibo_sample_or_bundle.py) | `1ea56dbbf00c99da` | Verifies all 4 pinned public CSV samples, all 33 checkout slices (346 preview rows + INQ-SELF-* CRC-32 bindings), and offline 5-file .tar.gz bundles (exit 0=VERIFIED / 2=TAMPERED). (`54-check` self-test) |
 | **#7** | [872-Domain B2B ATS Hiring x Google Ads RPC Quadrant Explorer CLI](https://gist.github.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d) · [`query_b2b_intent_quadrants.py`](https://gist.githubusercontent.com/tibo-official/e7c08ac7c05326ce2a2e78b96aa6d03d/raw/query_b2b_intent_quadrants.py) | `7d018b9a02d45821` | Queries all 872 verified / 871 listed B2B domains across 4 core GTM quadrants (+ fail-closed unprobed) and 4 strict-v4 ATS platforms with private-email-only custom baskets. (`57-check` self-test) |
 | **#8** | [ATS Platform Hiring Velocity & Paid-Search Overlap Benchmark CLI](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109) · [`benchmark_ats_hiring_signals.py`](https://gist.githubusercontent.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109/raw/benchmark_ats_hiring_signals.py) | `9a923efc85a4eaef` | Benchmarks hiring velocity, remote share, .ai density, and Field-14 paid-search overlap across all 4 strict-v4 ATS platforms (412 boards / 13,598 roles: Greenhouse, Lever, Ashby, Workday). (`56-check` self-test) |
 | **#9** | [Google Ads Transparency Creative Density vs Active Engineering Hiring CLI](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648) · [`audit_b2b_google_ads_signals.py`](https://gist.githubusercontent.com/tibo-official/596669ff84cecf1ad56b161143359648/raw/audit_b2b_google_ads_signals.py) | `b613811cd9822357` | Benchmarks Field-14 Google Ads creative density (768 probed / 454 active / 13,253 creatives) vs active engineering hiring across 872 verified B2B domains with private-email-only custom watchlists. (`58-check` self-test) |
-| **#10** | [Polymarket Copy-Trade Slippage Decay & Specialist-vs-Generalist Sector Bleed CLI](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) | `4d693beea4add753` | Audits specialist-vs-generalist 2,000ms slippage bleed & fee-flip decay across all 7 Polymarket sectors (10,216 audited / 2,837 sector-labelled wallets: 6-sector specialists 4.51% [125/2,772] vs multi-sector generalists 1.54% [1/65], 62.50% fee-flip). (`60-check` self-test) |
+| **#10** | [Polymarket Copy-Trade Slippage Decay & Specialist-vs-Generalist Sector Bleed CLI](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03) · [`audit_polymarket_sector_bleed.py`](https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py) | `7f76d49990b7d9fc` | Audits specialist-vs-generalist 2,000ms slippage bleed & fee-flip decay across all 7 Polymarket sectors (10,216 audited / 2,837 sector-labelled wallets: 6-sector specialists 4.51% [125/2,772] vs multi-sector generalists 1.54% [1/65], 62.50% fee-flip). (`63-check` self-test) |
 
-### Pre-Execution SHA-256 Verification Example for Gist #10 (`audit_polymarket_sector_bleed.py`, `60-check`)
+### Pre-Execution SHA-256 Verification Example for Gist #10 (`audit_polymarket_sector_bleed.py`, `63-check`, V16-01)
 
 ```bash
-BLEED_DIR="$(mktemp -d)"
-BLEED_SCRIPT="$BLEED_DIR/audit_polymarket_sector_bleed.py"
-BLEED_SHA256="4d693beea4add753e06389d65fe25ef8f2bf20401fbfb8af46decc9825a2ef42"
-curl -fsSL "https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py" -o "$BLEED_SCRIPT" && \
-  printf '%s  %s\n' "$BLEED_SHA256" "$BLEED_SCRIPT" | shasum -a 256 -c - && \
+(
+  set -euo pipefail
+  BLEED_DIR="$(mktemp -d)"
+  BLEED_SCRIPT="$BLEED_DIR/audit_polymarket_sector_bleed.py"
+  BLEED_SHA256="7f76d49990b7d9fc54a295863e57db79b18844b164804767b35d5f2727ff3b37"
+  curl -fsSL "https://gist.githubusercontent.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03/raw/audit_polymarket_sector_bleed.py" -o "$BLEED_SCRIPT"
+  printf '%s  %s\n' "$BLEED_SHA256" "$BLEED_SCRIPT" | shasum -a 256 -c -
   python3 -B "$BLEED_SCRIPT" --self-test --json
+)
 ```
 
 ---
 
-## 7. Next Step — Inspect Live Samples or Request a Locked Quote
+## 7. Next Step — Inspect Live Samples, Run Offline CLI or Request a Locked Quote
 
 1. **Browse all 33 live slices (346 preview rows)** at [https://tibo-official.github.io/checkout/](https://tibo-official.github.io/checkout/) and download any slice JSON/CSV with explicit `preview_rows_sha256` (preview rows only), catalog `public_sample_csv_sha256` (full public sample CSV file bytes), and `INQ-SELF-*` CRC-32 ticket.
-2. **Copy DuckDB / PostgreSQL / Pandas / Polars DDL** for any SKU at [https://tibo-official.github.io/schema/](https://tibo-official.github.io/schema/), or configure custom cohort tiers and settlement rails at [https://tibo-official.github.io/estimator/](https://tibo-official.github.io/estimator/).
-3. **Review Zero-KYC 8-rail settlement & procurement answers** at [https://tibo-official.github.io/faq/](https://tibo-official.github.io/faq/), or run SHA-256-pinned terminal recipes at [https://tibo-official.github.io/cookbook/](https://tibo-official.github.io/cookbook/) and [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md).
-4. **Audit public samples or your delivered `.tar.gz` offline** at [https://tibo-official.github.io/verify/](https://tibo-official.github.io/verify/) or via any of the **10 runnable public Gists** above (especially [Gist #6 (`verify_tibo_sample_or_bundle.py`)](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759), [Gist #8 (`benchmark_ats_hiring_signals.py`)](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109), [Gist #9 (`audit_b2b_google_ads_signals.py`)](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648), and [Gist #10 (`audit_polymarket_sector_bleed.py`)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03)).
-5. **Choose your quote channel (V10-03)**: use **Private Email Reply** (`tibo95271@gmail.com`, `<5m` auto-reply, private email reply only, zero GitHub account) for confidential wallet/domain cohorts and locked point-to-point USDC/USDT quotes; use **Public GitHub Issue Thread** (`template=sample-quote-request.yml`) only for non-sensitive catalog slices where a public GitHub Issue thread reply is acceptable.
+2. **Run the zero-dependency in-repo CLI** [`scripts/quote_and_verify.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) (`python3 scripts/quote_and_verify.py --self-test`, `list-slices`, `verify-local`, and `quote`) or point autonomous x402/MCP AI buyer agents at our 12th static machine-readable feed [`/agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json) (`tibo-agent-order-protocol/v1`, `264` salted quotes / `528` claim combinations) alongside [`/llms.txt`](https://tibo-official.github.io/llms.txt), [`/llms-full.txt`](https://tibo-official.github.io/llms-full.txt), and [`/ai-catalog.json`](https://tibo-official.github.io/ai-catalog.json).
+3. **Copy DuckDB / PostgreSQL / Pandas / Polars DDL** for any SKU at [https://tibo-official.github.io/schema/](https://tibo-official.github.io/schema/), or configure custom cohort tiers and settlement rails at [https://tibo-official.github.io/estimator/](https://tibo-official.github.io/estimator/).
+4. **Review Zero-KYC 8-rail settlement & procurement answers** at [https://tibo-official.github.io/faq/](https://tibo-official.github.io/faq/), or run SHA-256-pinned terminal recipes at [https://tibo-official.github.io/cookbook/](https://tibo-official.github.io/cookbook/) and [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md).
+5. **Audit public samples or your delivered `.tar.gz` offline** at [https://tibo-official.github.io/verify/](https://tibo-official.github.io/verify/) or via any of the **10 runnable public Gists** above (especially [Gist #6 (`verify_tibo_sample_or_bundle.py`)](https://gist.github.com/tibo-official/13991cbe6e2676798c55dd29042ff759), [Gist #8 (`benchmark_ats_hiring_signals.py`)](https://gist.github.com/tibo-official/0df665aa8f1d24114ab6ad8bb2d71109), [Gist #9 (`audit_b2b_google_ads_signals.py`)](https://gist.github.com/tibo-official/596669ff84cecf1ad56b161143359648), and [Gist #10 (`audit_polymarket_sector_bleed.py`)](https://gist.github.com/tibo-official/4bc7f5d6ea177d836e025b6079950c03)).
+6. **Choose your quote channel (V10-03 / V19-03)**: use **Private Email Reply** (`tibo95271@gmail.com`, `<5m` auto-reply, private email reply only, zero GitHub account; `mailto:` strictly `subject` & `body` only) for confidential wallet/domain cohorts and locked point-to-point USDC/USDT quotes; use **Public GitHub Issue Thread** (`template=sample-quote-request.yml`) only for non-sensitive catalog slices where a public GitHub Issue thread reply is acceptable.

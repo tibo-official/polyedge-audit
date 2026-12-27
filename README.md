@@ -34,7 +34,7 @@ Read-only, zero-dependency Python 3.9+ CLI for auditing public Polymarket wallet
 
 ## 30-Second Cloner Terminal Quickstart
 
-Verify all `4` pinned CSVs, browse all `33` slices (`346` preview rows across `5` SKUs), and compose deterministic stablecoin quote requests (`528` slice x rail x channel combinations across `8` rails) offline with our in-repo stdlib CLI [`scripts/quote_and_verify.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) (`87,524` bytes · SHA-256 `3ab8d05ebb15994b40d0d4bc80bdca87195a2cbd2e84d0cf5805dad691db6a0f` · `0` network imports · `26` offline self-test checks), or let autonomous x402/MCP buyer agents fetch [`agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json) (`tibo-agent-order-protocol/v1`, `264` salted quotes / `528` claims):
+Verify all `4` pinned CSVs, browse all `33` slices (`346` preview rows across `5` SKUs), and compose deterministic stablecoin quote requests (`528` slice x rail x channel combinations across `8` rails) offline with our in-repo stdlib CLI [`scripts/quote_and_verify.py`](https://github.com/tibo-official/polyedge-audit/blob/main/scripts/quote_and_verify.py) (`90,836` bytes · SHA-256 `7159607d3730edcd11ee22db6f36e16e458d92e066506b790cdb4f3c3084220b` · `0` network imports · `28` offline self-test checks), or let autonomous x402/MCP buyer agents fetch [`agent-procurement.json`](https://tibo-official.github.io/agent-procurement.json) (`tibo-agent-order-protocol/v1`, `264` salted quotes / `528` claims):
 
 ```bash
 git clone https://github.com/tibo-official/polyedge-audit.git && cd polyedge-audit
@@ -45,7 +45,7 @@ python3 scripts/quote_and_verify.py --self-test && python3 scripts/quote_and_ver
 
 ## All 10 Live Runnable Zero-Dependency Public GitHub Gists (Stdlib Python 3.9+)
 
-Zero external dependencies — inspect or run offline via `curl -sL <raw_url> | python3 -` (CLIs `#5`, `#6`, `#7`, `#8`, `#9` & `#10` support `--help` / `--self-test` / `self-test --json`; for SHA-256-pinned pre-execution commands covering `328` offline self-test checks, see the [**5-Minute Cloner CLI Cookbook** (`docs/CLONER_5MIN_COOKBOOK.md`)](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md)):
+Zero external dependencies — inspect or run offline via `curl -sL <raw_url> | python3 -` (CLIs `#5`, `#6`, `#7`, `#8`, `#9` & `#10` support `--help` / `--self-test` / `self-test --json`; for SHA-256-pinned pre-execution commands covering `334` offline self-test checks, see the [**5-Minute Cloner CLI Cookbook** (`docs/CLONER_5MIN_COOKBOOK.md`)](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md)):
 
 | # | Runnable Public Gist | Live Gist & Raw Script | Verified Output / Audit Scope |
 | --- | --- | --- | --- |
@@ -68,8 +68,8 @@ Self-contained `nbformat v4.5` notebooks (pure Python 3.9+ stdlib + optional Duc
 
 | Notebook | Launch & Source | Cells & SHA-256 | Verified Audit Scope |
 | --- | --- | --- | --- |
-| **`polymarket_slippage_and_fee_audit.ipynb`** | [Open in Colab](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) · [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) | `9` cells (`6` stdlib + `1` optional) · `b3ea4c61fb8da0bf` | Verifies `decay-cohorts.json` & `poly-audit-50-sample.csv` SHA-256; reproduces Sports **`75.97%`** (`98/129`) vs Crypto Top-200 `0.40%` (`1/249`) at `2,000ms`, `26.88%` fee-flip rate, `14.99%` rebate share, and router-verified `INQ-SELF-*` / `INQ-SIM-*` links |
-| **`b2b_hiring_x_google_ads_quadrants.ipynb`** | [Open in Colab](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) · [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) | `8` cells (`5` stdlib + `1` optional) · `f2294f22a1a29c09` | Verifies `b2b-radar-index.json` & `b2b-verified-coverage.csv` SHA-256 across **`872`** verified / `871` listed domains, `412` strict-v4 ATS boards (`13,598` roles), `13,253` Field-`"14"` creatives, and private-email-only custom watchlists (zero public GitHub Issue leaks) |
+| **`polymarket_slippage_and_fee_audit.ipynb`** | [Open in Colab](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) · [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/polymarket_slippage_and_fee_audit.ipynb) | `9` cells (`6` stdlib + `1` optional) · `1c95b37dba4f5bbd` | Verifies `decay-cohorts.json` & `poly-audit-50-sample.csv` SHA-256; reproduces Sports **`75.97%`** (`98/129`) vs Crypto Top-200 `0.40%` (`1/249`) at `2,000ms`, `26.88%` fee-flip rate, `14.99%` rebate share, and router-verified `INQ-SELF-*` / `INQ-SIM-*` links |
+| **`b2b_hiring_x_google_ads_quadrants.ipynb`** | [Open in Colab](https://colab.research.google.com/github/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) · [GitHub](https://github.com/tibo-official/polyedge-audit/blob/main/notebooks/b2b_hiring_x_google_ads_quadrants.ipynb) | `8` cells (`5` stdlib + `1` optional) · `b8b12250b2179c58` | Verifies `b2b-radar-index.json` & `b2b-verified-coverage.csv` SHA-256 across **`872`** verified / `871` listed domains, `412` strict-v4 ATS boards (`13,598` roles), `13,253` Field-`"14"` creatives, and private-email-only custom watchlists (zero public GitHub Issue leaks) |
 
 ---
 
