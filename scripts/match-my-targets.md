@@ -14,11 +14,18 @@ python3 -B scripts/match_my_targets.py --self-test
 Common options: `--rail RAIL` (default `base-usdc`; one of `base-usdc`, `base-usdt`, `arbitrum-usdc`, `arbitrum-usdt`, `polygon-usdc`, `polygon-usdt`, `solana-usdc`, `tron-usdt`), `--cohort-salt SALT` (reproduce a cohort hash),
 `--json`.
 
+Companion tool: [`scripts/quote_and_verify.py`](quote_and_verify.py) re-verifies the published sample CSVs offline
+and quotes any single catalog slice; use it once this matcher has named your best-fit slice.
+
 ## match-domains
 
-Accepts bare domains, URLs, subdomains, `host:port` and `name@company.com` addresses; normalizes them (lowercase,
-`www.` stripped, IDN to ASCII) and matches each against the **872-domain verified B2B coverage sample**, walking up to
-the parent domain (`jobs.stripe.com` -> `stripe.com`). For every match it prints the ATS provider, open / remote roles,
+Accepts bare domains, URLs, protocol-relative `//host/path`, subdomains, `host:port` and `name@company.com`
+addresses; normalizes them (lowercase, `www.` stripped, `。` / `．` / `｡` folded to `.`, IDN to ASCII) and matches each
+against the **872-domain verified B2B coverage sample**, walking up to the parent domain (`jobs.stripe.com` ->
+`stripe.com`). The host always comes from the URL authority: an `@` after the first `/`, `?` or `#`
+(`stripe.com/login?email=user@gmail.com`) never names the target. Ports must be ASCII `1..65535`, and more than one
+trailing root dot is rejected. `--domains-file` is opened once without following symlinks, must be a regular file and
+is read through that same descriptor (at most 4 MiB). For every match it prints the ATS provider, open / remote roles,
 domain-bound Google Ads creatives, the GTM quadrant and any rows in the ATS / Ads sample CSVs, then recommends the
 best-fit SKU slice:
 
@@ -53,8 +60,10 @@ samples hold **0** such rows, so the tool says so and quotes the conversion coho
   reply; the token contract shown (masked) identifies the token and is never a destination (V20-02).
 
 Every composed quote is audited before printing (exit `2` on any violation): HTML-entity / percent / Markdown-decoded
-address and pay-to-contract scans (V20-01..04) and type-exact catalog totals of 33 slices, 5 SKUs and
-346 preview rows (V20-05). `--self-test` runs 21 offline checks.
+address and pay-to-contract scans (V20-01..04), Markdown links unwrapped with balanced parentheses up to depth 16 and
+fail-closed beyond it (V22-01 / V23-01), any numeric / hex HTML entity rejected with or without `;` (V23-06), and
+type-exact `totals` equal to the totals re-derived from the catalog itself: 33 slices, 5 SKUs and
+346 preview rows (V20-05 / V22-04). `--self-test` runs 27 offline checks.
 
 ## Provenance
 

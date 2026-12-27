@@ -10,16 +10,20 @@
 Python 3.9+ stdlib only, zero network imports: your targets never leave this machine. The tool prints two optional
 quote links: a private mailto (single recipient, subject/body only) that carries your matched targets, and a public
 GitHub Issue link that carries ONLY the target count and a salted SHA-256 cohort hash - never a target name.
+Companion tool: scripts/quote_and_verify.py re-verifies the published sample CSVs and quotes any single slice.
 """
 from __future__ import annotations
 
 import argparse
 import ast
+import errno
 import hashlib
 import html
 import json
+import os
 import re
 import secrets
+import stat
 import sys
 import urllib.parse
 from pathlib import Path
@@ -57,10 +61,19 @@ LIVE_HARVEST_FORBIDDEN = ("live stock", "instant", "exact match", "in stock")
 # sender (or anything else) could silently copy the buyer's target list to a third party.
 MAILTO_ALLOWED_KEYS = ("subject", "body")
 DECODE_PASSES = 3
+MD_LINK_MAX_DEPTH = 16
 NETWORK_MODULES = ('socket', 'ssl', 'http', 'urllib.request', 'urllib.error', 'urllib.response', 'ftplib', 'smtplib', 'poplib', 'imaplib', 'telnetlib', 'nntplib', 'xmlrpc', 'asyncio', 'subprocess', 'webbrowser', 'requests', 'urllib3', 'httpx', 'aiohttp', 'selectors', 'multiprocessing', 'ctypes', 'importlib', 'socketserver', 'wsgiref', 'email.mime', 'smtpd')
 TARGET_LINE_PREFIX = "Target: "
+COMPANION_TOOL = "scripts/quote_and_verify.py"
+TOTALS_KEYS = ("b2b_domains", "poly_audit_sample_rows", "poly_preview_profiles", "poly_verified_conserved_wallets",
+               "preview_rows_total", "rails", "skus", "slices")
 
 _LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+_SCHEME_RE = re.compile(r"[a-z][a-z0-9+.-]*://")
+_AUTHORITY_END_RE = re.compile(r"[/?#\\]")
+_PORT_RE = re.compile(r"[0-9]{1,5}")
+# Why: V23-04 - IDNA treats these as label separators, so they are folded to '.' before any trailing-dot handling.
+_DOT_EQUIVALENTS = ("\u3002", "\uff0e", "\uff61")
 _SALT_RE = re.compile(r"[A-Za-z0-9]{1,16}(?:-[A-Za-z0-9]{1,16}){0,7}")
 _E_MAIL_RE = re.compile(r"(?<![a-z0-9])e[\s_-]+mail(?![a-z0-9])", re.IGNORECASE)
 _EMAIL_ONLY_RE = re.compile(r"\be-?mail\b[^.\n]{0,40}\bonly\b|\bonly\b[^.\n]{0,24}\bby\s+(?:private\s+)?e-?mail\b",
@@ -80,6 +93,8 @@ _SOL_ADDR_RE = re.compile(r"(?<![0-9A-Za-z])[%s]{32,44}(?![0-9A-Za-z])" % _B58)
 # Why: V20-03 - `**59** USDT` hides integers from the amount regexes until Markdown emphasis is stripped.
 _MD_EMPHASIS_RE = re.compile(r"[*_~`]+")
 _HTML_ENTITY_RE = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+# Why: V23-06 - html.unescape decodes `&#54` / `&#x36` without ';', so numeric references fail closed unconditionally.
+_NUMERIC_ENTITY_RE = re.compile(r"&#(?:[0-9]|[xX][0-9a-fA-F])")
 _PCT_ESCAPE_RE = re.compile(r"%[0-9A-Fa-f]{2}")
 
 EMBEDDED_SHA256 = "d1c688dd5fcb6f3385cdd5d786147f97321e84a742ea4b4988d069e847048936"
@@ -1185,19 +1200,39 @@ def fmt_num(v):
     return "%d" % v if float(v).is_integer() else "%.1f" % v
 
 
+def catalog_totals():
+    """V22-04: totals re-derived from the embedded catalog content, never from the stored `totals` block."""
+    return {"skus": len(SKU_BY_CODE), "slices": len(SLICES), "rails": len(RAIL_BY_KEY), "b2b_domains": len(B2B),
+            "poly_preview_profiles": len(POLY_ROWS), "poly_audit_sample_rows": len(POLY_AUDIT),
+            "preview_rows_total": sum(s["preview_slice_rows"] for s in SLICES.values()
+                                      if _is_int(s.get("preview_slice_rows")))}
+
+
 def catalog_errors():
-    """V20-05: type-exact totals so 33.0 / "33" / true cannot stand in for the pinned catalog shape."""
+    """V20-05 / V22-04: type-exact `totals` == `catalog_totals()` == the pinned catalog shape."""
     errs = []
     if sha256_hex(EMBEDDED_JSON.encode("utf-8")) != EMBEDDED_SHA256:
         errs.append("embedded catalog SHA-256 mismatch (file was edited)")
-    for key, want, got in (("slices", EXPECTED_SLICES, len(SLICES)), ("skus", EXPECTED_SKUS, len(SKU_BY_CODE)),
-                           ("rails", EXPECTED_RAILS, len(RAIL_BY_KEY)),
-                           ("b2b_domains", TOTALS.get("b2b_domains"), len(B2B)),
-                           ("poly_preview_profiles", TOTALS.get("poly_preview_profiles"), len(POLY_ROWS))):
-        if not _is_int(TOTALS.get(key)) or TOTALS[key] != want or got != want:
-            errs.append("V20-05 totals.%s = %r, catalog holds %d, expected %r" % (key, TOTALS.get(key), got, want))
-    if not _is_int(TOTALS.get("preview_rows_total")) or TOTALS["preview_rows_total"] != EXPECTED_PREVIEW_ROWS:
-        errs.append("V20-05 totals.preview_rows_total must be %d" % EXPECTED_PREVIEW_ROWS)
+    if not isinstance(TOTALS, dict) or sorted(TOTALS) != sorted(TOTALS_KEYS):
+        errs.append("V22-04 totals keys drifted from %s" % ",".join(TOTALS_KEYS))
+        return errs
+    for what, listed, unique in (("skus", EMBEDDED["skus"], SKU_BY_CODE), ("slices", EMBEDDED["slices"], SLICES),
+                                 ("rails", RAILS, RAIL_BY_KEY), ("b2b rows", EMBEDDED["b2b"]["rows"], B2B)):
+        if len(listed) != len(unique):
+            errs.append("V22-04 catalog repeats a key in %s" % what)
+    if not all(_is_int(s.get("preview_slice_rows")) and s["preview_slice_rows"] >= 0 for s in SLICES.values()):
+        errs.append("V22-04 a slice preview_slice_rows is not a non-negative integer")
+    derived = catalog_totals()
+    pinned = {"slices": EXPECTED_SLICES, "skus": EXPECTED_SKUS, "rails": EXPECTED_RAILS,
+              "preview_rows_total": EXPECTED_PREVIEW_ROWS}
+    for key in sorted(derived):
+        got = TOTALS[key]
+        if not _is_int(got) or got != derived[key] or got != pinned.get(key, derived[key]):
+            errs.append("V20-05 / V22-04 totals.%s = %r, catalog_totals %d, pinned %r"
+                        % (key, got, derived[key], pinned.get(key, derived[key])))
+    wallets = TOTALS["poly_verified_conserved_wallets"]
+    if not _is_int(wallets) or wallets < 0:
+        errs.append("V20-05 / V22-04 totals.poly_verified_conserved_wallets must be a non-negative integer")
     return errs
 
 
@@ -1225,18 +1260,34 @@ def normalize_target(raw):
     if len(t) > 2048:
         return None, "too long"
     low = t.lower()
-    if "://" not in low:
-        head = low.split("/", 1)[0]
-        if "@" in head:
-            low = head.rsplit("@", 1)[1]
-        low = "//" + low
-    try:
-        host = urllib.parse.urlsplit(low).hostname
-    except ValueError:
-        return None, "unparseable"
+    for ch in _DOT_EQUIVALENTS:
+        low = low.replace(ch, ".")
+    if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in low):
+        return None, "whitespace or control character"
+    scheme = _SCHEME_RE.match(low)
+    if scheme:
+        rest = low[scheme.end():]
+    elif low.startswith("//"):
+        rest = low[2:]
+    else:
+        rest = low
+    # Why: V23-03 - the authority ends at the first / ? # (or \), so an '@' inside a path, query or fragment never
+    # names the host (`stripe.com/login?email=user@gmail.com`); only a userinfo / bare `user@domain` '@' does.
+    authority = _AUTHORITY_END_RE.split(rest, 1)[0]
+    hostport = authority.rpartition("@")[2]
+    if hostport.startswith("["):
+        return None, "not a domain name"
+    host, sep, port = hostport.partition(":")
+    if sep and (not _PORT_RE.fullmatch(port) or not 1 <= int(port) <= 65535):
+        return None, "invalid port"
     if not host:
         return None, "no host"
-    host = host.rstrip(".")
+    if host.endswith(".."):
+        return None, "multiple trailing dots"
+    if host.endswith("."):
+        host = host[:-1]
+    if not host or any(not x for x in host.split(".")):
+        return None, "not a domain name"
     try:
         host = host.encode("idna").decode("ascii").lower()
     except UnicodeError:
@@ -1279,13 +1330,38 @@ def split_tokens(text):
 
 
 def read_domains_file(path):
-    p = Path(path)
-    if not p.is_file():
-        raise CliError("INPUT_NOT_FOUND", "domains file not found or not a regular file")
-    if p.stat().st_size > MAX_FILE_BYTES:
+    # Why: V23-05 - one fd opened without following a final symlink is type-checked and read, so the file cannot be
+    # swapped (or turn out to be a FIFO / device) between the check and the read.
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(str(path), flags)
+    except OSError as exc:
+        if exc.errno == errno.ENOENT:
+            raise CliError("INPUT_NOT_FOUND", "domains file not found")
+        if exc.errno == errno.ELOOP:
+            raise CliError("INPUT_NOT_REGULAR", "domains file must be a regular file, not a symlink")
+        raise CliError("INPUT_UNREADABLE", "domains file cannot be opened (%s)" % (exc.strerror or "OSError"))
+    try:
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise CliError("INPUT_NOT_REGULAR", "domains file must be a regular file")
+            chunks, left = [], MAX_FILE_BYTES + 1
+            while left > 0:
+                chunk = os.read(fd, min(left, 1 << 16))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                left -= len(chunk)
+        except OSError as exc:
+            raise CliError("INPUT_UNREADABLE", "domains file cannot be read (%s)" % (exc.strerror or "OSError"))
+    finally:
+        os.close(fd)
+    data = b"".join(chunks)
+    if len(data) > MAX_FILE_BYTES:
         raise CliError("INPUT_TOO_LARGE", "domains file exceeds %d bytes" % MAX_FILE_BYTES)
     try:
-        return split_tokens(p.read_bytes().decode("utf-8-sig"))
+        return split_tokens(data.decode("utf-8-sig"))
     except UnicodeDecodeError:
         raise CliError("INPUT_NOT_UTF8", "domains file must be UTF-8 text")
 
@@ -1448,8 +1524,91 @@ def unquote_passes(text):
     return out
 
 
+def _md_label_open(text, close, lo):
+    """Index of the '[' that balances the ']' at `close`, -1 if none, -2 if brackets nest deeper than the cap."""
+    depth, i = 0, close - 1
+    while i >= lo:
+        ch = text[i]
+        if ch == "]":
+            depth += 1
+            if depth > MD_LINK_MAX_DEPTH:
+                return -2
+        elif ch == "[":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif ch == "\n":
+            return -1
+        i -= 1
+    return -1
+
+
+def _md_dest_close(text, start):
+    """Index of the ')' closing a link destination that starts at `start`, -1 if none, -2 if parens nest > cap."""
+    depth, i = 0, start
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "(":
+            depth += 1
+            if depth > MD_LINK_MAX_DEPTH:
+                return -2
+        elif ch == ")":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif ch == "\n":
+            return -1
+        i += 1
+    return -1
+
+
+def _unwrap_md_links_once(text):
+    out, pos, too_deep = [], 0, False
+    while True:
+        mid = text.find("](", pos)
+        if mid < 0:
+            out.append(text[pos:])
+            break
+        opening, closing = _md_label_open(text, mid, pos), _md_dest_close(text, mid + 2)
+        if opening == -2 or closing == -2:
+            too_deep = True
+        if opening < 0 or closing < 0:
+            out.append(text[pos:mid + 1])
+            pos = mid + 1
+            continue
+        start = opening - 1 if opening > pos and text[opening - 1] == "!" else opening
+        out.append(text[pos:start])
+        out.append(text[opening + 1:mid])
+        pos = closing + 1
+    return "".join(out), too_deep
+
+
+def unwrap_md_links(text):
+    """V22-01 / V23-01: `[label](dest)` / `![alt](src)` -> label, with balanced parens / brackets up to depth 16.
+
+    Returns (rendered_text, too_deep); nesting past MD_LINK_MAX_DEPTH (in one link or across nested link labels)
+    is reported so callers fail closed instead of scanning a half-unwrapped form."""
+    cur, too_deep = text, False
+    for _ in range(MD_LINK_MAX_DEPTH + 1):
+        nxt, deep = _unwrap_md_links_once(cur)
+        too_deep = too_deep or deep
+        if nxt == cur:
+            return cur, too_deep
+        cur = nxt
+    return cur, True
+
+
+def _markdown_forms(text):
+    stripped = _MD_EMPHASIS_RE.sub("", text)
+    linked = unwrap_md_links(text)[0]
+    return [stripped, linked, _MD_EMPHASIS_RE.sub("", linked), unwrap_md_links(stripped)[0]]
+
+
 def decode_forms(text):
-    """V18-04 / V20-01 / V20-03: percent layers x HTML-entity layers, each also with Markdown emphasis stripped."""
+    """V18-04 / V20-01 / V20-03 / V22-01: percent x HTML-entity layers, each also emphasis-stripped / link-unwrapped."""
     forms = []
     for layer in unquote_passes(text):
         cur = layer
@@ -1460,7 +1619,10 @@ def decode_forms(text):
             if nxt == cur:
                 break
             cur = nxt
-    return forms + [f for f in (_MD_EMPHASIS_RE.sub("", x) for x in list(forms)) if f not in forms]
+    out = list(forms)
+    for f in forms:
+        out.extend(g for g in _markdown_forms(f) if g not in out)
+    return out
 
 
 def _fold(text):
@@ -1516,6 +1678,15 @@ _PAY_TO_CONTRACT_RE = re.compile(
     re.IGNORECASE)
 
 
+def _amount_tokens(text):
+    return (_AMOUNT_RE.findall(text), _ASSET_AMOUNT_RE.findall(text), _DOLLAR_AMOUNT_RE.findall(text))
+
+
+def numeric_entity_hit(text):
+    """V23-06: any `&#<digit>` / `&#x<hex>` reference in any percent / entity layer, with or without ';'."""
+    return any(_NUMERIC_ENTITY_RE.search(f) for f in decode_forms(text))
+
+
 def _amount_conflicts(text, amount_due, price_usd, allow_price):
     bad = []
     for m in _ASSET_AMOUNT_RE.finditer(text):
@@ -1529,7 +1700,7 @@ def _amount_conflicts(text, amount_due, price_usd, allow_price):
 
 
 def payment_text_errors(text, what):
-    """V10-03 / V20-01..04 on every decoded / emphasis-stripped form of `text`."""
+    """V10-03 / V20-01..04 / V22-01 / V23-01 / V23-06 on every decoded / emphasis-stripped / link-unwrapped form."""
     errs = []
     forms = decode_forms(text)
     if any(_EVM_ADDR_RE.search(f) or _TRON_ADDR_RE.search(f) for f in forms):
@@ -1542,6 +1713,12 @@ def payment_text_errors(text, what):
         errs.append("V20-02 %s names a token contract as the pay-to address" % what)
     if any(_HTML_ENTITY_RE.search(f) for f in unquote_passes(text)):
         errs.append("V20-01 HTML entity encoding inside %s" % what)
+    if numeric_entity_hit(text):
+        errs.append("V23-06 numeric / hex HTML entity inside %s" % what)
+    if any(unwrap_md_links(f)[1] for f in forms):
+        errs.append("V23-01 Markdown link nesting deeper than %d inside %s" % (MD_LINK_MAX_DEPTH, what))
+    if any(_amount_tokens(unwrap_md_links(f)[0]) != _amount_tokens(f) for f in forms):
+        errs.append("V22-01 Markdown link hides an amount inside %s" % what)
     stripped = _MD_EMPHASIS_RE.sub("", text)
     if stripped != text and (_AMOUNT_RE.findall(stripped) != _AMOUNT_RE.findall(text) or
                              _ASSET_AMOUNT_RE.findall(stripped) != _ASSET_AMOUNT_RE.findall(text)):
@@ -1621,6 +1798,11 @@ def audit_quote(q, private_names=()):
             or (" %s on %s (" % (rail["asset"], rail["chain_label"])) not in instr:
         errs.append("V16-02 payment instruction must name exactly one amount / asset / network")
     errs.extend(payment_text_errors(instr, "the payment instruction"))
+    # Why: V23-06 - unconditional: whole raw URLs incl. Target lines and keys, not only the scanned payment text.
+    for what, value in (("the raw public Issue URL", iu), ("the raw mailto URL", mu),
+                        ("the stock line", q["stock_line"])):
+        if numeric_entity_hit(value):
+            errs.append("V23-06 numeric / hex HTML entity inside %s" % what)
     # -- amounts: 8 distinct penny salts inside the price window
     amounts = q["rail_amounts"]
     base = s["price_usd"] * MICRO
@@ -1640,7 +1822,7 @@ def audit_quote(q, private_names=()):
             errs.append("V13-04 zero-stock slice wording")
     elif LIVE_HARVEST in low or "live stock" not in low:
         errs.append("V13-04 live-stock slice wording")
-    return errs
+    return list(dict.fromkeys(errs))
 
 
 # ---------------------------------------------------------------- B2B matching
@@ -1927,6 +2109,33 @@ def self_test(source=None):
         "https://WWW.Stripe.com/pricing?x=1", "jobs.stripe.com:443", "jane@stripe.com", "stripe.com.",
         "http://user@vercel.com/", "1.2.3.4", "not a domain", "localhost")] == [
         "stripe.com", "jobs.stripe.com", "stripe.com", "stripe.com", "vercel.com", None, None, None])
+    check("V23-03 protocol-relative / scheme-less URLs: '@' after / ? # never names the host",
+          lambda: [normalize_target(x)[0] for x in (
+              "//stripe.com/jobs", "//hr@stripe.com/x", "stripe.com/login?email=user@gmail.com",
+              "stripe.com?next=a@gmail.com", "stripe.com#a@gmail.com", "https://stripe.com/u?e=a@gmail.com",
+              "stripe.com/a?u=http://gmail.com", "stripe.com\\@gmail.com", "mailto:hr@stripe.com")] ==
+          ["stripe.com"] * 9)
+    check("V23-04 ports 1..65535 ASCII only, one root dot, Unicode separators folded",
+          lambda: [normalize_target(x)[0] for x in (
+              "stripe.com:1", "stripe.com:65535/x", "stripe\u3002com", "stripe\uff0ecom\uff61", "stripe.com\u3002")] ==
+          ["stripe.com"] * 5 and all(normalize_target(x)[0] is None for x in (
+              "stripe.com:", "stripe.com:abc", "stripe.com:0", "stripe.com:65536", "stripe.com:99999",
+              "stripe.com:\uff14\uff14\uff13", "stripe.com:443:1", "stripe.com..", "stripe.com\u3002\u3002",
+              "stripe.com.\uff0e", "stripe..com", "[::1]:443")))
+    check("V23-05 domains file opened via one O_NOFOLLOW fd", lambda: _raises(lambda: read_domains_file(
+        "zz-missing-%s.txt" % secrets.token_hex(8))) and _raises(lambda: read_domains_file(".")))
+    check("V22-04 totals == catalog_totals() == pinned shape", lambda: not catalog_errors() and all(
+        TOTALS[k] == v for k, v in catalog_totals().items()) and sorted(TOTALS) == sorted(TOTALS_KEYS))
+    nest = "".join("(" for _ in range(MD_LINK_MAX_DEPTH)) + "x" + "".join(")" for _ in range(MD_LINK_MAX_DEPTH))
+    check("V22-01 / V23-01 Markdown links unwrap up to depth 16 and fail closed past it", lambda: (
+        unwrap_md_links("[60](a%s) USDC" % nest) == ("60 USDC", False) and
+        unwrap_md_links("[60](a(%s)) USDC" % nest)[1] and
+        unwrap_md_links("![[6[0](a(b))](c)](d) USDC") == ("60 USDC", False) and
+        payment_text_errors("or [60](https://x.example/(a)) USDC", "t") and
+        payment_text_errors("or [60](a(%s)) USDC" % nest, "t")))
+    check("V23-06 numeric / hex entities rejected with or without ';'", lambda: all(
+        numeric_entity_hit(x) for x in ("&#54&#48 USDC", "&#x36;0", "&#X36", "%26%2354", "&amp;#54;")) and not
+        numeric_entity_hit("Sample & Quote #1 &body"))
     sample = sorted(B2B)[:3]
     check("exact + parent-domain matching", lambda: match_domain(sample[0]) == (sample[0], "exact") and
           match_domain("careers.eu." + sample[1]) == (sample[1], "parent") and
@@ -1965,6 +2174,9 @@ def self_test(source=None):
         dict(q, mailto_url=q["mailto_url"] + _enc("\nor 1.000000 USDC")),
         dict(q, mailto_url=q["mailto_url"] + _enc("\nor **60** USDC")),
         dict(q, mailto_url=q["mailto_url"] + _enc("\nor &#54;&#48; USDC")),
+        dict(q, mailto_url=q["mailto_url"] + _enc("\nor [60](https://x.example/(a(b))) USDC")),
+        dict(q, mailto_url=q["mailto_url"] + _enc("\n" + TARGET_LINE_PREFIX + "&#54&#48 USDC")),
+        dict(q, issue_url=q["issue_url"] + _enc("\n&#x36;0")),
         dict(q, payment_instruction=q["payment_instruction"] + " Pay to " +
              RAIL_BY_KEY[q["rail"]]["contract_address_masked"]))))
     check("8 distinct salted amounts for every slice", lambda: all(
@@ -2008,7 +2220,9 @@ def _raises(fn):
 # ---------------------------------------------------------------- CLI
 
 def build_parser():
-    p = argparse.ArgumentParser(prog="match_my_targets.py", description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(prog="match_my_targets.py", description=__doc__.splitlines()[0],
+                                epilog="Companion tool: %s re-verifies the published sample CSVs offline and quotes "
+                                       "any single catalog slice." % COMPANION_TOOL)
     p.add_argument("--self-test", action="store_true", help="run the offline self-test and exit")
     sub = p.add_subparsers(dest="command")
 
