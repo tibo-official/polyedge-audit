@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse, csv, errno, hashlib, io, json, os, re, sqlite3, stat, sys, urllib.parse
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 SCHEMA_VERSION = "polyedge-buyer-sql-eval/v1"
 EXPECTED_SLICES, EXPECTED_PREVIEW_ROWS, MAX_FILE_BYTES = 33, 346, 8 * 1024 * 1024
@@ -49,19 +49,20 @@ QUERY_SPECS: Dict[int, Dict[str, str]] = {
         " ROUND(AVG(p.copy_pnl_2000ms_usd), 2) AS avg_2000ms_pnl_usd"
         " FROM poly_sector_preview p JOIN catalog_slices s ON s.slice_id = ('poly-audit-50:sector:' || p.sector)"
         " GROUP BY p.sector, s.matched_total ORDER BY survive_2000ms DESC, sector_matched_wallets DESC, p.sector ASC")},
-    2: {"title": "Top-200 Kelly & pre-fee overbetting traps", "sql": (
+    # Q2 ROI proxies = realized PnL / buy notional capped at 100%; not a Kelly fraction (no edge/odds model).
+    2: {"title": "Top-200 capped ROI-proxy pre-fee overbetting traps", "sql": (
         "SELECT user_name, leaderboard_rank, copy_eligible,"
         " ROUND(nominal_pre_fee_realized_pnl_usd, 2) AS pre_fee_pnl_usd,"
         " ROUND(conservative_fee_drag_upper_usd, 2) AS fee_drag_upper_usd,"
         " ROUND(nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd, 2) AS net_post_fee_pnl_usd,"
         " CASE WHEN resolved_conserved_conditions > 0 THEN ROUND(100.0 * winning_conserved_conditions / resolved_conserved_conditions, 2) ELSE 0.0 END AS win_rate_pct,"
-        " CASE WHEN nominal_buy_usd > 0 AND nominal_pre_fee_realized_pnl_usd > 0 THEN ROUND(MIN(100.0, 100.0 * nominal_pre_fee_realized_pnl_usd / nominal_buy_usd), 2) ELSE 0.0 END AS naive_pre_fee_kelly_pct,"
+        " CASE WHEN nominal_buy_usd > 0 AND nominal_pre_fee_realized_pnl_usd > 0 THEN ROUND(MIN(100.0, 100.0 * nominal_pre_fee_realized_pnl_usd / nominal_buy_usd), 2) ELSE 0.0 END AS capped_pre_fee_roi_pct,"
         " CASE WHEN nominal_buy_usd > 0 AND (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) > 0"
-        " THEN ROUND(0.25 * MIN(100.0, 100.0 * (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) / nominal_buy_usd), 2) ELSE 0.0 END AS quarter_kelly_cap_pct,"
+        " THEN ROUND(0.25 * MIN(100.0, 100.0 * (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) / nominal_buy_usd), 2) ELSE 0.0 END AS quarter_scaled_post_fee_roi_pct,"
         " CASE WHEN nominal_pre_fee_realized_pnl_usd > 0 AND (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) <= 0 THEN 'FEE_FLIP_OVERBET_TRAP'"
         " WHEN copy_eligible = 0 THEN 'DISQUALIFIED_COPY_TRAP'"
         " WHEN (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) <= 0 THEN 'NEGATIVE_POST_FEE_TRAP'"
-        " ELSE 'SURVIVING_QUARTER_KELLY' END AS kelly_verdict"
+        " ELSE 'POST_FEE_ROI_SURVIVOR' END AS sizing_trap_verdict"
         " FROM poly_audit_sample WHERE leaderboard_rank <= 200"
         " ORDER BY CASE WHEN nominal_pre_fee_realized_pnl_usd > 0 AND (nominal_pre_fee_realized_pnl_usd - conservative_fee_drag_upper_usd) <= 0 THEN 0 ELSE 1 END,"
         " net_post_fee_pnl_usd ASC, leaderboard_rank ASC")},
@@ -152,14 +153,39 @@ CREATE TABLE ats_platform_preview (
 """
 
 
-def find_company_root(start: Optional[Path] = None) -> Path:
+def _layouts(root: Path) -> Iterator[Tuple[Path, Path]]:
+    pub = root / "samples"
+    yield pub, root / "checkout" / "sample-slices.json"
+    yield pub, pub / "sample-slices.json"
+    pages = root / "03-ops-tools" / "storefront" / "pages"
+    yield pages / "samples", pages / "checkout" / "sample-slices.json"
+
+
+def discover_layout(samples_dir: Optional[Path] = None, slices_json: Optional[Path] = None,
+                    start: Optional[Path] = None) -> Tuple[Path, Path]:
+    """Explicit args win; otherwise walk up for the public polyedge-audit layout, then the internal storefront layout."""
+    if samples_dir is not None and slices_json is not None:
+        return samples_dir, slices_json
+    seeds: List[Path] = []
+    if samples_dir is not None:
+        seeds.append(samples_dir.resolve().parent)
+    if slices_json is not None:
+        seeds.append(slices_json.resolve().parent.parent)
     if os.environ.get("COMPANY_ROOT"):
-        return Path(os.environ["COMPANY_ROOT"])
-    cur = (start or Path(__file__).resolve().parent).resolve()
-    for c in (cur, *cur.parents):
-        if (c / ".company-root").exists() or (c / "03-ops-tools" / "storefront" / "pages" / "samples").is_dir():
-            return c
-    raise FileNotFoundError("Could not locate company root (.company-root or storefront samples dir)")
+        seeds.append(Path(os.environ["COMPANY_ROOT"]))
+    seeds += [start or Path(__file__).resolve().parent, Path.cwd()]
+    seen = set()
+    for seed in seeds:
+        seed = seed.resolve()
+        for root in (seed, *seed.parents):
+            if root in seen:
+                continue
+            seen.add(root)
+            for s, j in _layouts(root):
+                s, j = samples_dir or s, slices_json or j
+                if j.is_file() and all((s / f).is_file() for f in PINNED_SAMPLE_SHA256):
+                    return s, j
+    raise FileNotFoundError("No samples/*.csv + checkout/sample-slices.json layout found; pass --samples-dir and --slices-json")
 
 
 def read_regular_file_bytes(path: Path, max_bytes: int = MAX_FILE_BYTES) -> bytes:
@@ -400,13 +426,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--query", choices=["all", "1", "2", "3", "4", "5", "6", "7", "8"], default="all")
     ap.add_argument("--json", action="store_true", help="Emit strict RFC 8259 JSON to stdout")
     ap.add_argument("--self-test", action="store_true", help="Run offline verification & adversarial self-test")
-    ap.add_argument("--samples-dir", type=Path, default=None)
-    ap.add_argument("--slices-json", type=Path, default=None)
+    ap.add_argument("--samples-dir", type=Path, default=None, help="Dir with the 4 pinned CSVs (default: auto-discover samples/)")
+    ap.add_argument("--slices-json", type=Path, default=None, help="Checkout catalog (default: checkout/sample-slices.json)")
     args = ap.parse_args(argv)
 
-    root = find_company_root()
-    samples_dir = args.samples_dir or (root / "03-ops-tools" / "storefront" / "pages" / "samples")
-    slices_path = args.slices_json or (root / "03-ops-tools" / "storefront" / "pages" / "checkout" / "sample-slices.json")
+    try:
+        samples_dir, slices_path = discover_layout(args.samples_dir, args.slices_json)
+    except FileNotFoundError as exc:
+        ap.error(str(exc))
 
     if args.self_test:
         report = run_self_test(samples_dir, slices_path)
