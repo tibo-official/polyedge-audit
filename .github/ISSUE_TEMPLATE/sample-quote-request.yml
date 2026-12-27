@@ -1,5 +1,5 @@
 name: "Sample & Quote Request"
-description: "Request a sanitized up-to-15-row instant sample (exact available rows on narrow slices; <5m custom-harvest scope quote on 0-row slices) and fixed-scope USDC/USDT quote (public Issue — use email for private scopes)."
+description: "Request a sanitized up-to-15-row instant sample (exact available rows on narrow slices; <5m custom-harvest scope quote on 0-row slices) and fixed-scope USDC/USDT quote (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
 title: "[Sample & Quote]: "
 labels:
   - "sample-quote"
@@ -7,16 +7,22 @@ body:
   - type: markdown
     attributes:
       value: |
-        ### Public Issue Notice & Zero-Private-Key Boundary
-        - **This GitHub Issue is publicly visible to everyone.** Never paste private keys, signing secrets, API credentials, or confidential lists here.
-        - **Need privacy or no GitHub account?** Send private target domains, private wallet lists, or confidential quote requests directly to [tibo95271@gmail.com](mailto:tibo95271@gmail.com) (auto-reply under 5 minutes).
+        ### Public Issue Privacy Guardrail (V10-03 & V13-02) & Zero-Private-Key Boundary
+        - **This GitHub Issue is publicly visible to everyone**, and any quote reply is posted publicly on this thread (public replies never expose receive addresses or private payment details).
+        - **Do NOT paste confidential wallet addresses, private target domain lists, personal emails, private keys, signing secrets, or API credentials** into a public GitHub Issue.
+        - **Need private custom cohorts or no GitHub account?** Use [tibo95271@gmail.com](mailto:tibo95271@gmail.com) for private custom cohorts, private target domain lists, confidential wallet lists, or private settlement handoffs (`<5m` auto-reply; private email-only delivery).
         - Every pack is strictly read-only against public endpoints and ships as a deterministic `.tar.gz` verified by `SHA256SUMS.txt`.
+
+        ### Self-Serve Storefront (10 Live Micro-Apps) & 5-Minute Terminal Cookbook
+        - **Order & Quote**: [Checkout (`/checkout/`)](https://tibo-official.github.io/checkout/) · [Custom Quote Estimator (`/estimator/`)](https://tibo-official.github.io/estimator/) · [Procurement FAQ (`/faq/`)](https://tibo-official.github.io/faq/) · [Sample Explorer (`/`)](https://tibo-official.github.io/)
+        - **Verify & Reproduce**: [Cloner Cookbook (`/cookbook/`)](https://tibo-official.github.io/cookbook/) · [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · [Zero-Trust Verifier (`/verify/`)](https://tibo-official.github.io/verify/) · [Open Schema Hub (`/schema/`)](https://tibo-official.github.io/schema/)
+        - **Interactive Benchmarks**: [Build-vs-Buy ROI (`/compare/`)](https://tibo-official.github.io/compare/) · [Copy-Decay Simulator (`/simulator/`)](https://tibo-official.github.io/simulator/) · [B2B Stealth Radar (`/b2b-radar/`)](https://tibo-official.github.io/b2b-radar/)
 
   - type: dropdown
     id: sku
     attributes:
       label: "SKU"
-      description: "Select the exact fixed-scope data pack. Preselected automatically from storefront links."
+      description: "Select the exact fixed-scope data pack. Preselected automatically from storefront links across /checkout/, /estimator/, /cookbook/, /faq/, /verify/, /compare/, /schema/, /simulator/, /b2b-radar/, and /. Public GitHub Issue thread only — use mailto:tibo95271@gmail.com for private custom cohorts."
       options:
         - "POLY-AUDIT-50 ($49 flat — up to 50 Polymarket wallets, 32-col CSV + JSONL)"
         - "ATS-SNAPSHOT-25 ($39 flat — up to 25 company job boards, 15-col CSV + JSONL)"
@@ -30,8 +36,8 @@ body:
     id: targets
     attributes:
       label: "Targets"
-      description: "Optional. Paste public company domains, ATS board URLs, or cohort/ticket metadata (one per line), or leave blank to preview top pre-audited catalog rows. Public Issue: never paste private keys or confidential targets — use mailto:tibo95271@gmail.com for private domains or wallets."
-      placeholder: "example.com\nboards.greenhouse.io/example"
+      description: "Optional public scope only. Paste public company domains, public ATS board URLs, or pre-packaged INQ-SELF-* ticket metadata from /checkout/, /estimator/, or /cookbook/ (one per line), or leave blank to preview top pre-audited catalog rows. PUBLIC GITHUB ISSUE (V10-03 & V13-02): do NOT paste confidential wallet addresses, private target domain lists, personal emails, or private keys here — use mailto:tibo95271@gmail.com for private custom cohorts."
+      placeholder: "example.com\nboards.greenhouse.io/example\n# Public targets only — do NOT paste confidential wallet addresses, private target domain lists, or personal emails (use mailto:tibo95271@gmail.com for private custom cohorts)"
     validations:
       required: false
 
@@ -39,7 +45,7 @@ body:
     id: network
     attributes:
       label: "Settlement Network"
-      description: "Preferred chain and stablecoin for point-to-point settlement once your quote is confirmed. Receive addresses are sent privately after scope verification."
+      description: "Preferred chain and stablecoin for point-to-point settlement once your quote is confirmed (8 rails detailed at /faq/ and /estimator/). Receive addresses are never posted on a public GitHub Issue — use mailto:tibo95271@gmail.com for private custom cohorts and private settlement handoffs."
       default: 0
       options:
         - "Base — USDC (default)"
@@ -57,7 +63,7 @@ body:
     id: copy_eligible
     attributes:
       label: "Copy-Eligible Only"
-      description: "Optional (POLY-AUDIT-50 only). Filter catalog preview to directional copy-eligible wallets."
+      description: "Optional (POLY-AUDIT-50 only; inspect 200ms–2,000ms latency decay at /simulator/). Filter catalog preview to directional copy-eligible wallets."
       default: 0
       options:
         - "No — include all share-conserved rows (default)"
@@ -69,8 +75,8 @@ body:
     id: keyword
     attributes:
       label: "Filter Keyword"
-      description: "Optional (ATS-SNAPSHOT-25 / ADS-RADAR-25 only; ignored for POLY-AUDIT-50). Single role, department, or sector keyword."
-      placeholder: "e.g. account executive"
+      description: "Optional (ATS-SNAPSHOT-25 / ADS-RADAR-25 only; ignored for POLY-AUDIT-50; explore sectors at /b2b-radar/ and column specs at /schema/). Single public role, department, or sector keyword — do NOT paste confidential wallet addresses, private target domain lists, or personal emails."
+      placeholder: "e.g. account executive (public keyword only — no confidential wallet addresses, private target domain lists, or personal emails)"
     validations:
       required: false
 
@@ -78,8 +84,8 @@ body:
     id: tx
     attributes:
       label: "Settlement Transaction Hash"
-      description: "Optional — leave blank for an initial sample/quote. After settling a confirmed quote, include your INQ-... reference and public transaction hash here. Never paste private keys or signing secrets; use mailto:tibo95271@gmail.com for private settlement handoffs."
-      placeholder: "Leave blank for initial quote (public tx hash only — never private keys)"
+      description: "Optional — leave blank for an initial sample/quote. After settling a confirmed quote, include your INQ-... reference and public transaction hash here (bundle verification at /verify/ and /faq/). PUBLIC GITHUB ISSUE (V10-03 & V13-02): never paste private keys, signing secrets, confidential wallet addresses, or personal emails — use mailto:tibo95271@gmail.com for private custom cohorts and private settlement handoffs."
+      placeholder: "Leave blank for initial quote (public tx hash only — never private keys, confidential wallet addresses, or personal emails)"
     validations:
       required: false
 
@@ -87,8 +93,8 @@ body:
     id: notes
     attributes:
       label: "Additional Scope Notes"
-      description: "Optional public delivery notes (cohort preferences, ATS platform focus, or output format questions). Do not include confidential domains, private wallets, or credentials — email mailto:tibo95271@gmail.com instead."
-      placeholder: "Optional public scope notes..."
+      description: "Optional public delivery notes (public cohort preferences, ATS platform focus, or output format questions; see /cookbook/, docs/CLONER_5MIN_COOKBOOK.md, and /compare/ for terminal verification and ROI benchmarks). PUBLIC GITHUB ISSUE (V10-03 & V13-02): do NOT paste confidential wallet addresses, private target domain lists, personal emails, or credentials — use mailto:tibo95271@gmail.com for private custom cohorts."
+      placeholder: "Optional public scope notes only — do NOT paste confidential wallet addresses, private target domain lists, or personal emails (use mailto:tibo95271@gmail.com for private custom cohorts)"
     validations:
       required: false
 
@@ -96,6 +102,7 @@ body:
     id: public_ack
     attributes:
       label: "Public Visibility Confirmation"
+      description: "Public GitHub Issue guardrail (V10-03 & V13-02): confirm this Issue contains no confidential wallet addresses, private target domain lists, personal emails, private keys, or signing secrets. Use mailto:tibo95271@gmail.com for private custom cohorts."
       options:
         - label: "I understand this GitHub Issue is publicly visible and contains no private keys, signing secrets, or confidential target lists."
           required: true
