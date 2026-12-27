@@ -12,7 +12,7 @@ python3 -B scripts/match_my_targets.py --self-test
 ```
 
 Common options: `--rail RAIL` (default `base-usdc`; one of `base-usdc`, `base-usdt`, `arbitrum-usdc`, `arbitrum-usdt`, `polygon-usdc`, `polygon-usdt`, `solana-usdc`, `tron-usdt`), `--cohort-salt SALT` (reproduce a cohort hash),
-`--json`.
+`--json`, `--emit-order-json PATH` (see below).
 
 Companion tool: [`scripts/quote_and_verify.py`](quote_and_verify.py) re-verifies the published sample CSVs offline
 and quotes any single catalog slice; use it once this matcher has named your best-fit slice.
@@ -63,7 +63,41 @@ Every composed quote is audited before printing (exit `2` on any violation): HTM
 address and pay-to-contract scans (V20-01..04), Markdown links unwrapped with balanced parentheses up to depth 16 and
 fail-closed beyond it (V22-01 / V23-01), any numeric / hex HTML entity rejected with or without `;` (V23-06), and
 type-exact `totals` equal to the totals re-derived from the catalog itself: 33 slices, 5 SKUs and
-346 preview rows (V20-05 / V22-04). `--self-test` runs 27 offline checks.
+346 preview rows (V20-05 / V22-04). `--self-test` runs 30 offline checks.
+
+## --emit-order-json PATH
+
+Adds a ready-to-send, zero-wallet order request next to the normal output (stdout is unchanged):
+
+```bash
+python3 -B scripts/match_my_targets.py match-domains --domains-file my-targets.txt --emit-order-json order.json
+```
+
+The JSON (sorted keys, no timestamps; byte-identical for the same input and `--cohort-salt`) carries
+`recommended_sku`, `recommended_slice`, the flat `price_usd`, `matched_domain_count`, `matched_domains_sample` (at most
+25 sorted, normalized matched domains), `in_stock_or_custom_no_pay` (`in_stock` or `custom_live_harvest`, with
+`payment_due_now: false`), `free_demo_bundle_release_v070` (`polyedge_demo_preview_bundle_v0.7.0.tar.gz`, SHA-256 `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17`), the count-only
+`public_github_issue_url` and a `private_email_mailto_url` that asks for a confirmed quote with no payment now. It holds
+no salted amount, rail, token contract or wallet address: `wallet_address_count` must be `0` or the tool exits `2`.
+The file is opened once with `O_NOFOLLOW`, so a symlink at PATH is refused (exit `1`, `OUTPUT_IS_SYMLINK`), and
+only a regular file is truncated and written.
+
+The order JSON always has exactly the 18 keys of `polyedge-audit-order-request/v1`, and
+`free_demo_bundle_release_v070` keeps only its 5 pinned v0.7.0 fields, so every order desk parser accepts it unchanged.
+The v0.8.0 release and Gist pointers below are printed next to it and never nested inside it.
+
+## Live releases and companion Gists
+
+Every `match-domains` / `match-polymarket` run (text and `--json` `live_links`) and `--help` list these pointers. They
+are offline-verifiable downloads with no wallet and nothing to pay:
+
+| Pointer | Asset | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [GitHub Release v0.8.0](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) buyer quickstart bundle | `polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz` | 34895 | `28c08bcdd63b76cd96ea27fe637d48e1a902c9944b21e5b4206fa15559ed7bd4` |
+| [GitHub Release v0.7.0](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) free demo preview bundle | `polyedge_demo_preview_bundle_v0.7.0.tar.gz` | 4660 | `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17` |
+
+* [Public Gist #23](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) `match_b2b_928_expanded_targets.py`: 928-company expanded B2B matcher.
+* [Public Gist #24](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) `audit_polymarket_copy_portfolio.py`: Polymarket basket auditor.
 
 ## Provenance
 

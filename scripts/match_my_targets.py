@@ -11,6 +11,9 @@ Python 3.9+ stdlib only, zero network imports: your targets never leave this mac
 quote links: a private mailto (single recipient, subject/body only) that carries your matched targets, and a public
 GitHub Issue link that carries ONLY the target count and a salted SHA-256 cohort hash - never a target name.
 Companion tool: scripts/quote_and_verify.py re-verifies the published sample CSVs and quotes any single slice.
+Live downloads: GitHub Release v0.8.0 buyer quickstart bundle (polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz) next to
+the v0.7.0 free demo bundle, plus Public Gist #23 (928-company expanded B2B matcher) and Public Gist #24 (Polymarket
+basket auditor). --emit-order-json keeps the 18-key polyedge-audit-order-request/v1 allowlist and the v0.7.0 demo pin.
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 REPORT_SCHEMA = "polyedge-audit-target-match/v1"
 COHORT_SCHEMA = "polyedge-audit-cohort/v1"
 MICRO = 1000000
@@ -77,6 +80,21 @@ DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.
                "sha256": "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17",
                "download_url": "https://github.com/tibo-official/polyedge-audit/releases/download/v0.7.0/"
                                "polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
+DEMO_RELEASE_URL = "https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0"
+# Why: every order-request/v1 parser allowlists exactly 18 top-level keys and a 5-key v0.7.0 demo object, so the
+# v0.8.0 release and the Gists are surfaced only in stdout / --json / --help and never nested into the order JSON.
+ORDER_DEMO_KEYS = ("archive", "bytes", "download_url", "release", "sha256")
+BUYER_BUNDLE = {"release": "v0.8.0", "archive": "polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz", "bytes": 34895,
+                "sha256": "28c08bcdd63b76cd96ea27fe637d48e1a902c9944b21e5b4206fa15559ed7bd4",
+                "release_url": "https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0",
+                "download_url": "https://github.com/tibo-official/polyedge-audit/releases/download/v0.8.0/"
+                                "polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz"}
+PUBLIC_GISTS = tuple({"number": n, "gist_id": g, "short_id": g[:8], "filename": f, "title": t,
+                      "url": "https://gist.github.com/tibo-official/" + g}
+                     for n, g, f, t in ((23, "2295d2c809a1ddade62d7d5a4bc91ce4", "match_b2b_928_expanded_targets.py",
+                                         "928-company expanded B2B matcher"),
+                                        (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py",
+                                         "Polymarket basket auditor")))
 ORDER_NO_PAY = ("Payment: none with this request. No wallet connection, address or transfer is needed; the desk "
                 "replies with a confirmed quote first.")
 
@@ -1598,8 +1616,13 @@ def order_request_errors(order, rep):
             order["recommended_slice"] != q["slice"]:
         errs.append("ORDER-01 recommended SKU / slice / flat price drifted from the catalog")
     if order["free_demo_bundle_release_v070"] != DEMO_BUNDLE or \
+            sorted(order["free_demo_bundle_release_v070"]) != list(ORDER_DEMO_KEYS) or \
             not re.fullmatch(r"[0-9a-f]{64}", DEMO_BUNDLE["sha256"]):
         errs.append("ORDER-02 free demo bundle v0.7.0 pin drifted")
+    text = order_json_text(order)
+    if BUYER_BUNDLE["archive"] in text or BUYER_BUNDLE["release_url"] in text or \
+            any(g["gist_id"] in text for g in PUBLIC_GISTS):
+        errs.append("ORDER-06 v0.8.0 / Gist pointers must stay out of the 18-key order JSON")
     sample = order["matched_domains_sample"]
     if not isinstance(sample, list) or len(sample) > ORDER_SAMPLE_CAP or sample != sorted(set(sample)) or \
             any(normalize_target(d) != (d, "") or d not in B2B for d in sample) or \
@@ -1671,6 +1694,26 @@ def _same_file(a, b):
         return os.path.samefile(str(a), str(b))
     except OSError:
         return False
+
+
+# ---------------------------------------------------------------- live release / Gist pointers
+
+def live_links():
+    """GitHub Releases v0.8.0 + v0.7.0 and Public Gists #23 / #24 for stdout / --json (never the order JSON)."""
+    return {"releases": [dict(BUYER_BUNDLE, role="buyer quickstart bundle"),
+                         dict(DEMO_BUNDLE, release_url=DEMO_RELEASE_URL, role="free demo preview bundle")],
+            "public_gists": [dict(g) for g in PUBLIC_GISTS]}
+
+
+def live_link_lines():
+    out = ["Live downloads and companion tools (verify offline; no wallet, nothing to pay):"]
+    for r in live_links()["releases"]:
+        out.append("  GitHub Release %s %s %s (%d bytes, SHA-256 %s): %s" % (
+            r["release"], r["role"], r["archive"], r["bytes"], r["sha256"], r["release_url"]))
+    for g in PUBLIC_GISTS:
+        out.append("  Public Gist #%d (%s) %s, %s: %s" % (g["number"], g["short_id"], g["filename"], g["title"],
+                                                       g["url"]))
+    return out
 
 
 # ---------------------------------------------------------------- audits
@@ -2082,7 +2125,7 @@ def match_domains(tokens, salt, rail_key=DEFAULT_RAIL):
                         "matched_open_roles": sum(r["open_roles"] for r in unique_rows),
                         "matched_google_ads_creatives": sum(r["ads_creatives"] for r in unique_rows)},
             "recommendation": {"slice": slice_id, "sku": SLICES[slice_id]["sku"], "why": why},
-            "quote": quote}
+            "quote": quote, "live_links": live_links()}
 
 
 # ---------------------------------------------------------------- Polymarket filters
@@ -2168,7 +2211,7 @@ def match_polymarket(sector, max_latency_ms, negrisk_only, salt, rail_key=DEFAUL
                         "snapshot_verified_conserved_wallets": TOTALS["poly_verified_conserved_wallets"]},
             "top_rows": top,
             "recommendation": {"slice": slice_id, "sku": SLICES[slice_id]["sku"], "why": why},
-            "quote": quote}
+            "quote": quote, "live_links": live_links()}
 
 
 # ---------------------------------------------------------------- rendering
@@ -2217,6 +2260,7 @@ def render_b2b(rep):
     out.append("Matched by GTM quadrant: " + ", ".join("%s=%d" % kv for kv in sm["matched_by_quadrant"].items()))
     out.append("Recommendation: %s \u2014 %s" % (rep["recommendation"]["slice"], rep["recommendation"]["why"]))
     render_quote(rep["quote"], out)
+    out += [""] + live_link_lines()
     return "\n".join(out) + "\n"
 
 
@@ -2247,6 +2291,7 @@ def render_poly(rep):
         out.append("Top sample rows: none in the local public samples for these filters")
     out.append("Recommendation: %s \u2014 %s" % (rep["recommendation"]["slice"], rep["recommendation"]["why"]))
     render_quote(rep["quote"], out)
+    out += [""] + live_link_lines()
     return "\n".join(out) + "\n"
 
 
@@ -2377,6 +2422,23 @@ def self_test(source=None):
             "\nwallet " + RAILS[0]["contract_address"])), big) and
         order_request_errors(dict(order, public_github_issue_url=order["public_github_issue_url"] + _enc(
             "\n" + sorted(B2B)[0])), big)))
+    check("order JSON keeps the 18-key v1 allowlist + 5-key v0.7.0 demo pin; v0.8.0 / Gists stay out", lambda: (
+        len(ORDER_KEYS) == 18 and sorted(order) == sorted(ORDER_KEYS) and
+        sorted(order["free_demo_bundle_release_v070"]) == list(ORDER_DEMO_KEYS) and
+        order["free_demo_bundle_release_v070"]["release"] == "v0.7.0" and
+        not any(x in order_json_text(order) for x in ("v0.8.0", "gist.github.com")) and
+        order_request_errors(dict(order, free_demo_bundle_release_v070=dict(
+            DEMO_BUNDLE, buyer_quickstart_bundle_release_v080=dict(BUYER_BUNDLE))), big)))
+    links = live_links()
+    link_text = "\n".join(live_link_lines() + [build_parser().format_help(), canonical_dumps(links)])
+    check("live GitHub Release v0.8.0 + v0.7.0 and Gists #23 / #24 surfaced with zero wallet strings", lambda: (
+        [r["release"] for r in links["releases"]] == ["v0.8.0", "v0.7.0"] and
+        [g["number"] for g in links["public_gists"]] == [23, 24] and
+        all(re.fullmatch(r"[0-9a-f]{64}", r["sha256"]) and r["download_url"] == r["release_url"].replace(
+            "/releases/tag/", "/releases/download/") + "/" + r["archive"] for r in links["releases"]) and
+        all(re.fullmatch(r"[0-9a-f]{32}", g["gist_id"]) and g["url"] in link_text for g in PUBLIC_GISTS) and
+        BUYER_BUNDLE["release_url"] in link_text and DEMO_RELEASE_URL in link_text and
+        not wallet_address_hits(link_text) and "live_links" in big and big["live_links"] == links))
     return results
 
 
@@ -2398,9 +2460,12 @@ def _raises(fn):
 # ---------------------------------------------------------------- CLI
 
 def build_parser():
+    # Why: textwrap breaks on the hyphens in tibo-official/polyedge-audit, so the epilog keeps its own line breaks.
     p = argparse.ArgumentParser(prog="match_my_targets.py", description=__doc__.splitlines()[0],
-                                epilog="Companion tool: %s re-verifies the published sample CSVs offline and quotes "
-                                       "any single catalog slice." % COMPANION_TOOL)
+                                formatter_class=argparse.RawDescriptionHelpFormatter,
+                                epilog="\n".join(["Companion tool: %s re-verifies the published sample CSVs offline "
+                                                  "and quotes\nany single catalog slice." % COMPANION_TOOL, ""] +
+                                                 live_link_lines()))
     p.add_argument("--self-test", action="store_true", help="run the offline self-test and exit")
     sub = p.add_subparsers(dest="command")
 
