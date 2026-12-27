@@ -15,9 +15,28 @@ PINS = {
 EMAIL = "tibo95271@gmail.com"
 ISSUE_BASE = "https://github.com/tibo-official/polyedge-audit/issues/new"
 TEMPLATE = "sample-quote-request.yml"
-ORDER_SCHEMA, ORDER_CAP = "tibo-order-request/v1", 25
-DEMO_URL = "https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0"
+ORDER_SCHEMA, ORDER_CAP, ORDER_COUNT_MAX, TOOL_VERSION = "polyedge-audit-order-request/v1", 25, 5000, "1.1.0"
+# Why: inquiry_desk.parse_embedded_order_request_json() rejects any top-level key outside this exact 18-key allowlist.
+ORDER_KEYS = ("cohort_sha256", "free_demo_bundle_release_v070", "in_stock_or_custom_no_pay", "matched_domain_count",
+              "matched_domains_sample", "mode", "price_usd", "private_email_mailto_url", "public_github_issue_url",
+              "recommended_scope_label", "recommended_sku", "recommended_slice", "schema", "snapshot_utc",
+              "target_count", "ticket", "tool_version", "wallet_address_count")
+SLICE_RE = re.compile(r"[a-z0-9-]{3,32}:[a-z]{3,16}:[a-z0-9_]{2,48}")
+RELEASE_BASE = "https://github.com/tibo-official/polyedge-audit/releases/"
+DEMO_URL = RELEASE_BASE + "tag/v0.7.0"
 DEMO_SHA256 = "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17"
+DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.7.0.tar.gz", "bytes": 4660,
+               "sha256": DEMO_SHA256, "release_url": DEMO_URL,
+               "download_url": RELEASE_BASE + "download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
+BUYER_URL = RELEASE_BASE + "tag/v0.8.0"
+BUYER_BUNDLE = {"release": "v0.8.0", "archive": "polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz", "bytes": 34895,
+                "sha256": "28c08bcdd63b76cd96ea27fe637d48e1a902c9944b21e5b4206fa15559ed7bd4", "release_url": BUYER_URL,
+                "download_url": RELEASE_BASE + "download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz"}
+GISTS = tuple({"number": n, "short_id": g[:8], "filename": f, "title": t, "url": "https://gist.github.com/tibo-official/" + g}
+              for n, g, f, t in ((23, "2295d2c809a1ddade62d7d5a4bc91ce4", "match_b2b_928_expanded_targets.py",
+                                  "928-company expanded B2B matcher"),
+                                 (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py",
+                                  "Polymarket basket NegRisk auditor")))
 MAX_BYTES, MATCH_BYTES, MATCH_CAP = 8 * 1024 * 1024, 2 * 1024 * 1024, 10000
 # Why: output must never carry a wallet, token contract or truncated wallet (0x9b3d...), on any chain.
 WALLET_RE = re.compile(r"0x[0-9a-fA-F]{4,}|\b(?:T[1-9A-HJ-NP-Za-km-z]{33}|[1-9A-HJ-NP-Za-km-z]{32,44})\b")
@@ -210,18 +229,35 @@ def render(r):
             for s in r["skus"]]
     out += ["Order scope JSON (zero wallet, sha256 %s...): %s" % (o["sha256"][:12], o["file"])] if (o := r.get("order_json")) else []
     return "\n".join(out + ["Public Issue Form (zero wallet): " + r["links"]["issue_url"],
-                            "Private quote lock: " + r["links"]["mailto_url"],
-                            "Free demo bundle (GitHub Release v0.7.0 .tar.gz, no wallet, no pay): " + DEMO_URL])
+                            "Private quote lock: " + r["links"]["mailto_url"]] + [
+        "Public Gist #{number} ({short_id}) {filename}, {title}: {url}".format(**g) for g in GISTS] + [
+        "Buyer quickstart bundle (GitHub Release v0.8.0 %s, sha256 %s..., no wallet, no pay): %s" % (
+            BUYER_BUNDLE["archive"], BUYER_BUNDLE["sha256"][:12], BUYER_URL),
+        "Free demo bundle (GitHub Release v0.7.0 .tar.gz, no wallet, no pay): " + DEMO_URL])
+
+def live_links():
+    return {"releases": [dict(DEMO_BUNDLE), dict(BUYER_BUNDLE)], "public_gists": [dict(g) for g in GISTS]}
 
 def order_scope(doc, res, matched, n_tgt):
-    order = {"schema": ORDER_SCHEMA, "recommended_sku": res["sku"], "price_usd": next(
-                 s for s in doc["skus"] if s.get("code") == res["sku"]).get("price_usd"),
-             "matched_domain_count": len(matched), "matched_domains_sample": matched[:ORDER_CAP], "wallet_address_count": 0,
+    rec, cap = next(s for s in doc["skus"] if s.get("code") == res["sku"]), lambda n: min(n, ORDER_COUNT_MAX)
+    sample = [] if res["sku"] == "POLY-AUDIT-50" else matched[:ORDER_CAP]  # Why: desk rejects domains on a wallet SKU
+    # Why: v0.8.0 + Gists #23/#24 nest inside the allowlisted v070 key; a new top-level key would be ORDER_JSON_KEYS.
+    order = {"schema": ORDER_SCHEMA, "tool_version": TOOL_VERSION, "recommended_sku": res["sku"],
+             "price_usd": rec.get("price_usd"), "target_count": cap(n_tgt), "matched_domain_count": cap(len(matched)),
+             "matched_domains_sample": sample, "wallet_address_count": 0,
              "in_stock_or_custom_no_pay": {"status": "in_stock" if matched or not n_tgt else "custom_live_harvest",
-                                           "unmatched_targets_custom_live_harvest": max(n_tgt - len(matched), 0),
+                                           "unmatched_targets_custom_live_harvest": cap(max(n_tgt - len(matched), 0)),
                                            "payment_due_now": False, "wallet_connection_required": False},
-             "release_v070_demo_sha256": DEMO_SHA256, "release_v070_demo_url": DEMO_URL, "sample_rows_verified": res["rows_total"],
+             "free_demo_bundle_release_v070": dict(DEMO_BUNDLE, buyer_quickstart_bundle_release_v080=dict(BUYER_BUNDLE),
+                                                   public_gists=[dict(g) for g in GISTS]),
              "public_github_issue_url": res["links"]["issue_url"], "private_email_mailto_url": res["links"]["mailto_url"]}
+    slice_id = rec.get("default_slice")
+    if isinstance(slice_id, str) and SLICE_RE.fullmatch(slice_id) and slice_id.startswith(res["sku"].lower() + ":"):
+        order["recommended_slice"] = slice_id
+    if isinstance(doc.get("snapshot_utc"), str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", doc["snapshot_utc"]):
+        order["snapshot_utc"] = doc["snapshot_utc"]
+    if set(order) - set(ORDER_KEYS):
+        raise VerifyError("refused order JSON: keys outside the 18-key order-request/v1 allowlist")
     text = json.dumps(order, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
     if WALLET_RE.search(text) or WALLET_RE.search(urllib.parse.unquote(text)):
         raise VerifyError("refused order JSON: contains a wallet-like string")
@@ -253,7 +289,8 @@ def run(root, domain=None, sku=None, as_json=False, pins=PINS, match_file=None, 
     if sku not in codes:
         raise ValueError("unknown --sku %r; choose from %s" % (sku, ", ".join(codes)))
     res = {"status": "VERIFIED", "rows_total": sum(f["rows"] for f in files), "files": files, "proofs": proofs(rows),
-           "sku": sku, "skus": [{k: s.get(k) for k in ("code", "price_usd", "title")} for s in doc["skus"]]}
+           "sku": sku, "skus": [{k: s.get(k) for k in ("code", "price_usd", "title")} for s in doc["skus"]],
+           "live_links": live_links()}
     if domain:
         res["domain_match"] = match_domain(normalize_domain(domain), rows)
     dm, n_tgt = res.get("domain_match"), (mf["targets"]["domains"] if mf else 0) + bool(domain)
@@ -313,6 +350,11 @@ def self_test():
         run(root, pins=pins, match_file=root / "t.txt", order_path=root / "o.json"), os.symlink("o.json", str(root / "l.json"))
         checks.append((order := json.loads((root / "o.json").read_text()))["matched_domains_sample"] == ["beta.com"]
                       and order["wallet_address_count"] == 0)
+        demo = order["free_demo_bundle_release_v070"]
+        checks += [order["schema"] == ORDER_SCHEMA and len(ORDER_KEYS) == len(set(ORDER_KEYS)) == 18
+                   and set(order) <= set(ORDER_KEYS), demo["sha256"] == DEMO_SHA256
+                   and demo["buyer_quickstart_bundle_release_v080"]["release_url"] == BUYER_URL
+                   and [g["short_id"] for g in demo["public_gists"]] == ["2295d2c8", "1a418537"]]
         try:
             checks.append(not run(root, pins=pins, order_path=root / "l.json"))
         except InputError:
@@ -328,7 +370,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--match-file", type=Path, help="local .txt/.csv/.jsonl of target domains/URLs and/or 0x wallets")
-    ap.add_argument("--emit-order-json", type=Path, metavar="PATH", help="write a zero-wallet buyer order-scope JSON")
+    ap.add_argument("--emit-order-json", type=Path, metavar="PATH", help="write a zero-wallet polyedge-audit-order-request/v1 JSON")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
