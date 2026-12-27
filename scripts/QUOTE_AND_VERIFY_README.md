@@ -16,7 +16,7 @@ python3 -B scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latenc
 python3 -B scripts/quote_and_verify.py quote --slice poly-audit-50:cohort:latency_2s_resilient --rail tron-usdt --channel issue --json
 ```
 
-`--self-test` runs 23 offline checks (catalog pin, V13-01 digests, all 528 slice x rail x channel quotes, verify-local guards, zero network imports) and exits 0 only if every check passes.
+`--self-test` runs 26 offline checks (catalog pin, V13-01 digests, all 528 slice x rail x channel quotes, verify-local guards, zero network imports) and exits 0 only if every check passes.
 
 ## Commands
 
@@ -41,7 +41,7 @@ done
 python3 -B scripts/quote_and_verify.py verify-local --samples-dir "$work/samples" --slices-json "$work/sample-slices.json"
 ```
 
-With no flags, `verify-local` looks for `samples/` and `sample-slices.json` in the current directory and in the repository root. An empty samples directory, an empty `slices` object, a missing `preview_slice_rows`, a mailto bound to any recipient other than `tibo95271@gmail.com`, a non-string `default_slice` or a non-scalar preview cell fails verification (V16-03..06).
+With no flags, `verify-local` looks for `samples/` and `sample-slices.json` in the current directory and in the repository root. An empty samples directory, an empty `slices` object, a missing `preview_slice_rows`, a mailto bound to any recipient other than `tibo95271@gmail.com` (a second recipient before `?`, or any mailto query key other than `subject` / `body` such as `cc`, `bcc` or `reply-to`, fails as V19-03), a non-string `default_slice` or a non-scalar preview cell fails verification (V16-03..06).
 
 Pinned public sample CSVs (SHA-256 of the file bytes):
 

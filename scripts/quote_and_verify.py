@@ -51,6 +51,11 @@ ISSUE_URL_FORBIDDEN_WORDING = ("reply by email only", "private email reply only"
                                "email only", "reply channel private email", "no github account or handle needed")
 ISSUE_URL_KEYS = ("issue_url", "github_issue_url")
 URL_DECODE_PASSES = 3
+# Why: V19-03 - a mailto may carry exactly one recipient and only these query keys; cc / bcc / to / reply-to / from /
+# sender (or anything else) could silently copy the request to a third party, so the allowlist fails closed.
+MAILTO_ALLOWED_KEYS = ("subject", "body")
+# Why: V19-03 - `E-mail--Only` / `e_mail_only` must fold to the same `email only` banned phrase.
+_E_MAIL_RE = re.compile(r"(?<![a-z0-9])e[\s_-]+mail(?![a-z0-9])", re.IGNORECASE)
 LIVE_HARVEST_FORBIDDEN = ("live stock", "instant", "exact match", "in stock")
 NETWORK_MODULES = ('socket', 'ssl', 'http', 'urllib.request', 'urllib.error', 'urllib.response', 'ftplib', 'smtplib', 'poplib', 'imaplib', 'telnetlib', 'nntplib', 'xmlrpc', 'asyncio', 'subprocess', 'webbrowser', 'requests', 'urllib3', 'httpx', 'aiohttp', 'selectors', 'multiprocessing', 'ctypes', 'importlib', 'socketserver', 'wsgiref', 'email.mime', 'smtpd')
 _EMAIL_ONLY_RE = re.compile(r"\be-?mail\b[^.\n]{0,40}\bonly\b|\bonly\b[^.\n]{0,24}\bby\s+(?:private\s+)?e-?mail\b",
@@ -1587,7 +1592,7 @@ def decode_url_text(url):
 
 def issue_url_private_wording(url):
     """V18-04: banned private / email-only promises inside a public Issue URL (empty list = clean)."""
-    decoded = decode_url_text(url)
+    decoded = _E_MAIL_RE.sub("email", decode_url_text(url))
     folded = fold_words(decoded)
     found = [w for w in ISSUE_URL_FORBIDDEN_WORDING if fold_words(w) in folded]
     if "private custom cohort" in folded and "private custom cohort quote" not in found:
@@ -1601,6 +1606,34 @@ def _url_text(url):
     split = split_url(url)
     query = split.query if split is not None else ""
     return "\n".join(v for _k, v in urllib.parse.parse_qsl(query, keep_blank_values=True))
+
+
+def mailto_url_problems(url):
+    """V16-05 / V19-03: one exact recipient before '?' and only subject/body keys; [(code, detail)], [] = clean."""
+    if not isinstance(url, str):
+        return [("V16-05", "is not a string")]
+    if split_url(url) is None:
+        return [("V18-06", "is not a parseable URL")]
+    head, _sep, query = url.partition("?")
+    if re.search(r"[,;]", decode_url_text(head)):
+        return [("V19-03", "names a secondary recipient before '?' (only %s allowed)" % CONTACT_EMAIL)]
+    if head != "mailto:" + CONTACT_EMAIL:
+        return [("V16-05", "is not bound to exactly %s" % CONTACT_EMAIL)]
+    if "#" in url or any(ord(ch) < 0x21 or ord(ch) == 0x7F for ch in url):
+        return [("V19-03", "carries whitespace, control characters or a fragment")]
+    try:
+        params = urllib.parse.parse_qsl(query, keep_blank_values=True, strict_parsing=True) if query else []
+    except ValueError:
+        return [("V19-03", "query string is malformed")]
+    keys = [decode_url_text(k).lower() for k, _v in params]
+    out = []
+    bad = sorted(set(k for k in keys if k not in MAILTO_ALLOWED_KEYS))
+    if bad:
+        out.append(("V19-03", "carries forbidden query key(s) %s (only subject/body allowed)"
+                    % ",".join(repr(k[:40]) for k in bad)))
+    if len(set(keys)) != len(keys):
+        out.append(("V19-03", "repeats a query key"))
+    return out
 
 
 def audit_quote(q):
@@ -1646,6 +1679,7 @@ def audit_quote(q):
         if split.scheme != "mailto" or urllib.parse.unquote(split.path) != CONTACT_EMAIL or \
                 [k for k, _v in params] != ["subject", "body"]:
             errs.append("V16-05 mailto recipient / fields")
+        errs.extend("%s mailto URL %s" % p for p in mailto_url_problems(q["url"]) if p[0] == "V19-03")
         if EMAIL_REPLY not in decoded or _PUBLIC_REPLY_RE.search(decoded):
             errs.append("V10-03 mailto must promise only a private email reply")
     if is_live_harvest(s):
@@ -1765,14 +1799,7 @@ def _scalar(v):
 
 
 def _check_mailto(url):
-    if not isinstance(url, str):
-        return False
-    split = split_url(url)
-    if split is None:
-        return False
-    keys = [k.lower() for k, _v in urllib.parse.parse_qsl(split.query, keep_blank_values=True)]
-    return (split.scheme == "mailto" and urllib.parse.unquote(split.path) == CONTACT_EMAIL and
-            not set(keys) - {"subject", "body"})
+    return not mailto_url_problems(url)
 
 
 def _verify_slice(sid, s, csv_digests):
@@ -1816,11 +1843,8 @@ def _verify_slice(sid, s, csv_digests):
             if key in s and s[key] != pin[key]:
                 errs.append("V13-01 slice %s %s differs from the embedded catalog" % (sid, key))
     if "mailto_url" in s:
-        mailto = s["mailto_url"]
-        if isinstance(mailto, str) and split_url(mailto) is None:
-            errs.append("V18-06 slice %s mailto_url is not a parseable URL" % sid)
-        elif not _check_mailto(mailto):
-            errs.append("V16-05 slice %s mailto_url is not bound to %s" % (sid, CONTACT_EMAIL))
+        for code, detail in mailto_url_problems(s["mailto_url"]):
+            errs.append("%s slice %s mailto_url %s" % (code, sid, detail))
     for key in ISSUE_URL_KEYS:
         if key not in s:
             continue
@@ -1979,7 +2003,7 @@ def render_verify(rep):
         if sl["missing"] and sl["slices_present"]:
             lines.append("  %d catalog slices not present in this file" % len(sl["missing"]))
         lines.append("  guards: V16-03 non-empty, V16-04 preview_slice_rows, V16-05 mailto recipient, "
-                     "V16-06 JSON types")
+                     "V16-06 JSON types, V19-03 subject/body-only single-recipient mailto")
     for e in rep["errors"]:
         lines.append("  ERROR " + e)
     lines.append("RESULT: " + rep["status"])
@@ -2087,6 +2111,17 @@ def self_test(source=None):
             _guard_case(lambda d, k=k, u=u: d["slices"][zero_id].__setitem__(k, u), "V18-06")
             for k, u in (("issue_url", "https://["), ("github_issue_url", "https://["),
                          ("mailto_url", "mailto://[")))),
+        ("V19-03 mailto cc / bcc / to / reply-to / from / sender / unknown query keys are rejected", all(
+            _guard_case(lambda d, t=t: d["slices"][zero_id].__setitem__(
+                "mailto_url", "mailto:%s?subject=x&body=y&%s=audit%%40example.invalid" % (CONTACT_EMAIL, t)), "V19-03")
+            for t in ("cc", "BCC", "to", "Reply-To", "from", "sender", "c%63", "x-extra"))),
+        ("V19-03 comma / semicolon / %2C / %3B secondary mailto recipients are rejected", all(
+            _guard_case(lambda d, sep=sep: d["slices"][zero_id].__setitem__(
+                "mailto_url", "mailto:%s%saudit@example.invalid?subject=x&body=y" % (CONTACT_EMAIL, sep)), "V19-03")
+            for sep in (",", ";", "%2C", "%3b", "%252C"))),
+        ("V19-03 hyphen / underscore e-mail-only wording in a public Issue URL is rejected", all(
+            _guard_case(lambda d, t=t: d["slices"][zero_id].__setitem__(
+                "issue_url", ISSUE_BASE + "?template=x&body=" + t), "V18-04") for t in ("E-mail--Only", "e_mail_only", "E%2520-%2520mail%2520only"))),
         ("strict JSON rejects NaN and duplicate keys", _rejects('{"a": NaN}') and _rejects('{"a": 1, "a": 2}')),
         ("zero network imports", network_imports(source) == []),
     ]
