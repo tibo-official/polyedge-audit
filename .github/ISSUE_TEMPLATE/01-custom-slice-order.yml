@@ -1,5 +1,5 @@
 name: "Custom Slice Order (order-request/v1)"
-description: "Order a pre-audited catalog slice or a custom cohort by pasting a zero-wallet polyedge-audit-order-request/v1 block from Gists #21/#23/#24/#25/#26 or Release v0.9.0 (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
+description: "Order a pre-audited catalog slice or a custom cohort by pasting a zero-wallet polyedge-audit-order-request/v1 block from Gists #21/#23/#24/#25/#26/#27 or Release v0.9.0 (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
 title: "[Custom Slice Order]: "
 labels:
   - "custom-slice-order"
@@ -15,15 +15,16 @@ body:
 
         ### 1. Generate a Zero-Wallet `polyedge-audit-order-request/v1` Block Offline
         - **Release `v0.9.0` buyer quickstart (latest)** ([`polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.0/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz) · [Release `v0.9.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0) · [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.0/SHA256SUMS.txt) · `125,583` bytes · `10` files · `928` B2B + `50` active Polymarket cliffs / `29` `SEVERE_CLIFF` · `74` preview rows · `138` script self-tests · SHA-256 `c40193eda23ae4cd`): verify with `shasum -a 256 -c 'SHA256SUMS.txt'`, then run `python3 -B match_my_targets.py --targets stripe.com,linear.app --emit-order-json` or `python3 -B inspect_and_order.py --tier SEVERE_CLIFF --emit-order-json`.
+        - **Gist #27** [`inspect_and_order_from_v090_release.py`](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) (`62/62` checks · SHA-256 `89ebe6f665d2c991` · in-memory [Release `v0.9.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0) `c40193eda23ae4cd` cliff & 928-B2B inspector): `python3 -B inspect_and_order_from_v090_release.py --tarball polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz --sha256sums SHA256SUMS.txt --tier SEVERE_CLIFF --sector sports --emit-order-json`
         - **Gist #26** [`screen_active_polymarket_50_cliffs.py`](https://gist.github.com/tibo-official/2c4e8094400e6666d33326239aa24ebb) (`41/41` checks · SHA-256 `ec6f4ebdbd551c5e` · 50-market active Polymarket liquidity-cliff screener): `python3 -B screen_active_polymarket_50_cliffs.py --sector Sports --max-spread 250 --size 5000 --latency 2000 --emit-order-json`
-        - **Gist #25** [`inspect_and_order_from_v080_release.py`](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) (`44/44` checks · SHA-256 `b95cee62fc6e2b48` · in-memory [Release `v0.8.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) [`polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz) `28c08bcdd63b76cd` inspector): `python3 -B inspect_and_order_from_v080_release.py --tarball polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz --domain stripe.com --emit-order-json`
+        - **Gist #25** [`inspect_and_order_from_v080_release.py`](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) (`48/48` checks · SHA-256 `25580392715fa52e` · in-memory [Release `v0.8.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) [`polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz) `28c08bcdd63b76cd` inspector): `python3 -B inspect_and_order_from_v080_release.py --tarball polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz --domain stripe.com --emit-order-json`
         - **Gist #24** [`audit_polymarket_copy_portfolio.py`](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) (`39/39` checks · NegRisk copy-portfolio & slippage order CLI): `python3 -B audit_polymarket_copy_portfolio.py --archetypes latency_2s_resilient@sports:2,negrisk_conv_multi@politics:1 --emit-order-json`
         - **Gist #23** [`match_b2b_928_expanded_targets.py`](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) (`42/42` checks · 928-domain B2B expanded overlap matcher): `python3 -B match_b2b_928_expanded_targets.py --domains celonis.com,crusoe.ai,rubrik.com --emit-order-json`
         - **Gist #21** [`preview_and_order_tibo_slice.py`](https://gist.github.com/tibo-official/0b493f11432aac008e8f81efbfdb8a03) (`38/38` checks · 5-SKU slice previewer & order composer): `python3 -B preview_and_order_tibo_slice.py --sku B2B-INTENT-25 --targets stripe.com,linear.app --json`
         - **In-repo (cloned `polyedge-audit`)**: `python3 scripts/match_my_targets.py match-domains --domains stripe.com,vercel.com --emit-order-json order.json` or `python3 scripts/try_in_10_seconds.py --domain stripe.com --emit-order-json order.json`.
         - Paste the printed JSON into **Order Request JSON** below; the desk parses it deterministically (zero LLM) and replies on this thread with counts only, never your domain list.
 
-        ### 2. All 26 Live Zero-Dependency Gists (`#1`–`#26` · SHA-256 pinned · `1,139` offline checks)
+        ### 2. All 27 Live Zero-Dependency Gists (`#1`–`#27` · SHA-256 pinned · `1,205` offline checks)
 
         | Gist | Script | Self-Test | SHA-256 (16-hex) |
         | ---: | --- | ---: | --- |
@@ -51,8 +52,9 @@ body:
         | [#22](https://gist.github.com/tibo-official/3d2c8d50df374dce7b93f92731a15c73) | `calc_b2b_abm_signal_roi.py` | `40/40` | `c77daeaac78f94bd` |
         | [#23](https://gist.github.com/tibo-official/2295d2c809a1ddade62d7d5a4bc91ce4) | `match_b2b_928_expanded_targets.py` | `42/42` | `37430595d9218d9c` |
         | [#24](https://gist.github.com/tibo-official/1a418537fbc442bf8724a6750f2f51aa) | `audit_polymarket_copy_portfolio.py` | `39/39` | `60cdb2e81808b048` |
-        | [#25](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) | `inspect_and_order_from_v080_release.py` | `44/44` | `b95cee62fc6e2b48` |
+        | [#25](https://gist.github.com/tibo-official/1d3f68205c0f38c51ef3767ee624c9b5) | `inspect_and_order_from_v080_release.py` | `48/48` | `25580392715fa52e` |
         | [#26](https://gist.github.com/tibo-official/2c4e8094400e6666d33326239aa24ebb) | `screen_active_polymarket_50_cliffs.py` | `41/41` | `ec6f4ebdbd551c5e` |
+        | [#27](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) | `inspect_and_order_from_v090_release.py` | `62/62` | `89ebe6f665d2c991` |
 
         Full-digest `curl -fsSL` + `shasum -a 256 -c -` recipes: [`docs/CLONER_5MIN_COOKBOOK.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/CLONER_5MIN_COOKBOOK.md) · `<90s` walkthrough: [`docs/BUYER_QUICK_ORDER_GUIDE.md`](https://github.com/tibo-official/polyedge-audit/blob/main/docs/BUYER_QUICK_ORDER_GUIDE.md) · storefront: [`/checkout/`](https://tibo-official.github.io/checkout/) · [`/verify/`](https://tibo-official.github.io/verify/) · [`/faq/`](https://tibo-official.github.io/faq/).
 
@@ -74,8 +76,26 @@ body:
     id: slice
     attributes:
       label: "Catalog Slice ID"
-      description: "Optional catalog slice (one of 33, e.g. poly-audit-50:cohort:latency_2s_resilient or b2b-intent-25:platform:ashby); leave blank to use recommended_slice from your order block."
+      description: "Optional catalog slice (one of 33 catalog + 2 v0.9.0 extended slices, e.g. poly-audit-50:cohort:latency_2s_resilient or b2b-intent-25:platform:ashby); leave blank to use recommended_slice from your order block."
       placeholder: "poly-audit-50:cohort:latency_2s_resilient"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: order_source
+    attributes:
+      label: "Order Block Source"
+      description: "Optional: which offline CLI generated your Order Request JSON (Gist #27 inspect_and_order_from_v090_release.py, Release v0.9.0 bundle, Gists #21-#26, or in-repo CLI)."
+      options:
+        - "Gist #27 — inspect_and_order_from_v090_release.py (Release v0.9.0 in-memory inspector)"
+        - "Release v0.9.0 bundle — inspect_and_order.py / match_my_targets.py"
+        - "Gist #26 — screen_active_polymarket_50_cliffs.py (50-market cliff screener)"
+        - "Gist #25 — inspect_and_order_from_v080_release.py (Release v0.8.0 in-memory inspector)"
+        - "Gist #24 — audit_polymarket_copy_portfolio.py (NegRisk copy portfolio)"
+        - "Gist #23 — match_b2b_928_expanded_targets.py (928-domain B2B matcher)"
+        - "Gist #21 — preview_and_order_tibo_slice.py (5-SKU slice previewer)"
+        - "In-repo CLI — scripts/match_my_targets.py / scripts/try_in_10_seconds.py"
+        - "Direct form / Storefront (no pasted JSON block)"
     validations:
       required: false
 
