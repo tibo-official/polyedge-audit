@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import math
 import statistics
+import sys
 from dataclasses import dataclass
 from typing import Any
 
@@ -21,7 +22,10 @@ REWARD_EVENT_TYPES: frozenset[str] = frozenset(
 )
 
 
-@dataclass(frozen=True)
+_SLOTS: dict[str, bool] = {"slots": True} if sys.version_info >= (3, 10) else {}
+
+
+@dataclass(frozen=True, **_SLOTS)
 class EligibilityThresholds:
     max_arb_noise_ratio: float = 0.10
     max_two_sided_condition_ratio: float = 0.25

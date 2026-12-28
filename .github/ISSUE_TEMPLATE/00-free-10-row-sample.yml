@@ -1,0 +1,31 @@
+name: "Free 10-row sample ($0 upfront)"
+description: "Paste 3-20 wallets, Polymarket markets, or company domains. $0 upfront: we reply with a verified 10-row sample first."
+title: "[Free 10-row sample]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **$0 upfront: we reply with a verified 10-row sample first.** You decide afterwards whether you want more.
+
+        This issue is public. Never paste private keys or seed phrases. For a private list, email tibo95271@gmail.com instead.
+  - type: textarea
+    id: targets
+    attributes:
+      label: "Wallets, Polymarket markets, or company domains to sample (3-20 targets)"
+      description: "One per line: public wallet addresses, Polymarket market links or slugs, or company domains."
+      placeholder: |
+        https://polymarket.com/event/your-market-slug
+        stripe.com
+        linear.app
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: "What do you want checked?"
+      options:
+        - "Polymarket wallet/slippage audit"
+        - "B2B hiring + Google Ads signals"
+        - "Custom dataset quote"
+    validations:
+      required: true

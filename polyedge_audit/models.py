@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+# dataclasses(slots=True) was added in Python 3.10; guard for Python 3.9 compatibility.
+_SLOTS: dict[str, bool] = {"slots": True} if sys.version_info >= (3, 10) else {}
 
-@dataclass(frozen=True)
+
+@dataclass(frozen=True, **_SLOTS)
 class OrderBookLevel:
     price: float
     size: float
@@ -16,7 +20,7 @@ class OrderBookLevel:
         return self.price * self.size
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, **_SLOTS)
 class OrderBookSnapshot:
     """Normalized CLOB L2 orderbook with ascending asks and descending bids."""
 
@@ -48,7 +52,7 @@ class OrderBookSnapshot:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, **_SLOTS)
 class MarketFeeMetadata:
     """Gamma market metadata used to compute the CLOB V2 dynamic taker fee."""
 
@@ -65,7 +69,7 @@ class MarketFeeMetadata:
     legacy_base_fee_flag: int | None = None  # Deprecated GET /fee-rate flag; ignored for bps
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, **_SLOTS)
 class FeeCalculation:
     """CLOB V2 dynamic taker fee result: feeRate * ((1 - price) ** exponent)."""
 
@@ -79,7 +83,7 @@ class FeeCalculation:
     fee_source: str            # "gamma_schedule", "category_fallback", or "fees_disabled"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, **_SLOTS)
 class VwapExecutionResult:
     """Simulated market-order L2 book sweep result for a target USD notional."""
 
@@ -103,7 +107,7 @@ class VwapExecutionResult:
         return asdict(self)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, **_SLOTS)
 class WalletEligibilityReport:
     """Wallet smart-money eligibility and arb/market-maker noise audit."""
 

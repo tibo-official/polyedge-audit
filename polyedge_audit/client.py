@@ -10,34 +10,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import OrderedDict
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from .models import MarketFeeMetadata, OrderBookSnapshot
 from .orderbook import normalize_clob_book
 
-USER_AGENT = "polyedge-audit/0.2.0 (read-only public API client)"
-VALID_TIME_PERIODS: Tuple[str, ...] = ("day", "week", "month", "all")
-VALID_SORT_BY: Tuple[str, ...] = ("PNL", "VOLUME")
-
-
-def normalize_time_period(time_period: str) -> str:
-    norm = str(time_period).strip().lower()
-    if norm not in VALID_TIME_PERIODS:
-        raise ValueError(
-            f"Invalid time_period {time_period!r}; expected one of {VALID_TIME_PERIODS}"
-        )
-    return norm
-
-
-def normalize_sort_by(sort_by: str) -> str:
-    norm = str(sort_by).strip().upper()
-    if norm == "VOL":
-        norm = "VOLUME"
-    if norm not in VALID_SORT_BY:
-        raise ValueError(
-            f"Invalid sort_by {sort_by!r}; expected one of {VALID_SORT_BY}"
-        )
-    return norm
+USER_AGENT = "polyedge-audit/0.1.1 (read-only public API client)"
 
 
 class PolymarketAuditClient:
@@ -81,74 +59,21 @@ class PolymarketAuditClient:
         time_period: str = "month",
         sort_by: str = "PNL",
         limit: int = 20,
-        max_pages: int = 10,
-    ) -> Tuple[List[Dict[str, Any]], float]:
-        norm_period = normalize_time_period(time_period)
-        norm_sort = normalize_sort_by(sort_by)
-        if limit <= 0 or max_pages <= 0:
-            return [], 0.0
-
-        collected: List[Dict[str, Any]] = []
-        total_ms = 0.0
-        cursor: Optional[str] = None
-        seen_cursors: Set[str] = set()
-        pages = 0
-
-        while len(collected) < limit and pages < max_pages:
-            remaining = limit - len(collected)
-            per_page = min(200, remaining)
-            params: Dict[str, Any] = {
-                "time_period": norm_period,
-                "sort_by": norm_sort,
-                "limit": per_page,
-            }
-            if cursor:
-                params["cursor"] = cursor
-            qs = urllib.parse.urlencode(params)
-            payload, ms = self._get_json(f"https://data-api.polymarket.com/v2/leaderboard?{qs}")
-            total_ms += ms
-            pages += 1
-
-            if isinstance(payload, dict):
-                rows = payload.get("data", [])
-                pagination = payload.get("pagination") or {}
-            elif isinstance(payload, list):
-                rows = payload
-                pagination = {}
-            else:
-                rows = []
-                pagination = {}
-
-            if isinstance(rows, list):
-                for row in rows:
-                    if isinstance(row, dict):
-                        collected.append(row)
-                        if len(collected) >= limit:
-                            break
-
-            if len(collected) >= limit or pages >= max_pages:
-                break
-            if not isinstance(pagination, dict) or not pagination.get("has_more"):
-                break
-            next_cursor_raw = pagination.get("next_cursor")
-            if not next_cursor_raw:
-                break
-            next_cursor = str(next_cursor_raw)
-            if next_cursor in seen_cursors:
-                break
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
-
-        return collected[:limit], round(total_ms, 2)
+    ) -> tuple[list[dict[str, Any]], float]:
+        qs = urllib.parse.urlencode(
+            {"time_period": time_period, "sort_by": sort_by, "limit": limit}
+        )
+        payload, ms = self._get_json(f"https://data-api.polymarket.com/v2/leaderboard?{qs}")
+        rows = payload.get("data", []) if isinstance(payload, dict) else payload
+        return (rows if isinstance(rows, list) else []), ms
 
     def fetch_wallet_leaderboard(
         self,
         wallet: str,
         time_period: str = "month",
-    ) -> Tuple[Optional[Dict[str, Any]], float]:
-        norm_period = normalize_time_period(time_period)
+    ) -> tuple[dict[str, Any] | None, float]:
         qs = urllib.parse.urlencode(
-            {"user": wallet.strip().lower(), "time_period": norm_period}
+            {"user": wallet.strip().lower(), "time_period": time_period}
         )
         try:
             payload, ms = self._get_json(
@@ -169,63 +94,10 @@ class PolymarketAuditClient:
                 return row, ms
         return None, ms
 
-    def fetch_wallet_activity(
-        self,
-        wallet: str,
-        limit: int = 100,
-        max_pages: int = 10,
-    ) -> Tuple[Any, float]:
-        if limit <= 0 or max_pages <= 0:
-            return {"data": [], "pagination": {}}, 0.0
-
-        collected: List[Any] = []
-        total_ms = 0.0
-        cursor: Optional[str] = None
-        seen_cursors: Set[str] = set()
-        pages = 0
-        last_pagination: Dict[str, Any] = {}
-
-        while len(collected) < limit and pages < max_pages:
-            remaining = limit - len(collected)
-            per_page = min(500, remaining)
-            params: Dict[str, Any] = {"user": wallet, "limit": per_page}
-            if cursor:
-                params["cursor"] = cursor
-            qs = urllib.parse.urlencode(params)
-            payload, ms = self._get_json(f"https://data-api.polymarket.com/v2/activity?{qs}")
-            total_ms += ms
-            pages += 1
-
-            if isinstance(payload, list):
-                if pages == 1:
-                    return payload[:limit], round(total_ms, 2)
-                collected.extend(payload[: limit - len(collected)])
-                break
-
-            if not isinstance(payload, dict):
-                break
-
-            rows = payload.get("data")
-            pagination = payload.get("pagination") or {}
-            last_pagination = pagination if isinstance(pagination, dict) else {}
-
-            if isinstance(rows, list):
-                collected.extend(rows[: limit - len(collected)])
-
-            if len(collected) >= limit or pages >= max_pages:
-                break
-            if not last_pagination.get("has_more"):
-                break
-            next_cursor_raw = last_pagination.get("next_cursor")
-            if not next_cursor_raw:
-                break
-            next_cursor = str(next_cursor_raw)
-            if next_cursor in seen_cursors:
-                break
-            seen_cursors.add(next_cursor)
-            cursor = next_cursor
-
-        return {"data": collected[:limit], "pagination": last_pagination}, round(total_ms, 2)
+    def fetch_wallet_activity(self, wallet: str, limit: int = 100) -> tuple[Any, float]:
+        qs = urllib.parse.urlencode({"user": wallet, "limit": limit})
+        payload, ms = self._get_json(f"https://data-api.polymarket.com/v2/activity?{qs}")
+        return payload, ms
 
     def fetch_clob_book(self, token_id: str) -> tuple[OrderBookSnapshot, float]:
         qs = urllib.parse.urlencode({"token_id": token_id})
