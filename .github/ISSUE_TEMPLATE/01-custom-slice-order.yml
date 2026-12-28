@@ -1,5 +1,5 @@
 name: "Custom Slice Order (order-request/v1)"
-description: "Order a pre-audited catalog slice or a custom cohort by pasting a zero-wallet polyedge-audit-order-request/v1 block from /release-inspector/, Gists #21/#23/#24/#25/#26/#27/#28 or Release v0.9.1 (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
+description: "Order a pre-audited catalog slice or a custom cohort by pasting a zero-wallet polyedge-audit-order-request/v1 block from Release v0.9.2, /release-inspector/, or Gists #21/#23/#24/#25/#26/#27/#28 (public GitHub Issue thread — email tibo95271@gmail.com for private custom cohorts)."
 title: "[Custom Slice Order]: "
 labels:
   - "custom-slice-order"
@@ -10,12 +10,12 @@ body:
         ### Custom Slice Order Intake (Issue Form v3) — Public Thread Guardrails
         - **This GitHub Issue is publicly visible.** Never paste private keys, seed phrases, signing secrets, confidential wallet addresses, private target domain lists, or personal emails here.
         - **Private custom cohorts or no GitHub account?** Email [tibo95271@gmail.com](mailto:tibo95271@gmail.com) instead (`<5m` auto-reply, private email-only delivery).
-        - **`V27-01` / `V32-04` zero upfront (mixed-target quote-first)**: zero-stock slices, unmatched targets, and mixed hit+miss asks route to `custom_live_harvest` (`no_pay: true`) — no payment is due now and no wallet connection is ever required.
+        - **`V27-01` / `V32-04` / `V33` zero upfront (mixed-target quote-first)**: zero-stock slices, unmatched targets, and mixed hit+miss asks route to `custom_live_harvest` (`no_pay: true`) — no payment is due now and no wallet connection is ever required.
         - **`V27-02` zero public wallets**: receive addresses are never posted on GitHub; your confirmed exact-cents quote arrives privately.
 
         ### 1. Generate a Zero-Wallet `polyedge-audit-order-request/v1` Block Offline
-        - **Browser Release Inspector (no clone, zero backend)**: paste 1–100 B2B domains or Polymarket slugs at [`/release-inspector/`](https://tibo-official.github.io/release-inspector/) (`986` B2B + `125` live cliffs, instant `V32-04` quote-first links & JSON copy).
-        - **Release `v0.9.1` buyer quickstart (latest)** ([`polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz) · [Release `v0.9.1`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.1) · [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/SHA256SUMS.txt) · `127,729` bytes · `10` files · `928` B2B + `50` active Polymarket cliffs / `29` `SEVERE_CLIFF` · `74` preview rows · `153` script self-tests · `V32-04` quote-first · SHA-256 `6a5d0fb4031da1e1`): verify with `shasum -a 256 -c 'SHA256SUMS.txt'`, then run `python3 -B match_my_targets.py --targets stripe.com,linear.app --emit-order-json` or `python3 -B inspect_and_order.py --tier SEVERE_CLIFF --emit-order-json` (prior [Release `v0.9.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0) `c40193eda23ae4cd`, [Release `v0.8.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) `28c08bcdd63b76cd`, and [Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) `2b5706e3d0c271fb` remain supported).
+        - **Release `v0.9.2` buyer quickstart (latest)** ([`polyedge_buyer_quickstart_bundle_v0.9.2.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.2/polyedge_buyer_quickstart_bundle_v0.9.2.tar.gz) · [Release `v0.9.2`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.2) · [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.2/SHA256SUMS.txt) · `181,066` bytes · `10` files · `986` B2B + `125` active Polymarket cliffs = `1,111` targets / `81` `SEVERE_CLIFF` · `161` preview rows · `174` script self-tests · `V32-04`/`V33` quote-first · SHA-256 `bb45f0973184c730`): verify with `shasum -a 256 -c 'SHA256SUMS.txt'`, then run `python3 -B match_my_targets.py --targets stripe.com,linear.app --emit-order-json` or `python3 -B inspect_and_order.py --tier SEVERE_CLIFF --emit-order-json` (prior [Release `v0.9.1`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.1) [`polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz) [`SHA256SUMS.txt`](https://github.com/tibo-official/polyedge-audit/releases/download/v0.9.1/SHA256SUMS.txt) `6a5d0fb4031da1e1`, [Release `v0.9.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0) `c40193eda23ae4cd`, [Release `v0.8.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.8.0) `28c08bcdd63b76cd`, and [Release `v0.7.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.7.0) `2b5706e3d0c271fb` remain supported).
+        - **Browser Release Inspector (no clone, zero backend)**: paste 1–100 B2B domains or Polymarket slugs at [`/release-inspector/`](https://tibo-official.github.io/release-inspector/) (`986` B2B + `125` live cliffs = `1,111` targets, instant `V32-04` quote-first links & JSON copy).
         - **Gist #28** [`inspect_and_scope_v091_release.py`](https://gist.github.com/tibo-official/ebbf3b098746075e102499a4ccdc883e) (`82/82` checks · SHA-256 `4fa74d563ebbb42a` · in-memory [Release `v0.9.1`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.1) `6a5d0fb4031da1e1` batch scoper across `928` B2B + `50` cliffs, `V32-04` mixed-target quote-first): `python3 -B inspect_and_scope_v091_release.py --tarball polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz --sha256sums SHA256SUMS.txt --targets stripe.com,anthropic.com --emit-order-json`
         - **Gist #27** [`inspect_and_order_from_v090_release.py`](https://gist.github.com/tibo-official/5d454b849bafbf9b9c7ac9c79f5f1841) (`62/62` checks · SHA-256 `89ebe6f665d2c991` · in-memory [Release `v0.9.1`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.1) `6a5d0fb4031da1e1` & [Release `v0.9.0`](https://github.com/tibo-official/polyedge-audit/releases/tag/v0.9.0) `c40193eda23ae4cd` cliff & 928-B2B inspector): `python3 -B inspect_and_order_from_v090_release.py --tarball polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz --sha256sums SHA256SUMS.txt --tier SEVERE_CLIFF --sector sports --emit-order-json`
         - **Gist #26** [`screen_active_polymarket_50_cliffs.py`](https://gist.github.com/tibo-official/2c4e8094400e6666d33326239aa24ebb) (`41/41` checks · SHA-256 `ec6f4ebdbd551c5e` · 50-market active Polymarket liquidity-cliff screener): `python3 -B screen_active_polymarket_50_cliffs.py --sector Sports --max-spread 250 --size 5000 --latency 2000 --emit-order-json`
@@ -79,7 +79,7 @@ body:
     id: slice
     attributes:
       label: "Catalog Slice ID"
-      description: "Optional catalog slice (one of 33 catalog + 2 v0.9.1/v0.9.0 extended slices, e.g. poly-audit-50:cohort:latency_2s_resilient or b2b-intent-25:platform:ashby); leave blank to use recommended_slice from your order block."
+      description: "Optional catalog slice (one of 33 catalog + 2 v0.9.2/v0.9.1/v0.9.0 extended slices, e.g. poly-audit-50:cohort:latency_2s_resilient or b2b-intent-25:platform:ashby); leave blank to use recommended_slice from your order block."
       placeholder: "poly-audit-50:cohort:latency_2s_resilient"
     validations:
       required: false
@@ -88,11 +88,12 @@ body:
     id: order_source
     attributes:
       label: "Order Block Source"
-      description: "Optional: which offline CLI or browser tool generated your Order Request JSON (/release-inspector/, Gist #28 inspect_and_scope_v091_release.py, Release v0.9.1 bundle, Gist #27, legacy v0.9.0/v0.8.0/v0.7.0 bundles, Gists #21-#26, or in-repo CLI)."
+      description: "Optional: which offline CLI or browser tool generated your Order Request JSON (Release v0.9.2 bundle, /release-inspector/, Gist #28 inspect_and_scope_v091_release.py, legacy v0.9.1/v0.9.0/v0.8.0/v0.7.0 bundles, Gists #21-#27, or in-repo CLI)."
       options:
-        - "Browser Release Inspector (/release-inspector/) — zero-backend v0.9.1 matcher"
+        - "Release v0.9.2 bundle — inspect_and_order.py / match_my_targets.py (latest, 1,111 targets, V33)"
+        - "Browser Release Inspector (/release-inspector/) — zero-backend v0.9.2 matcher (1,111 targets)"
         - "Gist #28 — inspect_and_scope_v091_release.py (Release v0.9.1 batch scoper, V32-04)"
-        - "Release v0.9.1 bundle — inspect_and_order.py / match_my_targets.py (latest, V32-04)"
+        - "Release v0.9.1 bundle — inspect_and_order.py / match_my_targets.py (V32-04)"
         - "Gist #27 — inspect_and_order_from_v090_release.py (Release v0.9.1 / v0.9.0 in-memory inspector)"
         - "Release v0.9.0 bundle — inspect_and_order.py / match_my_targets.py"
         - "Gist #26 — screen_active_polymarket_50_cliffs.py (50-market cliff screener)"
