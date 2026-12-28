@@ -13,9 +13,10 @@ URL (--channel email) that you open yourself. Embedded catalog snapshot: 2026-12
 The embedded catalog is SHA-256 pinned by --self-test. With --targets / --match-file the quote is bound to your targets,
 matched offline against the SHA-256-pinned local sample CSVs: any unmatched domain or wallet (mixed hit+miss lists
 included) turns the quote into a quote-first custom live harvest scope request (fulfillment_mode=custom_harvest,
-no_pay=true) with zero payment instructions (V32-04); the private mailto carries one `Target: <domain>` line per matched
-domain and zero wallet addresses (V32-03 / V27-02). Live pointers: GitHub Release v0.9.1 buyer bundle, Release v0.7.0
-free demo and 27 Public Gists (#1-#27).
+no_pay=true) with zero payment instructions and an explicit QUOTE_ONLY mailto marker (V32-04 / V33-01 / V34); the
+private mailto carries one `Target: <domain>` line per matched domain and zero wallet addresses (V32-03 / V27-02).
+Live pointers: GitHub Release v0.9.2 buyer bundle alongside v0.9.1..v0.7.0 and 29 Public Gists (#1-#29, including
+Gist #28 ebbf3b098746075e102499a4ccdc883e).
 """
 import argparse
 import ast
@@ -45,14 +46,31 @@ SITE_SLICES_URL = "https://tibo-official.github.io/checkout/sample-slices.json"
 SITE_SAMPLES_URL = "https://tibo-official.github.io/samples/"
 LIVE_HARVEST = "custom live harvest"
 RELEASE_BASE = "https://github.com/tibo-official/polyedge-audit/releases/"
-BUYER_BUNDLE = {"release": "v0.9.1", "archive": "polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz", "bytes": 127729,
-                "sha256": "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10",
-                "release_url": RELEASE_BASE + "tag/v0.9.1",
-                "download_url": RELEASE_BASE + "download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz"}
+BUYER_BUNDLE = {"release": "v0.9.2", "archive": "polyedge_buyer_quickstart_bundle_v0.9.2.tar.gz", "bytes": 181066,
+                "sha256": "bb45f0973184c730d3adb0a315cbaed7f8c6972ee05f43b6948195bcfb9e59d2",
+                "release_url": RELEASE_BASE + "tag/v0.9.2",
+                "download_url": RELEASE_BASE + "download/v0.9.2/polyedge_buyer_quickstart_bundle_v0.9.2.tar.gz"}
+PRIOR_RELEASES = (
+    {"release": "v0.9.1", "archive": "polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz", "bytes": 127729,
+     "sha256": "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10",
+     "release_url": RELEASE_BASE + "tag/v0.9.1",
+     "download_url": RELEASE_BASE + "download/v0.9.1/polyedge_buyer_quickstart_bundle_v0.9.1.tar.gz"},
+    {"release": "v0.9.0", "archive": "polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz", "bytes": 125583,
+     "sha256": "c40193eda23ae4cd693349e1abfa28e23081588bdbaad2793ff99d3d864549e4",
+     "release_url": RELEASE_BASE + "tag/v0.9.0",
+     "download_url": RELEASE_BASE + "download/v0.9.0/polyedge_buyer_quickstart_bundle_v0.9.0.tar.gz"},
+    {"release": "v0.8.0", "archive": "polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz", "bytes": 34895,
+     "sha256": "28c08bcdd63b76cd96ea27fe637d48e1a902c9944b21e5b4206fa15559ed7bd4",
+     "release_url": RELEASE_BASE + "tag/v0.8.0",
+     "download_url": RELEASE_BASE + "download/v0.8.0/polyedge_buyer_quickstart_bundle_v0.8.0.tar.gz"},
+)
 DEMO_BUNDLE = {"release": "v0.7.0", "archive": "polyedge_demo_preview_bundle_v0.7.0.tar.gz", "bytes": 4660,
                "sha256": "2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17",
                "release_url": RELEASE_BASE + "tag/v0.7.0",
                "download_url": RELEASE_BASE + "download/v0.7.0/polyedge_demo_preview_bundle_v0.7.0.tar.gz"}
+PINNED_RELEASES = (dict(BUYER_BUNDLE, role="buyer quickstart bundle"),) + tuple(
+    dict(r, role="prior buyer quickstart bundle") for r in PRIOR_RELEASES) + (
+    dict(DEMO_BUNDLE, role="free demo preview bundle"),)
 GIST_ROWS = (
     (1, "4512c0ee13a391d9e200e0d3cd75f686", "polymarket_word_boundary_classifier.py", "Polymarket word-boundary sector classifier"),
     (2, "241deb26a9296a2129154d6aa8ab54fd", "polymarket_maker_rebate_mirage_filter.py", "Polymarket maker-rebate mirage filter"),
@@ -80,16 +98,18 @@ GIST_ROWS = (
     (24, "1a418537fbc442bf8724a6750f2f51aa", "audit_polymarket_copy_portfolio.py", "Polymarket basket NegRisk auditor"),
     (25, "1d3f68205c0f38c51ef3767ee624c9b5", "inspect_and_order_from_v080_release.py", "Release v0.8.0 tarball inspector and order CLI"),
     (26, "2c4e8094400e6666d33326239aa24ebb", "screen_active_polymarket_50_cliffs.py", "Active 50-market Polymarket liquidity-cliff screener"),
-    (27, "5d454b849bafbf9b9c7ac9c79f5f1841", "inspect_and_order_from_v090_release.py", "Release v0.9.0 cliff bundle inspector and order CLI"))
+    (27, "5d454b849bafbf9b9c7ac9c79f5f1841", "inspect_and_order_from_v090_release.py", "Release v0.9.0 cliff bundle inspector and order CLI"),
+    (28, "ebbf3b098746075e102499a4ccdc883e", "inspect_and_scope_v091_release.py", "Release v0.9.1 batch scoper and zero-wallet order CLI"),
+    (29, "d5f91c781e67b8d7b43bae1f2e059f90", "inspect_and_scope_v092_release.py", "Release v0.9.2 1,111-target scoper and zero-wallet order CLI"))
 PUBLIC_GISTS = tuple({"number": n, "gist_id": g, "short_id": g[:8], "filename": f, "title": t,
                       "url": "https://gist.github.com/tibo-official/" + g} for n, g, f, t in GIST_ROWS)
-TARGET_LINE_PREFIX, CUSTOM_LINE_PREFIX = "Target: ", "Custom harvest target: "
+TARGET_LINE_PREFIX, CUSTOM_LINE_PREFIX, QUOTE_ONLY_MARKER = "Target: ", "Custom harvest target: ", "QUOTE_ONLY"
 TARGET_BEARING_PREFIXES = (TARGET_LINE_PREFIX, CUSTOM_LINE_PREFIX)
 TARGET_CAP, MAX_TARGETS = 25, 5000
 NO_PAY_LINE = ("Payment: none with this request. No wallet connection, address or transfer is needed; the desk "
                "confirms the scope and the deliverable row count (it can be 0) first.")
-FULFILL_NO_PAY_LINE = ("Fulfillment: custom_harvest (no_pay=true). At least one target is outside the verified "
-                       "sample, so this whole ask is a quote-first custom live harvest.")
+FULFILL_NO_PAY_LINE = ("Fulfillment: custom_harvest (QUOTE_ONLY, no_pay=true). At least one target is outside the "
+                       "verified sample, so this whole ask is a quote-first custom live harvest.")
 NO_PAY_FORBIDDEN = ("payment instruction", "send exactly", "settlement network", "receive address", "single transfer",
                     "token contract")
 TARGET_CSVS = {"b2b-verified-coverage.csv": "domain", "ats-snapshot-25-sample.csv": "company_domain",
@@ -1658,10 +1678,11 @@ def build_quote(slice_id, rail_key, channel, match=None):
     }
 
 
-def fulfillment(match):
+def fulfillment(match, slice_obj=None):
     m = match or {"matched": [], "unmatched": [], "wallets": 0, "wallets_unmatched": 0}
     unmatched = len(m["unmatched"]) + m["wallets_unmatched"]
-    return {"fulfillment_mode": "custom_harvest" if unmatched else "in_stock", "no_pay": bool(unmatched),
+    custom = bool(unmatched) or (slice_obj is not None and is_live_harvest(slice_obj))
+    return {"fulfillment_mode": "custom_harvest" if custom else "in_stock", "no_pay": custom,
             "matched_count": len(m["matched"]), "unmatched_count": unmatched,
             "unmatched_targets": list(m["unmatched"][:TARGET_CAP]), "matched_wallets": m["wallets"] - m["wallets_unmatched"],
             "unmatched_wallets": m["wallets_unmatched"]}
@@ -1690,17 +1711,19 @@ def target_block(match, channel):
 
 
 def custom_stock_line(unmatched, total):
-    return ("Stock: %s \u2014 %d of %d target(s) are outside the verified sample, so this whole ask is quoted as a %s. "
+    why = ("%d of %d target(s) are outside the verified sample" % (unmatched, total) if unmatched else
+           "0 precomputed rows in the %s snapshot" % SNAPSHOT_UTC)
+    return ("Stock: %s \u2014 %s, so this whole ask is quoted as a %s. "
             "Nothing is due now; the desk confirms the scope and states the deliverable row count (it can be 0) "
-            "before any quote." % (LIVE_HARVEST, unmatched, total, LIVE_HARVEST))
+            "before any quote." % (LIVE_HARVEST, why, LIVE_HARVEST))
 
 
 def build_scope_request(slice_id, channel, match):
-    """V32-04 / V27-01: quote-first custom harvest scope request - no rail, amount, price or payment instruction."""
+    """V32-04 / V33-01 / V27-01: quote-first custom harvest scope request - no rail, amount, price or payment instruction."""
     s = resolve_slice(slice_id)
     if channel not in CHANNELS:
         raise CliError("UNKNOWN_CHANNEL", "channel must be one of %s" % ", ".join(CHANNELS))
-    fill = fulfillment(match)
+    fill = fulfillment(match, s)
     total = len(match["matched"]) + len(match["unmatched"]) + match["wallets"]
     ref_fields = {"ticket": s["ticket_request_id"], "slice": s["id"], "snapshot_utc": SNAPSHOT_UTC,
                   "fulfillment_mode": fill["fulfillment_mode"], "unmatched_count": fill["unmatched_count"]}
@@ -1723,7 +1746,8 @@ def build_scope_request(slice_id, channel, match):
         url_kind = "github_issue"
     else:
         body = "\n".join(lines + [EMAIL_REPLY])
-        subject = "%s | Scope confirmation, no payment | %s | %s" % (s["ticket_request_id"], s["sku"], s["scope"])
+        subject = "%s | %s scope confirmation, no payment | %s | %s" % (
+            s["ticket_request_id"], QUOTE_ONLY_MARKER, s["sku"], s["scope"])
         url = "mailto:%s?subject=%s&body=%s" % (CONTACT_EMAIL, _enc(subject), _enc(body))
         url_kind = "mailto"
     return {"schema": QUOTE_SCHEMA, "tool_version": TOOL_VERSION, "snapshot_utc": SNAPSHOT_UTC,
@@ -1738,8 +1762,8 @@ def build_scope_request(slice_id, channel, match):
 
 
 def compose(slice_id, rail_key, channel, match=None):
-    """Any unmatched target forces the no-pay scope request; only an all-matched (or target-free) ask is priced."""
-    if match and fulfillment(match)["no_pay"]:
+    """Any unmatched target (or zero-stock slice with targets) forces the no-pay scope request; only an all-matched ask is priced."""
+    if match and fulfillment(match, resolve_slice(slice_id))["no_pay"]:
         return build_scope_request(slice_id, channel, match)
     if rail_key is None:
         raise CliError("RAIL_REQUIRED", "pass --rail for a priced quote (an all-matched or target-free ask)")
@@ -1749,8 +1773,7 @@ def compose(slice_id, rail_key, channel, match=None):
 
 
 def live_links():
-    return {"releases": [dict(BUYER_BUNDLE, role="buyer quickstart bundle"),
-                         dict(DEMO_BUNDLE, role="free demo preview bundle")],
+    return {"releases": [dict(r) for r in PINNED_RELEASES],
             "public_gists": [dict(g) for g in PUBLIC_GISTS]}
 
 
@@ -2142,8 +2165,10 @@ def audit_scope_request(q, private_names=()):
     """V32-04 / V27-02: a custom harvest scope request carries zero amounts, rails, prices or payment instructions."""
     errs = []
     fill = q.get("fulfillment") or {}
+    s = SLICES.get(q.get("slice"))
     if (fill.get("fulfillment_mode"), fill.get("no_pay"), q.get("no_pay")) != ("custom_harvest", True, True) or \
-            fill.get("unmatched_count", 0) <= 0 or q.get("stock_status") != "custom_live_harvest":
+            (fill.get("unmatched_count", 0) <= 0 and not (s and is_live_harvest(s))) or \
+            q.get("stock_status") != "custom_live_harvest":
         errs.append("V32-04 scope request must be fulfillment_mode=custom_harvest, no_pay=true with unmatched targets")
     if any(q.get(k) is not None for k in ("rail", "amount_due", "amount_due_micro", "payment_instruction")):
         errs.append("V32-04 scope request must not carry a rail, amount or payment instruction")
@@ -2156,8 +2181,9 @@ def audit_scope_request(q, private_names=()):
         errs.append("V32-04 scope request carries an amount or price")
     if any(w in fold_words(v) for v in layers for w in (fold_words(x) for x in NO_PAY_FORBIDDEN)):
         errs.append("V32-04 scope request carries payment-instruction wording")
-    if FULFILL_NO_PAY_LINE not in plain or NO_PAY_LINE not in plain or q["stock_line"] not in plain:
-        errs.append("V32-04 scope request must state custom_harvest / no payment")
+    if FULFILL_NO_PAY_LINE not in plain or NO_PAY_LINE not in plain or QUOTE_ONLY_MARKER not in plain or \
+            q["stock_line"] not in plain:
+        errs.append("V32-04 scope request must state custom_harvest / QUOTE_ONLY / no payment")
     full = decode_url_text(q["url"])
     if _EVM_ADDR_RE.search(full) or _TRON_ADDR_RE.search(full) or _B58_RUN_RE.search(strip_pinned_gists(full)) or \
             any(r["contract_address"].lower() in full.lower() or r["contract_address_masked"].lower() in full.lower()
@@ -2775,7 +2801,7 @@ SELF_TEST_TARGET_CSVS = {
 
 
 def _v32_checks():
-    """V32-03 / V32-04 / V27-02 + v0.9.1 / 27-Gist pointers against a synthetic, self-pinned samples directory."""
+    """V32-03 / V32-04 / V33-01 / V27-02 + v0.9.2..v0.7.0 / 29-Gist pointers against a synthetic, self-pinned samples dir."""
     sid = "b2b-intent-25:quadrant:dual_blitzscaler"
     out = []
 
@@ -2798,12 +2824,15 @@ def _v32_checks():
             q = compose(sid, rail, channel, m)
             return q, audit_any(q, tuple(d))
 
+        miss, miss_errs = ask("unknownxyz.example")
         mix, mix_errs = ask("https://jobs.acme.co.uk/x, unknownxyz.example")
         body = _url_text(mix["url"]).split("\n")
-        case("V32-04 mixed hit+miss --targets -> custom_harvest / no_pay, zero rail / amount / instruction", lambda: (
-            not mix_errs and (mix["fulfillment"]["fulfillment_mode"], mix["no_pay"]) == ("custom_harvest", True) and
-            mix["rail"] is None and mix["amount_due"] is None and not _AMOUNT_RE.search(_url_text(mix["url"])) and
-            "$" not in _url_text(mix["url"])))
+        case("V32-04 / V33-01 pure-miss + mixed --targets -> custom_harvest / no_pay / QUOTE_ONLY, zero rail / amount", lambda: (
+            not miss_errs and not mix_errs and
+            all((x["fulfillment"]["fulfillment_mode"], x["no_pay"], x["stock_status"]) ==
+                ("custom_harvest", True, "custom_live_harvest") and x["rail"] is None and x["amount_due"] is None and
+                x["payment_instruction"] is None and QUOTE_ONLY_MARKER in _url_text(x["url"]) and
+                not _AMOUNT_RE.search(_url_text(x["url"])) and "$" not in _url_text(x["url"]) for x in (miss, mix))))
         case("V32-03 one Target line per matched domain; misses are Custom harvest target lines", lambda: (
             [x for x in body if x.startswith(TARGET_LINE_PREFIX)] == ["Target: acme.co.uk"] and
             CUSTOM_LINE_PREFIX + "unknownxyz.example" in body))
@@ -2814,6 +2843,7 @@ def _v32_checks():
         hit, hit_errs = ask("acme.co.uk,beta.com,gamma.io", rail="base-usdc")
         case("V32-04 pure all-matched list stays in_stock with exactly one salted amount", lambda: (
             not hit_errs and (hit["fulfillment"]["fulfillment_mode"], hit["no_pay"]) == ("in_stock", False) and
+            QUOTE_ONLY_MARKER not in _url_text(hit["url"]) and
             _AMOUNT_RE.findall(_url_text(hit["url"])) == [hit["amount_due"]] and
             [x for x in _url_text(hit["url"]).split("\n") if x.startswith(TARGET_LINE_PREFIX)] ==
             ["Target: acme.co.uk", "Target: beta.com", "Target: gamma.io"]))
@@ -2837,10 +2867,12 @@ def _v32_checks():
             _raises_cli(lambda: read_match_inputs("hello world"))))
     links = live_links()
     text = "\n".join(live_link_lines() + [build_parser().format_help()])
-    case("live GitHub Release v0.9.1 + v0.7.0 and 27 Public Gists #1-#27, zero wallet strings", lambda: (
-        [r["release"] for r in links["releases"]] == ["v0.9.1", "v0.7.0"] and
-        BUYER_BUNDLE["sha256"] == "6a5d0fb4031da1e12291c52a9939bbc3a4fbb2d620691fe70d9b10d73cb3ef10" and
-        [g["number"] for g in links["public_gists"]] == list(range(1, 28)) and
+    case("live GitHub Release v0.9.2..v0.7.0 and 29 Public Gists #1-#29 (incl. #28), zero wallet strings", lambda: (
+        [r["release"] for r in links["releases"]] == ["v0.9.2", "v0.9.1", "v0.9.0", "v0.8.0", "v0.7.0"] and
+        BUYER_BUNDLE["bytes"] == 181066 and
+        BUYER_BUNDLE["sha256"] == "bb45f0973184c730d3adb0a315cbaed7f8c6972ee05f43b6948195bcfb9e59d2" and
+        [g["number"] for g in links["public_gists"]] == list(range(1, 30)) and
+        PUBLIC_GISTS[27]["gist_id"] == "ebbf3b098746075e102499a4ccdc883e" and
         all(g["url"] in text for g in PUBLIC_GISTS) and BUYER_BUNDLE["release_url"] in text and
         not _B58_RUN_RE.search(strip_pinned_gists(text)) and not _EVM_ADDR_RE.search(text)))
     return out
