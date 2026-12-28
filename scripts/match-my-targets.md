@@ -51,19 +51,22 @@ samples hold **0** such rows, so the tool says so and quotes the conversion coho
 ## Quote links and privacy
 
 * **Private mailto** to the single desk inbox, `subject` + `body` only (no `cc` / `bcc` / extra recipients, V19-03).
-  It carries your matched targets, the cohort salt and exactly one penny-salted amount on your chosen rail.
+  For pure in-stock matches it carries your matched targets, the cohort salt and exactly one penny-salted amount on your
+  chosen rail; whenever any target is unmatched or zero targets match (pure miss, mixed hit+miss, or zero-survivor
+  Polymarket filter, V33-01), it switches to a no-pay `custom_live_harvest` scope confirmation with `amount_due: null`,
+  `payment_instruction: null`, and zero USDC/USDT amounts or payment instructions in text or JSON.
 * **Public GitHub Issue** link: carries ONLY the target count and the salted SHA-256 cohort hash. No domain, wallet,
   amount or contact detail is ever placed in it (V10-03 / V13-02). The salt is random per run unless you pass
   `--cohort-salt`, so nobody can confirm a guessed list against the public hash.
-* **8-rail quote**: SKU flat price + a deterministic 1..9999 micro-unit salt, distinct per rail for your cohort
-  (USDC / USDT, 6 decimals). Pay only after the desk confirms the ticket, to the one-time receive address in that
-  reply; the token contract shown (masked) identifies the token and is never a destination (V20-02).
+* **8-rail quote** (pure in-stock matches only): SKU flat price + a deterministic 1..9999 micro-unit salt, distinct per
+  rail for your cohort (USDC / USDT, 6 decimals). Pay only after the desk confirms the ticket, to the one-time receive
+  address in that reply; the token contract shown (masked) identifies the token and is never a destination (V20-02).
 
 Every composed quote is audited before printing (exit `2` on any violation): HTML-entity / percent / Markdown-decoded
 address and pay-to-contract scans (V20-01..04), Markdown links unwrapped with balanced parentheses up to depth 16 and
 fail-closed beyond it (V22-01 / V23-01), any numeric / hex HTML entity rejected with or without `;` (V23-06), and
 type-exact `totals` equal to the totals re-derived from the catalog itself: 33 slices, 5 SKUs and
-346 preview rows (V20-05 / V22-04). `--self-test` runs 30 offline checks.
+346 preview rows (V20-05 / V22-04). `--self-test` runs 32 offline checks.
 
 ## --emit-order-json PATH
 
@@ -75,8 +78,9 @@ python3 -B scripts/match_my_targets.py match-domains --domains-file my-targets.t
 
 The JSON (sorted keys, no timestamps; byte-identical for the same input and `--cohort-salt`) carries
 `recommended_sku`, `recommended_slice`, the flat `price_usd`, `matched_domain_count`, `matched_domains_sample` (at most
-25 sorted, normalized matched domains), `in_stock_or_custom_no_pay` (`in_stock` or `custom_live_harvest`, with
-`payment_due_now: false`), `free_demo_bundle_release_v070` (`polyedge_demo_preview_bundle_v0.7.0.tar.gz`, SHA-256 `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17`), the count-only
+25 sorted, normalized matched domains), `in_stock_or_custom_no_pay` (`in_stock`, or `custom_live_harvest` whenever any target is unmatched, zero targets match,
+or the slice is a live-harvest slice, always with `payment_due_now: false`), `free_demo_bundle_release_v070`
+(`polyedge_demo_preview_bundle_v0.7.0.tar.gz`, SHA-256 `2b5706e3d0c271fb02c0a01366b6f1b358384f63fbb7a78f12f2349784229c17`), the count-only
 `public_github_issue_url` and a `private_email_mailto_url` that asks for a confirmed quote with no payment now. It holds
 no salted amount, rail, token contract or wallet address: `wallet_address_count` must be `0` or the tool exits `2`.
 The file is opened once with `O_NOFOLLOW`, so a symlink at PATH is refused (exit `1`, `OUTPUT_IS_SYMLINK`), and
