@@ -19,12 +19,21 @@ See it on real data in the [reproducible 200-wallet benchmark](https://tibo-offi
 
 ---
 
-## Get a free 10-row custom sample ($0 upfront)
+## V1 + Protocol V2 wallet ledger & maker-rebate batch packs (one-off USDC/USDT)
 
-Send us 3-20 wallets, Polymarket markets or company domains. We send back a verified 10-row sample **first**, and you decide afterwards whether you want more.
+Since Polymarket retired Data API v1 (`2026-11-02`) and rolled out **Protocol V2** (`2026-11-23` → `12-02`), wallets split across V1 (`CTF Exchange` `0xE111…996B` / `Neg Risk CTF Exchange` `0xe222…0F59` on Conditional Tokens) and V2 (`ExchangeV3` `0xe333…00Aa` on `PositionManager` `0x006F…9fEF` + `Router` / `AutoRedeemer`) are undercounted by V1-only indexers, while summing `/v2/positions` drops already-redeemed winners.
 
-- **GitHub (2 fields, about 10 seconds):** [open a free sample request](https://github.com/tibo-official/polyedge-audit/issues/new?template=00-free-10-row-sample.yml). Issues are public, so use email for private lists.
-- **Private email (no GitHub account needed):** [tibo95271@gmail.com](mailto:tibo95271@gmail.com?subject=Free%2010-row%20sample&body=Targets%20%283-20%2C%20one%20per%20line%29%3A%0A%0A%0AWhat%20to%20check%3A%20Polymarket%20wallet%2Fslippage%20audit%20%7C%20B2B%20hiring%20%2B%20Google%20Ads%20signals%20%7C%20Custom%20dataset%20quote%0A)
+- **Reproducible 3-wallet sample & stdlib verifier (Polygon block `99,896,864`, `2026-12-29T13:27:09Z`):** [`samples/v2-ledger-reconciliation/`](https://github.com/tibo-official/polyedge-audit/tree/main/samples/v2-ledger-reconciliation) (`CSV` + `JSON` + `python3 -B reproduce_samples.py`).
+- **SKU-A — V1+V2 migration-safe wallet ledger & `/v2/positions` reconciliation pack (Parquet + CSV + JSON):** **`$49 USDC`** (`<=25` wallets, one-off) · **`$149 USDC`** (`<=250` wallets, includes 30-day daily refresh). Covers V1 CTF + V2 `PositionManager`/`Router`/`ExchangeV3` + `NegRisk` splits/merges/conversions/redemptions + separate `pUSD` maker-rebate column, stamped with cutoff block height and backed by a **30-day free re-run guarantee** if Polymarket updates contracts again.
+- **SKU-B — Maker fee & `$200,000` weighted-volume (`wV`) rebate tier audit:** **`$29 USDC`** (automated wallet report) · **`$99 USDC`** (full category fee, markout & on-chain `pUSD` rebate payout reconciliation).
+- **Settlement:** Multi-chain `USDC` / `USDT` (Polygon, Base, Arbitrum, Solana, Tron), no subscription required. Request a **free 3-wallet custom diff sample first** below before paying anything.
+
+## Get a free 3-wallet / 10-row custom sample ($0 upfront)
+
+Send us 3-20 Polymarket wallets (for V1+V2 ledger reconciliation or maker-rebate audit) or market slugs. We send back a verified sample **first**, and you decide afterwards whether you want the full batch export.
+
+- **GitHub (2 fields, about 10 seconds):** [open a free sample request](https://github.com/tibo-official/polyedge-audit/issues/new?template=00-free-10-row-sample.yml). Issues are public, so use email for private wallet lists.
+- **Private email (no GitHub account needed):** [tibo95271@gmail.com](mailto:tibo95271@gmail.com?subject=Free%20V1%2BV2%20wallet%20reconciliation%20sample&body=Wallets%20%283-20%2C%20one%200x...%20address%20per%20line%29%3A%0A%0A%0AScope%3A%20SKU-A%20V1%2BV2%20wallet%20ledger%20%28%2449%2F%24149%20USDC%29%20%7C%20SKU-B%20Maker%20rebate%20%26%20fee%20audit%20%28%2429%2F%2499%20USDC%29%0A)
 
 ## More commands
 

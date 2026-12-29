@@ -1,0 +1,2337 @@
+{
+  "meta": {
+    "generated_at_utc": "2026-12-29T13:27:57Z",
+    "cutoff_block_number": 99896864,
+    "cutoff_block_hash": "0x0ab555be926ec8961b7a8f72d81b4c0f34e76dc4d48476c84552d365d5e48ad1",
+    "cutoff_utc": "2026-12-29T13:27:09Z",
+    "rpc_primary": "https://polygon-bor-rpc.publicnode.com",
+    "rpc_archive_fallback": "https://polygon.drpc.org",
+    "sources": [
+      "https://data-api.polymarket.com/v2/activity",
+      "https://data-api.polymarket.com/v2/positions",
+      "https://data-api.polymarket.com/v2/leaderboard",
+      "https://gamma-api.polymarket.com/v1/maker-tier/tiers",
+      "https://gamma-api.polymarket.com/markets",
+      "https://docs.polymarket.com/resources/contracts.md",
+      "https://docs.polymarket.com/resources/onchain-position-data.md",
+      "https://docs.polymarket.com/programs/maker-rebates.md"
+    ]
+  },
+  "excluded_candidates": [
+    {
+      "wallet": "0x7f69983eb28245bba0d5083502a78744a8f66162",
+      "profile_name": "Account88888",
+      "latest_activity_rows_checked": 600,
+      "systems_seen": {
+        "none": 9,
+        "v1_ctf": 591
+      },
+      "latest_activity_utc": "2026-08-25T00:45:10Z",
+      "decision": "excluded: newest 600 /v2/activity rows are all V1 CTF or rebate rows and end before the 2026-11-23 Protocol V2 Phase 1 rollout"
+    }
+  ],
+  "wallets": [
+    {
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "selection_reason": "leaderboard month PNL rank 3",
+      "leaderboard_month_pnl_usdc": 2174819.95,
+      "leaderboard_month_volume_usdc": 12023437.03,
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "activity_window_start_utc": "2026-11-15T22:12:07Z",
+      "activity_window_end_utc": "2026-12-29T04:01:01Z",
+      "activity_rows_in_window": 600,
+      "v1_ctf_trade_count": 314,
+      "v1_ctf_merge_count": 0,
+      "v1_ctf_redeem_count": 45,
+      "v1_ctf_event_count": 359,
+      "v1_only_naive_cashflow_usdc": 466178.467928,
+      "v2_trade_count": 171,
+      "v2_merge_count": 0,
+      "v2_split_count": 0,
+      "v2_conversion_count": 0,
+      "v2_redeem_count": 31,
+      "v2_binary_event_count": 202,
+      "v2_negrisk_event_count": 0,
+      "v2_combo_event_count": 0,
+      "v2_cashflow_usdc": 1059986.822803,
+      "rebate_reward_rows": 39,
+      "rebate_reward_cashflow_usdc": 109217.4456,
+      "reconciled_cashflow_usdc": 1635382.736331,
+      "cashflow_missed_by_v1_only_usdc": 1169204.268403,
+      "positions_rows_fetched": 95,
+      "positions_by_module": {
+        "v1_ctf": {
+          "rows": 65,
+          "current_value": 0.0,
+          "total_pnl": -4094565.0424,
+          "realized_pnl": -102093.6849
+        },
+        "binary": {
+          "rows": 30,
+          "current_value": 0.0,
+          "total_pnl": -1592405.9356,
+          "realized_pnl": -37409.219
+        }
+      },
+      "official_positions_total_pnl_usdc": -5686970.978,
+      "official_positions_current_value_usdc": 0.0,
+      "v1_only_positions_total_pnl_usdc": -4094565.0424,
+      "v1_only_positions_current_value_usdc": 0.0,
+      "positions_total_pnl_delta_usdc": -1592405.9356,
+      "positions_current_value_delta_usdc": 0.0,
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0xc572cb1fea34258e947e6de25152e0482a2675cdc4b048bf18726d1564ef3f02"
+        },
+        {
+          "tx_hash": "0x6d57306b1c16aa8e1d174462b959e87001009ec12650078d1d14875531c5ef38"
+        },
+        {
+          "tx_hash": "0x3ce3162677ebf0d7d5aa2a25f49914c82305fdc4915c1cb04b20f829de09c3bd"
+        },
+        {
+          "tx_hash": "0xad3d8b4f12570ee819e4f5d93ae85584dbc8a2eb8820fb73bfe9b6c7fcf5ae3a"
+        },
+        {
+          "tx_hash": "0xab96269954c54c18f310ea4a438c13290d54631b76763b7df6543c45ee53bf2b"
+        },
+        {
+          "tx_hash": "0x3f8d98a5b9800e951c812cabb7c07d7bcb86710668b08388a5e2039403743e0f"
+        }
+      ],
+      "sample_receipts_ledger_match": "6/6",
+      "ledger_mismatch_txs": []
+    },
+    {
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "selection_reason": "leaderboard month PNL rank 1 (xtxpleasecallme)",
+      "leaderboard_month_pnl_usdc": 4028177.27,
+      "leaderboard_month_volume_usdc": 3938556.38,
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "activity_window_start_utc": "2026-12-29T10:08:38Z",
+      "activity_window_end_utc": "2026-12-29T13:16:18Z",
+      "activity_rows_in_window": 600,
+      "v1_ctf_trade_count": 102,
+      "v1_ctf_merge_count": 102,
+      "v1_ctf_redeem_count": 1,
+      "v1_ctf_event_count": 205,
+      "v1_only_naive_cashflow_usdc": 3869.129056,
+      "v2_trade_count": 175,
+      "v2_merge_count": 212,
+      "v2_split_count": 0,
+      "v2_conversion_count": 0,
+      "v2_redeem_count": 7,
+      "v2_binary_event_count": 155,
+      "v2_negrisk_event_count": 239,
+      "v2_combo_event_count": 0,
+      "v2_cashflow_usdc": 4464.738446,
+      "rebate_reward_rows": 1,
+      "rebate_reward_cashflow_usdc": 820.3226,
+      "reconciled_cashflow_usdc": 9154.190102,
+      "cashflow_missed_by_v1_only_usdc": 5285.061046,
+      "positions_rows_fetched": 2500,
+      "positions_by_module": {
+        "v1_ctf": {
+          "rows": 1757,
+          "current_value": 239323.5541,
+          "total_pnl": 166428.7066,
+          "realized_pnl": 168477.2415
+        },
+        "binary": {
+          "rows": 357,
+          "current_value": 43397.2964,
+          "total_pnl": -5277.7063,
+          "realized_pnl": -5511.9222
+        },
+        "neg_risk": {
+          "rows": 385,
+          "current_value": 42775.2803,
+          "total_pnl": 3978.8483,
+          "realized_pnl": 2577.8353
+        },
+        "directional": {
+          "rows": 1,
+          "current_value": 77.4865,
+          "total_pnl": 27.7791,
+          "realized_pnl": 0.9247
+        }
+      },
+      "official_positions_total_pnl_usdc": 165157.6277,
+      "official_positions_current_value_usdc": 325573.6173,
+      "v1_only_positions_total_pnl_usdc": 166428.7066,
+      "v1_only_positions_current_value_usdc": 239323.5541,
+      "positions_total_pnl_delta_usdc": -1271.0789,
+      "positions_current_value_delta_usdc": 86250.0632,
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0x9a09a37c1bddff242a7565069a4cb4aad2be40176b003729213c2e2bb2c3d7e7"
+        },
+        {
+          "tx_hash": "0xd96cf7bedfcbc44c0f4eeccac0169b9eca47f90db1d8061aa23328ac0570e50e"
+        },
+        {
+          "tx_hash": "0xd1e7f3657a506aa13d9f5ecf7009ce147b9ab8476fffaebe0b5c7a2e3965aa2f"
+        },
+        {
+          "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb"
+        },
+        {
+          "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb"
+        },
+        {
+          "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb"
+        },
+        {
+          "tx_hash": "0xc954de9af05542250ffdaac0fc136129ecd1f71e81565890bd7681e0baadd632"
+        },
+        {
+          "tx_hash": "0x2689a42eda3b8a57b6259e033a807a296c9e39fd2f4833f9a287a5da0bd89b28"
+        },
+        {
+          "tx_hash": "0xd338073f02c7942c82b5093afa4257ce3da584dcd35ca49e30e7677de09d82ef"
+        },
+        {
+          "tx_hash": "0xd64ba35b63c0461285369393480401e619775233e3ccd7fb2d849f2cc99e303b"
+        }
+      ],
+      "sample_receipts_ledger_match": "9/10",
+      "ledger_mismatch_txs": [
+        {
+          "tx_hash": "0xd338073f02c7942c82b5093afa4257ce3da584dcd35ca49e30e7677de09d82ef"
+        }
+      ]
+    },
+    {
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "selection_reason": "leaderboard month PNL rank 4 (totoro3miyazaki)",
+      "leaderboard_month_pnl_usdc": 1992715.38,
+      "leaderboard_month_volume_usdc": 11094577.2,
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "activity_window_start_utc": "2026-10-27T17:52:05Z",
+      "activity_window_end_utc": "2026-12-22T02:49:35Z",
+      "activity_rows_in_window": 600,
+      "v1_ctf_trade_count": 374,
+      "v1_ctf_merge_count": 0,
+      "v1_ctf_redeem_count": 16,
+      "v1_ctf_event_count": 390,
+      "v1_only_naive_cashflow_usdc": -273527.752189,
+      "v2_trade_count": 158,
+      "v2_merge_count": 0,
+      "v2_split_count": 0,
+      "v2_conversion_count": 0,
+      "v2_redeem_count": 23,
+      "v2_binary_event_count": 116,
+      "v2_negrisk_event_count": 65,
+      "v2_combo_event_count": 0,
+      "v2_cashflow_usdc": 1872905.244667,
+      "rebate_reward_rows": 29,
+      "rebate_reward_cashflow_usdc": 50513.6951,
+      "reconciled_cashflow_usdc": 1649891.187578,
+      "cashflow_missed_by_v1_only_usdc": 1923418.939767,
+      "positions_rows_fetched": 50,
+      "positions_by_module": {
+        "v1_ctf": {
+          "rows": 40,
+          "current_value": 0.0,
+          "total_pnl": -8184803.3184,
+          "realized_pnl": -190935.3111
+        },
+        "neg_risk": {
+          "rows": 2,
+          "current_value": 0.0,
+          "total_pnl": -211046.7614,
+          "realized_pnl": 0.0
+        },
+        "binary": {
+          "rows": 8,
+          "current_value": 0.0,
+          "total_pnl": -509313.7533,
+          "realized_pnl": -9909.6045
+        }
+      },
+      "official_positions_total_pnl_usdc": -8905163.8331,
+      "official_positions_current_value_usdc": 0.0,
+      "v1_only_positions_total_pnl_usdc": -8184803.3184,
+      "v1_only_positions_current_value_usdc": 0.0,
+      "positions_total_pnl_delta_usdc": -720360.5147,
+      "positions_current_value_delta_usdc": 0.0,
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0xd5e84e0fc1e48cf23b35c2b884cf3afb7a93ec82850dab4611611033f18d8b02"
+        },
+        {
+          "tx_hash": "0xb9a69c4435a2af31e03f564a0c85cdf034d63017478c1dc2da41b718cb034a52"
+        },
+        {
+          "tx_hash": "0x9c5ae496459c3bfd3298619a987e48443628f51daa1ececf5f283398b35bc5b1"
+        },
+        {
+          "tx_hash": "0x7860c3bffe4c590318a4cf5829c2f82969141c3ea1c369ca26b989524b3accfa"
+        },
+        {
+          "tx_hash": "0x0de453afe48f7dd4c7be4e5387b466173f4e493a4e2507406ce18d8399e0943a"
+        },
+        {
+          "tx_hash": "0x63dbf681f678091df65470bbde0b2f738926970bc14046c93be27ae295e9ebb8"
+        },
+        {
+          "tx_hash": "0x18948b2b1fabefc6dd3982fd1055d836e28babc7ecbc914e704c843f293be5dd"
+        },
+        {
+          "tx_hash": "0x5e543d6537f87b9eec549c20ffcd8d8bbfedd504c96bd152a921dc1b58b7dfbc"
+        }
+      ],
+      "sample_receipts_ledger_match": "8/8",
+      "ledger_mismatch_txs": []
+    }
+  ],
+  "receipts": [
+    {
+      "tx_hash": "0xc572cb1fea34258e947e6de25152e0482a2675cdc4b048bf18726d1564ef3f02",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "REDEEM",
+      "api_system": "v2_binary",
+      "api_usdc_size": 355261.49,
+      "block_number": 99874219,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 124,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 355261490000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 40
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 40
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x6d57306b1c16aa8e1d174462b959e87001009ec12650078d1d14875531c5ef38",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "TRADE",
+      "api_system": "v2_binary",
+      "api_usdc_size": 185622.352216,
+      "block_number": 99866761,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 19,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 5
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xb6a6b8b17a43b07b9359dd12d304e42077eede9e672f8646144842c8604582a4",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 6
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x3ce3162677ebf0d7d5aa2a25f49914c82305fdc4915c1cb04b20f829de09c3bd",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "TAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 2875.1157,
+      "block_number": 99864983,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 288,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 2875115700,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 287
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xad3d8b4f12570ee819e4f5d93ae85584dbc8a2eb8820fb73bfe9b6c7fcf5ae3a",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "REDEEM",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 146894.729999,
+      "block_number": 99186483,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 206,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 146894729999,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 60
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2682012a4a4f1973119f1c9b90745d1bd91fa2bab387344f044cb3586864d18d",
+          "event": "PayoutRedemption(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 20
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 20
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 22
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xb434294b5904213c83a167af0068ab82637c6fd4fac945e2abc74ed8d3f4d52a",
+          "event": "BinaryRedemption(address,bytes32,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xab96269954c54c18f310ea4a438c13290d54631b76763b7df6543c45ee53bf2b",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "TRADE",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 78218.505829,
+      "block_number": 99178200,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 111,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2e6bb91f8cbcda0c93623c54d0403a43514fabc40084ec96b6d5379a74786298",
+          "event": "PositionSplit(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 32
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0x18b42b684d0b621cc609f4d888916e5ed9e934a476259ec1c11ec116f2b9aa7f",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 35
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 32
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x3f8d98a5b9800e951c812cabb7c07d7bcb86710668b08388a5e2039403743e0f",
+      "wallet": "0x492442eab586f242b53bda933fd5de859c8a3782",
+      "api_type": "MAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 38.7457,
+      "block_number": 97389641,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 401,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 38745700,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 400
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x9a09a37c1bddff242a7565069a4cb4aad2be40176b003729213c2e2bb2c3d7e7",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "TRADE",
+      "api_system": "v2_negrisk",
+      "api_usdc_size": 73.512,
+      "block_number": 99896430,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 28,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 8
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0xb6a6b8b17a43b07b9359dd12d304e42077eede9e672f8646144842c8604582a4",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 9
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xd96cf7bedfcbc44c0f4eeccac0169b9eca47f90db1d8061aa23328ac0570e50e",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "TRADE",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 1.68982,
+      "block_number": 99896372,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 24,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2e6bb91f8cbcda0c93623c54d0403a43514fabc40084ec96b6d5379a74786298",
+          "event": "PositionSplit(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0x18b42b684d0b621cc609f4d888916e5ed9e934a476259ec1c11ec116f2b9aa7f",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 6
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 3
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xd1e7f3657a506aa13d9f5ecf7009ce147b9ab8476fffaebe0b5c7a2e3965aa2f",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "TRADE",
+      "api_system": "v2_binary",
+      "api_usdc_size": 20.553756,
+      "block_number": 99896317,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 25,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 7
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xb6a6b8b17a43b07b9359dd12d304e42077eede9e672f8646144842c8604582a4",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 8
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "MERGE",
+      "api_system": "v2_negrisk",
+      "api_usdc_size": 1.14,
+      "block_number": 99896121,
+      "status": "0x1",
+      "tx_to": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "log_count": 417,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 1455248812,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 192
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 16
+        },
+        {
+          "address": "0x12121212006e4cd160d18e3f00711da5c3372600",
+          "contract": "Router (Protocol V2)",
+          "topic0": "0x8eb905ea8eb4589289705df45fe31e6d4a35385a223b60c259691cc86dbfb982",
+          "event": "unlabeled (signature not verified)",
+          "count": 48
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 32
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 21
+        },
+        {
+          "address": "0x3a3bd7bb9528e159577f7c2e685cc81a765002e2",
+          "contract": "unlisted",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 8
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 19
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x6f13ca62553fcc2bcd2372180a43949c1e4cebba603901ede2f4e14f36b282ca",
+          "event": "PositionsMerge(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 11
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x442e715f626346e8c54381002da614f62bee8d27386535b2521ec8540898556e",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x66753cd2356569ee081232e3be8909b950e0a76c1f8460c3a5e3c2be32b11bed",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xada2005600dec949baf300f4c6120000bdb6eaab",
+          "contract": "NegRiskCtfCollateralAdapter",
+          "topic0": "0x08c15f31e413dbd9bbd3b4c01b191db840e1657ab4f8d1d7d448a9a5083ba255",
+          "event": "unlabeled (signature not verified)",
+          "count": 4
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 5
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 53
+        },
+        {
+          "address": "0xd91e80cf2e7be2e162c6513ced06f1dd0da35296",
+          "contract": "Neg Risk Adapter (V1)",
+          "topic0": "0xba33ac50d8894676597e6e35dc09cff59854708b642cd069d21eb9c7ca072a04",
+          "event": "PositionsMerge(address,bytes32,uint256)",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "MERGE",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 1.395651,
+      "block_number": 99896121,
+      "status": "0x1",
+      "tx_to": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "log_count": 417,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 1455248812,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 192
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 16
+        },
+        {
+          "address": "0x12121212006e4cd160d18e3f00711da5c3372600",
+          "contract": "Router (Protocol V2)",
+          "topic0": "0x8eb905ea8eb4589289705df45fe31e6d4a35385a223b60c259691cc86dbfb982",
+          "event": "unlabeled (signature not verified)",
+          "count": 48
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 32
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 21
+        },
+        {
+          "address": "0x3a3bd7bb9528e159577f7c2e685cc81a765002e2",
+          "contract": "unlisted",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 8
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 19
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x6f13ca62553fcc2bcd2372180a43949c1e4cebba603901ede2f4e14f36b282ca",
+          "event": "PositionsMerge(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 11
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x442e715f626346e8c54381002da614f62bee8d27386535b2521ec8540898556e",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x66753cd2356569ee081232e3be8909b950e0a76c1f8460c3a5e3c2be32b11bed",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xada2005600dec949baf300f4c6120000bdb6eaab",
+          "contract": "NegRiskCtfCollateralAdapter",
+          "topic0": "0x08c15f31e413dbd9bbd3b4c01b191db840e1657ab4f8d1d7d448a9a5083ba255",
+          "event": "unlabeled (signature not verified)",
+          "count": 4
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 5
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 53
+        },
+        {
+          "address": "0xd91e80cf2e7be2e162c6513ced06f1dd0da35296",
+          "contract": "Neg Risk Adapter (V1)",
+          "topic0": "0xba33ac50d8894676597e6e35dc09cff59854708b642cd069d21eb9c7ca072a04",
+          "event": "PositionsMerge(address,bytes32,uint256)",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x7cdb92239f56b42124d912b0b404885e053837e6808ac8723d2984d5c7bb32fb",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "MERGE",
+      "api_system": "v2_binary",
+      "api_usdc_size": 3.0,
+      "block_number": 99896121,
+      "status": "0x1",
+      "tx_to": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "log_count": 417,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 1455248812,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 192
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 16
+        },
+        {
+          "address": "0x12121212006e4cd160d18e3f00711da5c3372600",
+          "contract": "Router (Protocol V2)",
+          "topic0": "0x8eb905ea8eb4589289705df45fe31e6d4a35385a223b60c259691cc86dbfb982",
+          "event": "unlabeled (signature not verified)",
+          "count": 48
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0xf233f7be4ce81130a78e8eb2fa626497586c56094d27bfec2e196471e9c60301",
+          "event": "unlabeled (signature not verified)",
+          "count": 32
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 21
+        },
+        {
+          "address": "0x3a3bd7bb9528e159577f7c2e685cc81a765002e2",
+          "contract": "unlisted",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 8
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 19
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x6f13ca62553fcc2bcd2372180a43949c1e4cebba603901ede2f4e14f36b282ca",
+          "event": "PositionsMerge(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 11
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x442e715f626346e8c54381002da614f62bee8d27386535b2521ec8540898556e",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+          "contract": "unlisted",
+          "topic0": "0x66753cd2356569ee081232e3be8909b950e0a76c1f8460c3a5e3c2be32b11bed",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xada2005600dec949baf300f4c6120000bdb6eaab",
+          "contract": "NegRiskCtfCollateralAdapter",
+          "topic0": "0x08c15f31e413dbd9bbd3b4c01b191db840e1657ab4f8d1d7d448a9a5083ba255",
+          "event": "unlabeled (signature not verified)",
+          "count": 4
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 5
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 53
+        },
+        {
+          "address": "0xd91e80cf2e7be2e162c6513ced06f1dd0da35296",
+          "contract": "Neg Risk Adapter (V1)",
+          "topic0": "0xba33ac50d8894676597e6e35dc09cff59854708b642cd069d21eb9c7ca072a04",
+          "event": "PositionsMerge(address,bytes32,uint256)",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xc954de9af05542250ffdaac0fc136129ecd1f71e81565890bd7681e0baadd632",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "REDEEM",
+      "api_system": "v2_binary",
+      "api_usdc_size": 30.0,
+      "block_number": 99895006,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 124,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 30000000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 40
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 40
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x2689a42eda3b8a57b6259e033a807a296c9e39fd2f4833f9a287a5da0bd89b28",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "REDEEM",
+      "api_system": "v2_negrisk",
+      "api_usdc_size": 11.03,
+      "block_number": 99892020,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 124,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 11030000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 40
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 40
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xd338073f02c7942c82b5093afa4257ce3da584dcd35ca49e30e7677de09d82ef",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "REDEEM",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 1.52,
+      "block_number": 99890064,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 22,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": false,
+      "pusd_transfer_to_wallet_raw": 1520000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 6
+        },
+        {
+          "address": "0x30000034706c7d8e12009dab006be20000c031a8",
+          "contract": "CombinatorialModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 3
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xd64ba35b63c0461285369393480401e619775233e3ccd7fb2d849f2cc99e303b",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "REWARD",
+      "api_system": "none",
+      "api_usdc_size": 820.3226,
+      "block_number": 99889057,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 401,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 820322600,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 400
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xd5e84e0fc1e48cf23b35c2b884cf3afb7a93ec82850dab4611611033f18d8b02",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "REDEEM",
+      "api_system": "v2_binary",
+      "api_usdc_size": 91078.71,
+      "block_number": 99468167,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 124,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 91078710000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 40
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 40
+        }
+      ]
+    },
+    {
+      "tx_hash": "0xb9a69c4435a2af31e03f564a0c85cdf034d63017478c1dc2da41b718cb034a52",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "TAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 6024.9465,
+      "block_number": 99461790,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 322,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 6024946500,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 321
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x9c5ae496459c3bfd3298619a987e48443628f51daa1ececf5f283398b35bc5b1",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "TRADE",
+      "api_system": "v2_binary",
+      "api_usdc_size": 9634.741043,
+      "block_number": 99461035,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 34,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 10
+        },
+        {
+          "address": "0x1000008dd9001b968442c1000017eae6e0da00ba",
+          "contract": "BinaryModule (Protocol V2)",
+          "topic0": "0xb6a6b8b17a43b07b9359dd12d304e42077eede9e672f8646144842c8604582a4",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 11
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x7860c3bffe4c590318a4cf5829c2f82969141c3ea1c369ca26b989524b3accfa",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "REDEEM",
+      "api_system": "v2_negrisk",
+      "api_usdc_size": 55555.0,
+      "block_number": 99283137,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 124,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 55555000000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 40
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0x4fd474b703f46b453536518b4cbc159dfbea6fd663233763d321a9bc8ccdf97f",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xeebddeddf4ae1ee54a48517af27958e7666d69c7ba2e3e7c2b0ff87ef5f4491e",
+          "event": "Redemption(address,uint256,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 40
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x0de453afe48f7dd4c7be4e5387b466173f4e493a4e2507406ce18d8399e0943a",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "TRADE",
+      "api_system": "v2_negrisk",
+      "api_usdc_size": 42187.078125,
+      "block_number": 99274336,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 115,
+      "expected_ledger_contract": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x006f54f7f9a22e0000cc2ab60031000000ae9fef",
+          "contract": "PositionManager (Protocol V2 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 37
+        },
+        {
+          "address": "0x200000900045e3b6259600682756002200028933",
+          "contract": "NegRiskModule (Protocol V2)",
+          "topic0": "0xb6a6b8b17a43b07b9359dd12d304e42077eede9e672f8646144842c8604582a4",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 38
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 35
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x63dbf681f678091df65470bbde0b2f738926970bc14046c93be27ae295e9ebb8",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "REDEEM",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 40235.080001,
+      "block_number": 99069404,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 208,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 40235080001,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 60
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2682012a4a4f1973119f1c9b90745d1bd91fa2bab387344f044cb3586864d18d",
+          "event": "PayoutRedemption(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 20
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 20
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 24
+        },
+        {
+          "address": "0xa1200000d0002264c9a1698e001292d00e1b00af",
+          "contract": "AutoRedeemer (Protocol V2)",
+          "topic0": "0xb434294b5904213c83a167af0068ab82637c6fd4fac945e2abc74ed8d3f4d52a",
+          "event": "BinaryRedemption(address,bytes32,uint256)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 20
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 20
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x18948b2b1fabefc6dd3982fd1055d836e28babc7ecbc914e704c843f293be5dd",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "TRADE",
+      "api_system": "v1_ctf",
+      "api_usdc_size": 3508.52325,
+      "block_number": 99062846,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 48,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2e6bb91f8cbcda0c93623c54d0403a43514fabc40084ec96b6d5379a74786298",
+          "event": "PositionSplit(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 11
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0x18b42b684d0b621cc609f4d888916e5ed9e934a476259ec1c11ec116f2b9aa7f",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 14
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+          "contract": "CTF Exchange (V1 position system, order domain v2)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 11
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x5e543d6537f87b9eec549c20ffcd8d8bbfedd504c96bd152a921dc1b58b7dfbc",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "MAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 11.0284,
+      "block_number": 97332024,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 401,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 11028400,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 400
+        }
+      ]
+    },
+    {
+      "tx_hash": "0x048c9a9b1478a20f290993d3f19d6718c19ea6923de4c1c03591cc3bd66dcc9f",
+      "wallet": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
+      "api_type": "TRADE",
+      "api_system": "v1_ctf_negrisk",
+      "api_usdc_size": null,
+      "block_number": 99896103,
+      "status": "0x1",
+      "tx_to": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+      "log_count": 26,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0x3a3bd7bb9528e159577f7c2e685cc81a765002e2",
+          "contract": "unlisted",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 3
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x6f13ca62553fcc2bcd2372180a43949c1e4cebba603901ede2f4e14f36b282ca",
+          "event": "PositionsMerge(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xc00a5c84859ae82a7f5e6a2773283fb525335d5b3195f61174aa1ecc7e15dd84",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 5
+        },
+        {
+          "address": "0xd91e80cf2e7be2e162c6513ced06f1dd0da35296",
+          "contract": "Neg Risk Adapter (V1)",
+          "topic0": "0xba33ac50d8894676597e6e35dc09cff59854708b642cd069d21eb9c7ca072a04",
+          "event": "PositionsMerge(address,bytes32,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 3
+        },
+        {
+          "address": "0xe3333700ca9d93003f00f0f71f8515005f6c00aa",
+          "contract": "ExchangeV3 (Protocol V2)",
+          "topic0": "0x487a6267199416c0bbe78f0070d5c682db17b3e67707eb5c8f60c449fc82e336",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        }
+      ],
+      "market_title": "Will the Bank of Korea make no change to the base rate at the January meeting?",
+      "condition_id": "0x6d73a16550ddb73204cfefa732c9417ec8fdd80931381dbac3d84eecce57a16e"
+    },
+    {
+      "tx_hash": "0x4989183871a89a2833c5266c7a40c48b2099544a8c91f6aa3cc49331fe60f823",
+      "wallet": "0x0f6f76ced62a911bccef92f50faaff143854d977",
+      "api_type": "TRADE",
+      "api_system": "v1_ctf_negrisk",
+      "api_usdc_size": null,
+      "block_number": 98702858,
+      "status": "0x1",
+      "tx_to": "0xe2222d279d744050d28e00520010520000310f59",
+      "log_count": 62,
+      "expected_ledger_contract": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 0,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+          "event": "Approval(address,address,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+          "contract": "USDC.e (bridged)",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 3
+        },
+        {
+          "address": "0x3a3bd7bb9528e159577f7c2e685cc81a765002e2",
+          "contract": "unlisted",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 2
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x2e6bb91f8cbcda0c93623c54d0403a43514fabc40084ec96b6d5379a74786298",
+          "event": "PositionSplit(address,address,bytes32,bytes32,uint256[],uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb",
+          "event": "TransferBatch(address,address,address,uint256[],uint256[])",
+          "count": 3
+        },
+        {
+          "address": "0x4d97dcd97ec945f40cf65f87097ace5ea0476045",
+          "contract": "Conditional Tokens (CTF, V1 ledger)",
+          "topic0": "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+          "event": "TransferSingle(address,address,address,uint256,uint256)",
+          "count": 14
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0x18b42b684d0b621cc609f4d888916e5ed9e934a476259ec1c11ec116f2b9aa7f",
+          "event": "unlabeled (signature not verified)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 17
+        },
+        {
+          "address": "0xd91e80cf2e7be2e162c6513ced06f1dd0da35296",
+          "contract": "Neg Risk Adapter (V1)",
+          "topic0": "0xbbed930dbfb7907ae2d60ddf78345610214f26419a0128df39b6cc3d9e5df9b0",
+          "event": "PositionSplit(address,bytes32,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+          "event": "OrdersMatched(bytes32,address,uint8,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0x55bb3cade9d43b798a4fe5ffdd05024b2d7870df53920673bfc7e68047cd0ab1",
+          "event": "FeeCharged(address,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xe2222d279d744050d28e00520010520000310f59",
+          "contract": "Neg Risk CTF Exchange (V1 position system)",
+          "topic0": "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee",
+          "event": "OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)",
+          "count": 14
+        }
+      ],
+      "market_title": "Will Manchester City FC win on 2026-12-08?",
+      "condition_id": "0x76483f7e41579e1710f1041c4b63fab2ea01738a7df0d7b0af4d196da93fc638"
+    }
+  ]
+}

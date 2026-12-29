@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "generated_at_utc": "2026-12-29T13:27:57Z",
+    "cutoff_block_number": 99896864,
+    "cutoff_block_hash": "0x0ab555be926ec8961b7a8f72d81b4c0f34e76dc4d48476c84552d365d5e48ad1",
+    "cutoff_utc": "2026-12-29T13:27:09Z",
+    "rpc_primary": "https://polygon-bor-rpc.publicnode.com",
+    "rpc_archive_fallback": "https://polygon.drpc.org",
+    "sources": [
+      "https://data-api.polymarket.com/v2/activity",
+      "https://data-api.polymarket.com/v2/positions",
+      "https://data-api.polymarket.com/v2/leaderboard",
+      "https://gamma-api.polymarket.com/v1/maker-tier/tiers",
+      "https://gamma-api.polymarket.com/markets",
+      "https://docs.polymarket.com/resources/contracts.md",
+      "https://docs.polymarket.com/resources/onchain-position-data.md",
+      "https://docs.polymarket.com/programs/maker-rebates.md"
+    ]
+  },
+  "wallets": [
+    {
+      "wallet": "0x821dab0565ebf5b327f51db06223fdcfe01acf16",
+      "selection_reason": "leaderboard month VOLUME rank 1 (Flaznorp)",
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "window_start_utc": "2026-11-29T13:27:09Z",
+      "window_end_utc": "2026-12-29T13:27:09Z",
+      "leaderboard_month_volume_usdc": 291935356.03,
+      "leaderboard_month_pnl_usdc": -2142574.11,
+      "maker_tier_snapshot_date": "2026-12-29",
+      "maker_tier": 4,
+      "maker_rebate_bps": 1500,
+      "maker_weighted_volume_30d": 18886602.54,
+      "own_maker_weighted_volume_30d": 18886602.54,
+      "rebate_threshold_wv_30d": 200000.0,
+      "meets_200k_threshold": true,
+      "weighted_volume_to_raw_volume_ratio": 0.064694,
+      "maker_rebate_payouts_30d": 30,
+      "maker_rebate_pusd_30d": 141649.4878,
+      "last_maker_rebate_payout_utc": "2026-12-29T00:45:01Z",
+      "clob_rebates_current_last_2_days": {
+        "2026-12-27": {
+          "rows": 2110,
+          "rebated_fees_usdc": 5623.960838
+        },
+        "2026-12-28": {
+          "rows": 1619,
+          "rebated_fees_usdc": 2106.357062
+        }
+      },
+      "liquidity_reward_payouts_30d": 20,
+      "liquidity_reward_pusd_30d": 25450.3599,
+      "taker_rebate_payouts_30d": 30,
+      "taker_rebate_pusd_30d": 432031.7815,
+      "sampled_trade_rows": 200,
+      "sampled_trades_window_start_utc": "2026-12-29T13:13:44Z",
+      "sampled_trades_window_end_utc": "2026-12-29T13:27:00Z",
+      "sampled_fee_bearing_rows": 200,
+      "sampled_fee_bearing_notional_usdc": 11655.792168,
+      "sampled_zero_fee_rows": 0,
+      "sampled_zero_fee_notional_usdc": 0.0,
+      "sampled_unmapped_rows": 0,
+      "sampled_fee_equivalent_usdc": 267.061375,
+      "sampled_rebate_if_all_maker_usdc": 40.059206,
+      "verdict": "REBATE_ACTIVE: tier 4 (1500 bps of taker fees on own maker fills); 30 MAKER_REBATE payouts totalling 141649.49 pUSD in 30d",
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0x53aae8d4a9061cf9f2d68daf06ca92434d19008f2aa714d8fa3cc38ec8bd2b58"
+        },
+        {
+          "tx_hash": "0x19d049fc4512632b2c312bb1a0ae8a9de05ae02257e9300185302cf0fbb4538f"
+        }
+      ],
+      "sample_pusd_amount_matches": "2/2"
+    },
+    {
+      "wallet": "0x4bff30af91642dc7d2b19a8664378fe55c45fc26",
+      "selection_reason": "leaderboard month VOLUME rank 12 (Sassy-Bucket)",
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "window_start_utc": "2026-11-29T13:27:09Z",
+      "window_end_utc": "2026-12-29T13:27:09Z",
+      "leaderboard_month_volume_usdc": 51982051.79,
+      "leaderboard_month_pnl_usdc": 14581.8,
+      "maker_tier_snapshot_date": "2026-12-28",
+      "maker_tier": 1,
+      "maker_rebate_bps": 300,
+      "maker_weighted_volume_30d": 618358.55,
+      "own_maker_weighted_volume_30d": 618358.55,
+      "rebate_threshold_wv_30d": 200000.0,
+      "meets_200k_threshold": true,
+      "weighted_volume_to_raw_volume_ratio": 0.011896,
+      "maker_rebate_payouts_30d": 18,
+      "maker_rebate_pusd_30d": 947.7368,
+      "last_maker_rebate_payout_utc": "2026-12-29T00:45:01Z",
+      "clob_rebates_current_last_2_days": {
+        "2026-12-27": {
+          "rows": 6,
+          "rebated_fees_usdc": 11.985679
+        },
+        "2026-12-28": {
+          "rows": 6,
+          "rebated_fees_usdc": 58.133634
+        }
+      },
+      "liquidity_reward_payouts_30d": 4,
+      "liquidity_reward_pusd_30d": 28.6652,
+      "taker_rebate_payouts_30d": 25,
+      "taker_rebate_pusd_30d": 210170.7884,
+      "sampled_trade_rows": 200,
+      "sampled_trades_window_start_utc": "2026-12-28T00:28:40Z",
+      "sampled_trades_window_end_utc": "2026-12-29T05:44:46Z",
+      "sampled_fee_bearing_rows": 200,
+      "sampled_fee_bearing_notional_usdc": 2167276.114558,
+      "sampled_zero_fee_rows": 0,
+      "sampled_zero_fee_notional_usdc": 0.0,
+      "sampled_unmapped_rows": 0,
+      "sampled_fee_equivalent_usdc": 56144.052321,
+      "sampled_rebate_if_all_maker_usdc": 1684.32157,
+      "verdict": "REBATE_ACTIVE: tier 1 (300 bps of taker fees on own maker fills); 18 MAKER_REBATE payouts totalling 947.74 pUSD in 30d",
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0x53aae8d4a9061cf9f2d68daf06ca92434d19008f2aa714d8fa3cc38ec8bd2b58"
+        },
+        {
+          "tx_hash": "0x7720c57aa1b90d1fcd793f5969ba17df7ef8fa71d90e37f470c337f061887f2e"
+        }
+      ],
+      "sample_pusd_amount_matches": "2/2"
+    },
+    {
+      "wallet": "0x84cfffc3f16dcc353094de30d4a45226eccd2f63",
+      "selection_reason": "leaderboard month VOLUME rank 11 (mooseborzoi)",
+      "cutoff_block_number": 99896864,
+      "cutoff_utc": "2026-12-29T13:27:09Z",
+      "window_start_utc": "2026-11-29T13:27:09Z",
+      "window_end_utc": "2026-12-29T13:27:09Z",
+      "leaderboard_month_volume_usdc": 55001421.53,
+      "leaderboard_month_pnl_usdc": -2721384.98,
+      "maker_tier_snapshot_date": "2026-12-29",
+      "maker_tier": 0,
+      "maker_rebate_bps": 0,
+      "maker_weighted_volume_30d": 129503.75,
+      "own_maker_weighted_volume_30d": 129503.75,
+      "rebate_threshold_wv_30d": 200000.0,
+      "meets_200k_threshold": false,
+      "weighted_volume_to_raw_volume_ratio": 0.002355,
+      "maker_rebate_payouts_30d": 23,
+      "maker_rebate_pusd_30d": 184.728,
+      "last_maker_rebate_payout_utc": "2026-12-26T00:45:02Z",
+      "clob_rebates_current_last_2_days": {
+        "2026-12-27": {
+          "rows": 0,
+          "rebated_fees_usdc": 0
+        },
+        "2026-12-28": {
+          "rows": 0,
+          "rebated_fees_usdc": 0
+        }
+      },
+      "liquidity_reward_payouts_30d": 0,
+      "liquidity_reward_pusd_30d": 0,
+      "taker_rebate_payouts_30d": 30,
+      "taker_rebate_pusd_30d": 314129.6673,
+      "sampled_trade_rows": 200,
+      "sampled_trades_window_start_utc": "2026-12-29T06:27:13Z",
+      "sampled_trades_window_end_utc": "2026-12-29T13:27:23Z",
+      "sampled_fee_bearing_rows": 200,
+      "sampled_fee_bearing_notional_usdc": 25331.022155,
+      "sampled_zero_fee_rows": 0,
+      "sampled_zero_fee_notional_usdc": 0.0,
+      "sampled_unmapped_rows": 0,
+      "sampled_fee_equivalent_usdc": 537.826661,
+      "sampled_rebate_if_all_maker_usdc": 0.0,
+      "verdict": "NO_STANDARD_REBATE_NOW: today's tier snapshot is 0 (30d maker weighted volume 129504 < 200,000) despite 55001422 USDC monthly leaderboard volume; 23 earlier MAKER_REBATE payouts (184.73 pUSD) stop at 2026-12-26T00:45:02Z and /rebates/current has no rows for 2026-12-27, 2026-12-28",
+      "sample_tx_hashes": [
+        {
+          "tx_hash": "0xdaade93265d4dc308cd934165a60f7b80f7b75e252fe74d14e18d492c3610f89"
+        }
+      ],
+      "sample_pusd_amount_matches": "1/1"
+    }
+  ],
+  "receipts": [
+    {
+      "tx_hash": "0x53aae8d4a9061cf9f2d68daf06ca92434d19008f2aa714d8fa3cc38ec8bd2b58",
+      "wallet": "0x821dab0565ebf5b327f51db06223fdcfe01acf16",
+      "api_type": "MAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 2106.357,
+      "block_number": 99866379,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 325,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 2106357000,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 324
+        }
+      ],
+      "pusd_amount_matches_api": true
+    },
+    {
+      "tx_hash": "0x19d049fc4512632b2c312bb1a0ae8a9de05ae02257e9300185302cf0fbb4538f",
+      "wallet": "0x821dab0565ebf5b327f51db06223fdcfe01acf16",
+      "api_type": "REWARD",
+      "api_system": "none",
+      "api_usdc_size": 0.5522,
+      "block_number": 99865196,
+      "status": "0x1",
+      "tx_to": "0x84ba896235059fe27727eaa2695a9f99220d9a7e",
+      "log_count": 216,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 552200,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4",
+          "event": "LogTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f",
+          "event": "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+          "contract": "ERC-4337 EntryPoint v0.7",
+          "topic0": "0xbb47ee3e183a558b1a2ff0874b079f3fc5478b7454eacf2bfc5af2ff5878f972",
+          "event": "BeforeExecution()",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 106
+        },
+        {
+          "address": "0xdd8db71ce3be8d71ff148b2163d64da181a29e8b",
+          "contract": "unlisted",
+          "topic0": "0x0be934154273ab5bf3a024f88561955bee89ea6d9aac33477620b101ca5704d9",
+          "event": "unlabeled (signature not verified)",
+          "count": 106
+        }
+      ],
+      "pusd_amount_matches_api": true
+    },
+    {
+      "tx_hash": "0x53aae8d4a9061cf9f2d68daf06ca92434d19008f2aa714d8fa3cc38ec8bd2b58",
+      "wallet": "0x4bff30af91642dc7d2b19a8664378fe55c45fc26",
+      "api_type": "MAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 58.1336,
+      "block_number": 99866379,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 325,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 58133600,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 324
+        }
+      ],
+      "pusd_amount_matches_api": true
+    },
+    {
+      "tx_hash": "0x7720c57aa1b90d1fcd793f5969ba17df7ef8fa71d90e37f470c337f061887f2e",
+      "wallet": "0x4bff30af91642dc7d2b19a8664378fe55c45fc26",
+      "api_type": "REWARD",
+      "api_system": "none",
+      "api_usdc_size": 8.7779,
+      "block_number": 99403787,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 401,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 8777900,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 400
+        }
+      ],
+      "pusd_amount_matches_api": true
+    },
+    {
+      "tx_hash": "0xdaade93265d4dc308cd934165a60f7b80f7b75e252fe74d14e18d492c3610f89",
+      "wallet": "0x84cfffc3f16dcc353094de30d4a45226eccd2f63",
+      "api_type": "MAKER_REBATE",
+      "api_system": "none",
+      "api_usdc_size": 7.6676,
+      "block_number": 99693580,
+      "status": "0x1",
+      "tx_to": "0xd152f549545093347a162dce210e7293f1452150",
+      "log_count": 326,
+      "expected_ledger_contract": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+      "expected_ledger_seen": true,
+      "pusd_transfer_to_wallet_raw": 7667600,
+      "emitters": [
+        {
+          "address": "0x0000000000000000000000000000000000001010",
+          "contract": "Polygon POL system token (gas fee log)",
+          "topic0": "0x4dfe1bbbcf077ddc3e01291eea2d5c70c2b422b415d95645b9adcfd678cb1d63",
+          "event": "LogFeeTransfer(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+          "count": 1
+        },
+        {
+          "address": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+          "contract": "pUSD CollateralToken",
+          "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "event": "Transfer(address,address,uint256)",
+          "count": 325
+        }
+      ],
+      "pusd_amount_matches_api": true
+    }
+  ]
+}
