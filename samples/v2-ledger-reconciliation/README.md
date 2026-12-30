@@ -1,5 +1,7 @@
 # Polymarket V1 (CTF) + Protocol V2 contracts, verified event topics, and sample methodology
 
+> **Want this run on your own wallets ($0 upfront)?** Send 3–20 public `0x...` Polymarket wallets via **[private email (`tibo95271@gmail.com`)](mailto:tibo95271@gmail.com?subject=Free%203-wallet%20V1%2BV2%20reconciliation%20sample&body=Wallets%20%283-20%2C%20one%200x...%20address%20per%20line%29%3A%0A%0A%0AScope%3A%20SKU-A%20V1%2BV2%20wallet%20ledger%20%28%2449%2F%24149%20USDC%29%20%7C%20SKU-B%20Maker%20rebate%20%26%20fee%20audit%20%28%2429%2F%2499%20USDC%29%0A)** or **[2-field GitHub Issue](https://github.com/tibo-official/polyedge-audit/issues/new?template=00-free-10-row-sample.yml&title=%5BFree+10-row+sample%5D%3A+V1%2BV2+3-wallet+reconciliation+diff)** (public). We reply with a block-pinned V1+V2 diff sample first; full one-off packs below ([Section 7](#7-request-a-free-3-wallet-custom-sample-0-upfront--batch-packs)).
+
 - Cutoff: Polygon block **99,896,864** (block hash `0x0ab555be926ec8961b7a8f72d81b4c0f34e76dc4d48476c84552d365d5e48ad1`), **2026-12-29T13:27:09Z**. Every sampled receipt is at or below this block.
 - RPC: `https://polygon-bor-rpc.publicnode.com` (head + recent receipts). It returns `Archive requests require a personal token` for older receipts, so the verifier falls back to `https://polygon.drpc.org` for those. No `eth_getLogs` range scans were used. Only `eth_blockNumber`, `eth_getBlockByNumber` and `eth_getTransactionReceipt` on 28 distinct sampled transactions.
 - Contract addresses come from `https://docs.polymarket.com/resources/contracts.md` (the `contract-addresses.md` URL redirects there). Event semantics come from `resources/onchain-position-data.md`, the rollout dates from `migrate/polymarket-v2/overview.md`, and the rebate rules from `programs/maker-rebates.md`.
@@ -138,3 +140,19 @@ What the sample shows:
 PYTHONDONTWRITEBYTECODE=1 python3 -B reproduce_samples.py                # offline integrity + keccak labels
 PYTHONDONTWRITEBYTECODE=1 python3 -B reproduce_samples.py --verify-live  # re-fetch every sampled receipt
 ```
+
+## 7. Request a free 3-wallet custom sample ($0 upfront) & batch packs
+
+Send 3–20 public `0x...` Polymarket wallet addresses (or copy-trading / market-making cohorts). We run and return a block-pinned V1+V2 reconciliation or maker-rebate sample **first at $0**, and you decide afterwards whether you want the full batch export.
+
+- **Private email (no GitHub account needed, best for private wallet lists):** [tibo95271@gmail.com](mailto:tibo95271@gmail.com?subject=Free%203-wallet%20V1%2BV2%20reconciliation%20sample&body=Wallets%20%283-20%2C%20one%200x...%20address%20per%20line%29%3A%0A%0A%0AScope%3A%20SKU-A%20V1%2BV2%20wallet%20ledger%20%28%2449%2F%24149%20USDC%29%20%7C%20SKU-B%20Maker%20rebate%20%26%20fee%20audit%20%28%2429%2F%2499%20USDC%29%0A)
+- **GitHub Issue (2 fields, ~10 seconds, public thread):** [open a free sample request](https://github.com/tibo-official/polyedge-audit/issues/new?template=00-free-10-row-sample.yml&title=%5BFree+10-row+sample%5D%3A+V1%2BV2+3-wallet+reconciliation+diff)
+
+### One-off batch packs (multi-chain USDC / USDT, no subscription)
+
+- **SKU-A — V1+V2 migration-safe wallet ledger & `/v2/positions` reconciliation pack (`Parquet` + `CSV` + `JSON` + optional Koinly Universal CSV export):**
+  - **`$49 USDC`** (`<=25` wallets, one-off) · **`$149 USDC`** (`<=250` wallets, includes 30-day daily refresh).
+  - Covers V1 `CTF` (`CTF Exchange` + `Neg Risk CTF Exchange` + `Neg Risk Adapter`) and Protocol V2 (`PositionManager` + `ExchangeV3` + `Router` + `AutoRedeemer` + `Binary/NegRisk/Combinatorial` modules) splits, merges, conversions, redemptions, and a separate `pUSD` rebate/reward column, stamped with Polygon cutoff block height and backed by a **30-day free re-run guarantee** if Polymarket updates contracts again.
+- **SKU-B — Maker fee & `$200,000` weighted-volume (`wV`) rebate tier audit:**
+  - **`$29 USDC`** (automated wallet report) · **`$99 USDC`** (full category fee, markout, multi-leg `ExchangeV3` `FeeCharged` attribution & on-chain `pUSD` rebate payout reconciliation).
+- **Settlement:** Multi-chain `USDC` / `USDT` (Polygon, Base, Arbitrum, Solana, Tron) — point-to-point quote issued after you verify your free 3-wallet sample.
